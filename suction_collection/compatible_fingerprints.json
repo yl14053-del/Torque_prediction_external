@@ -1,0 +1,8 @@
+{
+  "compatible": {
+    "ac728b26aa844de0a20331b2e97963034f0ccb0e00fa36ab63eaf18a58ae87b9": [
+      "87211db91d709a6d6608f60e35e5bb6ef073a9d22089a4a42f3cc217ae267de4"
+    ]
+  },
+  "verification": "Render-only suction overlays and Ctrl+C cleanup. Both original user contexts (3s/28s) and an original two-robot episode replayed exactly, every NPZ array. Physics model unchanged."
+}

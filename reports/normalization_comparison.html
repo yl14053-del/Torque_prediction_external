@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>力矩归一化方案对比</title>
+  <style>
+    :root { color-scheme: light; --ink: #172438; --muted: #58677a; --line: #dfe6ee; --blue: #145cc6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f4f8; color: var(--ink); font: 14px/1.65 system-ui, -apple-system, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+    main { max-width: 1040px; margin: 32px auto; padding: 30px 34px 24px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    header { margin-bottom: 20px; }
+    .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    h1 { margin: 6px 0; font-size: 27px; line-height: 1.35; letter-spacing: -.03em; }
+    .intro { margin: 0; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .tag { padding: 3px 10px; border-radius: 20px; background: #eff4fa; color: #36516f; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    col:first-child { width: 16%; }
+    col:not(:first-child) { width: 42%; }
+    th, td { padding: 12px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead th { background: #f5f7fa; font-size: 15px; }
+    thead th:last-child { background: #eaf2ff; color: var(--blue); }
+    tbody th { font-weight: 600; color: #46566d; }
+    tbody td:last-child { background: #f8fbff; }
+    small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .formula { display: block; margin: 3px 0; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .target { padding: 13px 16px; margin-top: 18px; border: 1px solid var(--line); border-radius: 9px; background: #fafbfc; }
+    .target p { margin: 0; }
+    .inputs { margin-top: 18px; }
+    .inputs h2 { margin: 0 0 5px; font-size: 15px; }
+    .inputs p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+    .inputs th, .inputs td { padding: 7px 12px; }
+    .inputs tbody td:last-child { background: #fff; }
+    .notes { margin: 13px 0 0; padding-left: 19px; color: var(--muted); font-size: 12px; }
+    .notes li + li { margin-top: 4px; }
+    footer { margin-top: 15px; color: #758194; font-size: 11px; }
+    @media (max-width: 700px) {
+      main { margin: 0; padding: 22px 16px; border: 0; border-radius: 0; }
+      h1 { font-size: 23px; }
+      table { min-width: 680px; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #fff; font-size: 12px; }
+      main { max-width: none; margin: 0; padding: 0; border: 0; }
+      th, td { padding: 8px 12px; }
+      thead { display: table-header-group; }
+      tr, .target { break-inside: avoid; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">TORQUE PREDICTION · 2026-12-01</div>
+    <h1>力矩归一化方案对比</h1>
+    <p class="intro">新方案：输入力矩按型号做 Z-score，输出共用训练集统计量。</p>
+    <div class="tags">
+      <span class="tag">输入仍为每关节 9 维，无 tau_motor</span>
+      <span class="tag">输出已改为 residual / ext_tool，权重 1:1</span>
+      <span class="tag">新方案已实现；Loss 使用反归一化后的 Nm</span>
+    </div>
+  </header>
+
+  <div class="table-wrap">
+    <table aria-label="旧归一化方案与新方案的对比">
+      <colgroup><col><col><col></colgroup>
+      <thead><tr><th scope="col">对比项</th><th scope="col">旧方案 · 本次调整前</th><th scope="col">新方案 · 已确认设计</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">输入力矩</th>
+          <td><span class="formula">x = (τ_nom / τ_max − μ_old) / σ_old</span><small>先按关节力矩上限缩放，再做统计标准化。</small></td>
+          <td><span class="formula">x = (τ_nom − μ_in[type,j]) / s_in[type,j]</span><small>对 Nm 原值做 Z-score，不再叠加旧力矩缩放。</small></td>
+        </tr>
+        <tr>
+          <th scope="row">输入统计量</th>
+          <td>来自训练 episode，合并所有关节统计；每个特征共用一组 mean/std。</td>
+          <td>每个型号、每个关节各一组。当前从训练配置的独立 three_speed_28s calibration 汇总 UR10e 统计量；也支持导入统一参考仿真统计。Context 与 history 共用且固定，验证配置不参与。</td>
+        </tr>
+        <tr>
+          <th scope="row">其他输入</th>
+          <td>8 个通道均做固定的训练集标准化；位置、速度先做物理缩放。</td>
+          <td>沿用同一处理方式，具体公式见下表。</td>
+        </tr>
+        <tr>
+          <th scope="row">输出归一化</th>
+          <td><span class="formula">z = y / τ_max[j]</span><small>三个输出使用同一个关节力矩上限。</small></td>
+          <td><span class="formula">z_k = (y_k − μ_out[k]) / s_out[k]</span><small>residual / ext_tool 各一组，共 2 组；汇总全部训练型号与有效关节。</small></td>
+        </tr>
+        <tr>
+          <th scope="row">输出还原 Nm</th>
+          <td><span class="formula">ŷ = τ_max[j] × ẑ</span></td>
+          <td><span class="formula">ŷ_k = μ_out[k] + s_out[k] × ẑ_k</span><small>所有型号沿用训练期输出统计量；不乘输入标准差或 τ_max。</small></td>
+        </tr>
+        <tr>
+          <th scope="row">新型号接入</th>
+          <td>提供 τ_max 等物理尺度，沿用训练期共享输入统计量。</td>
+          <td>URDF → 参考仿真 → 新型号输入统计量；推理不更新模型权重。</td>
+        </tr>
+        <tr>
+          <th scope="row">Loss</th>
+          <td>Smooth L1，β = 0.02；三路权重为 2 / 0.5 / 0.5，比较除以 τ_max 后的误差。</td>
+          <td>Smooth L1，先将预测反归一化为 Nm，再与原始 Nm 标签计算；梯度通过反归一化传回网络。β 默认 1 Nm，可用 --loss-beta-nm 调整。两路权重为 1 / 1。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="inputs" aria-labelledby="input-details">
+    <h2 id="input-details">其他 8 维输入：两方案保持相同处理</h2>
+    <p>先得到下表中的 u，再统一计算 x_f = (u_f − μ_f) / σ_f。每个特征通道独立统计；坐标分量 c ∈ {x, y, z}。</p>
+    <div class="table-wrap">
+      <table aria-label="轴方向、位置、跟踪误差和速度的归一化公式">
+        <colgroup><col style="width: 28%"><col style="width: 32%"><col style="width: 40%"></colgroup>
+        <thead><tr><th scope="col">输入 / 维数</th><th scope="col">物理缩放后的 u</th><th scope="col">送入网络的值</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">轴方向 xyz · 3 维</th><td>u_c = axis_c</td><td>(axis_c − μ_axis,c) / σ_axis,c</td></tr>
+          <tr><th scope="row">关节位置 xyz · 3 维</th><td>u_c = joint_pos_c / reach_m</td><td>(u_c − μ_pos,c) / σ_pos,c</td></tr>
+          <tr><th scope="row">跟踪误差 · 1 维</th><td>u_e = q_cmd − q（rad）</td><td>(u_e − μ_e) / σ_e</td></tr>
+          <tr><th scope="row">关节速度 · 1 维</th><td>u_v = qd / qd_max[j]</td><td>(u_v − μ_v) / σ_v</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top: 7px; margin-bottom: 0">这 8 组 mean/std 仅从训练 episode 的有效帧计算，合并所有关节与配置；不同关节共用，context/history 共用，推理固定。当前代码 σ_f 下限为 10⁻⁴（物理缩放后单位）。轴方向虽原本是单位向量，送入网络前仍会标准化。</p>
+  </section>
+
+  <div class="target">
+    <p><strong>当前保留的两路输出</strong></p>
+    <span class="formula">y = [τ_motor − τ_nom, τ_ext_tool]</span>
+    <p>第一路 residual 仍包含外部接触影响。完整电机力矩：<strong>τ̂_motor = τ_nom + ŷ_residual</strong>。</p>
+    <p>代码已实现两路 Z-score 输出及 1:1 权重；训练、验证 loss 与 MAE 均在反归一化后的 Nm 空间计算。所有统计量随 checkpoint 保存，推理固定使用。</p>
+  </div>
+  <ul class="notes">
+    <li>输入 s_in 与输出 s_out 标准差下限分别可配置，当前均默认 1 Nm。输出统计仅使用有效训练任务帧；排除验证、测试、限位、自碰撞、phase 99 与 padding。</li>
+    <li>参考仿真的摩擦、延迟、运动速度与物体交互采样规则保持一致；统计量固定后不随 episode 重算。</li>
+    <li>基础模型需重新训练；按整种机械臂型号留出验证，并以反归一化后的每关节 Nm MAE 评估泛化。</li>
+  </ul>
+  <footer>旧方案对照双输出调整前的共享 context 训练设置；新版默认阈值为可调初值。当前数据均为 UR10e，按 config_0000 留出；支持多型号时整型号留出。新方案需重新训练，旧 checkpoint 保留原解码方式。</footer>
+</main>
+</body>
+</html>

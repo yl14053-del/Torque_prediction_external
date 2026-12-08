@@ -1,0 +1,948 @@
+{
+  "checks": {
+    "eccentric_combined_balance": {
+      "pass": true,
+      "evidence": {
+        "frames": 3604,
+        "max_closure_err_Nm": 0.0002676845761016011,
+        "max_wrench_projection_err_Nm": 6.572520305780927e-13,
+        "max_force_N": 35.11029815673828,
+        "max_moment_Nm": 3.29925274848938,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "eccentric_combined_collision": {
+      "pass": true,
+      "evidence": 0.0
+    },
+    "press_force_increases": {
+      "pass": true,
+      "evidence": {
+        "increase_N": 30.076988220214844,
+        "compression_force_correlation": 0.9996891805705048
+      }
+    },
+    "moving_base_dynamic_load": {
+      "pass": true,
+      "evidence": {
+        "force_x_range_N": 1.1047008037567139,
+        "max_base_acceleration": 0.18986189365386963
+      }
+    },
+    "gravity_and_eccentric_moment": {
+      "pass": true,
+      "evidence": {
+        "force_error_N": 0.025080932304263115,
+        "moment_error_Nm": 0.0065020346641541105,
+        "moment_Nm": 0.9273397922515869
+      }
+    },
+    "successful_combined_placement": {
+      "pass": true,
+      "evidence": {
+        "lifted": true,
+        "placed": true
+      }
+    },
+    "forced_drop_balance": {
+      "pass": true,
+      "evidence": {
+        "frames": 2889,
+        "max_closure_err_Nm": 0.0004729602951556444,
+        "max_wrench_projection_err_Nm": 6.217248937900877e-13,
+        "max_force_N": 40.19926834106445,
+        "max_moment_Nm": 3.6210901737213135,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "forced_drop_collision": {
+      "pass": true,
+      "evidence": 0.0
+    },
+    "drop_unloads_ee": {
+      "pass": true,
+      "evidence": {
+        "before_N": 29.442276000976562,
+        "after_N": 0.0,
+        "dropped": true
+      }
+    },
+    "weak_balance": {
+      "pass": true,
+      "evidence": {
+        "frames": 2108,
+        "max_closure_err_Nm": 0.0005064618308097124,
+        "max_wrench_projection_err_Nm": 1.0658141036401503e-13,
+        "max_force_N": 41.931175231933594,
+        "max_moment_Nm": 0.911552906036377,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "weak_collision": {
+      "pass": true,
+      "evidence": 0.0
+    },
+    "finite_suction_cannot_lift_overload": {
+      "pass": true,
+      "evidence": {
+        "capacity_N": 39.24,
+        "weight_N": 78.48,
+        "lifted": false
+      }
+    },
+    "heavy_eccentric_balance": {
+      "pass": true,
+      "evidence": {
+        "frames": 3808,
+        "max_closure_err_Nm": 0.0008921173866838217,
+        "max_wrench_projection_err_Nm": 4.760636329592671e-13,
+        "max_force_N": 158.64500427246094,
+        "max_moment_Nm": 21.21088981628418,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "heavy_eccentric_collision": {
+      "pass": true,
+      "evidence": 0.0
+    },
+    "heavy_eccentric_load": {
+      "pass": true,
+      "evidence": {
+        "moment_Nm": 7.58953332901001
+      }
+    },
+    "natural_drop_balance": {
+      "pass": true,
+      "evidence": {
+        "frames": 2744,
+        "max_closure_err_Nm": 0.0004846338415518403,
+        "max_wrench_projection_err_Nm": 9.592326932761353e-14,
+        "max_force_N": 41.922847747802734,
+        "max_moment_Nm": 8.974575996398926,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "natural_drop_collision": {
+      "pass": true,
+      "evidence": 0.0
+    },
+    "natural_slip_unloads_ee": {
+      "pass": true,
+      "evidence": {
+        "after_force_N": 0.0,
+        "events": [
+          {
+            "time_s": 10.106999999999838,
+            "event": "detached",
+            "cause": "contact_or_seal_lost"
+          }
+        ],
+        "forced_off": false
+      }
+    },
+    "two_instance_independence": {
+      "pass": true,
+      "evidence": {
+        "max_difference": 0.0
+      }
+    },
+    "context_has_no_external_load": {
+      "pass": true,
+      "evidence": "two unloaded instances"
+    },
+    "context_duration": {
+      "pass": true,
+      "evidence": "0.5s at 200Hz = 100 context frames"
+    }
+  },
+  "scenarios": {
+    "eccentric_combined": {
+      "episode": {
+        "seed": 42,
+        "size": [
+          0.4591326687546562,
+          0.3190906584393425,
+          0.2646494799778456
+        ],
+        "mass": 2.0,
+        "box_xy": [
+          1.07939374933836,
+          0.06865543326646892
+        ],
+        "box_yaw": -0.07752118546045125,
+        "grasp_offset": [
+          0.04,
+          0.025
+        ],
+        "target_xy": [
+          1.07939374933836,
+          0.5186554332664689
+        ],
+        "press_depth": 0.011487354921940213,
+        "suction_force": 350.0,
+        "friction": [
+          0.9863190720483987,
+          0.008,
+          0.003
+        ],
+        "base_delta": [
+          -0.162276161327083,
+          0.0954731359061865,
+          0.10726864661417324
+        ],
+        "motion": "combined",
+        "outcome": "normal",
+        "speed_scale": 1.0386461967539586
+      },
+      "robot_config": {
+        "command_hz": 500,
+        "delay_steps": 53,
+        "gain_scale": [
+          1.092382236920948,
+          1.0045976683126425,
+          0.9357404140264425,
+          0.8661792107144969,
+          0.9650106642356554,
+          0.9725419616259996
+        ],
+        "damping_scale": [
+          0.8635825581707335,
+          0.8646273132181503,
+          1.1497528345195214,
+          1.0457107334763962,
+          0.9203530605009471,
+          0.9804842656675425
+        ],
+        "coulomb": [
+          1.466442051237032,
+          1.3669808905411134,
+          1.2975003488913632,
+          0.7101260636352116,
+          0.8409299243512653,
+          1.0796961573803858
+        ],
+        "viscous": [
+          0.14256189907063926,
+          0.48891728184450645,
+          0.29001612317107106,
+          0.7157558213344456,
+          0.1449501061185337,
+          0.5754270731149556
+        ]
+      },
+      "events": [
+        {
+          "time_s": 0.0,
+          "phase": -1,
+          "event": "settle"
+        },
+        {
+          "time_s": 1.0000000000000007,
+          "phase": 1,
+          "event": "approach"
+        },
+        {
+          "time_s": 2.0389999999998865,
+          "phase": 2,
+          "event": "descend"
+        },
+        {
+          "time_s": 3.2829999999997495,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 3.4929999999997263,
+          "phase": 3,
+          "event": "press"
+        },
+        {
+          "time_s": 5.570000000000195,
+          "phase": 4,
+          "event": "attach"
+        },
+        {
+          "time_s": 6.194000000000403,
+          "phase": 5,
+          "event": "lift"
+        },
+        {
+          "time_s": 6.846000000000621,
+          "event": "lifted"
+        },
+        {
+          "time_s": 7.960000000000993,
+          "phase": 6,
+          "event": "carry"
+        },
+        {
+          "time_s": 13.13399999999816,
+          "phase": 7,
+          "event": "lower"
+        },
+        {
+          "time_s": 14.899999999997181,
+          "phase": 8,
+          "event": "release"
+        },
+        {
+          "time_s": 15.419999999996893,
+          "phase": 9,
+          "event": "retreat"
+        },
+        {
+          "time_s": 16.977999999997767,
+          "phase": 10,
+          "event": "tail"
+        }
+      ],
+      "q_start": [
+        0.08058892477814021,
+        0.35421179421629806,
+        1.9135230924281545,
+        -1.24565303343731e-05,
+        -0.8738585236401095,
+        0.1581181060372924
+      ],
+      "complete": true,
+      "lifted": true,
+      "dropped": false,
+      "placed": true,
+      "stats": {
+        "frames": 3604,
+        "max_closure_err_Nm": 0.0002676845761016011,
+        "max_wrench_projection_err_Nm": 6.572520305780927e-13,
+        "max_force_N": 35.11029815673828,
+        "max_moment_Nm": 3.29925274848938,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "forced_drop": {
+      "episode": {
+        "seed": 43,
+        "size": [
+          0.37190761839908754,
+          0.35631003145626833,
+          0.055007396718554216
+        ],
+        "mass": 3.0,
+        "box_xy": [
+          1.0778046862091646,
+          -0.05671387260519008
+        ],
+        "box_yaw": 0.2731887475327425,
+        "grasp_offset": [
+          0.04,
+          0.025
+        ],
+        "target_xy": [
+          1.0778046862091646,
+          -0.5067138726051901
+        ],
+        "press_depth": 0.011243311684281299,
+        "suction_force": 350.0,
+        "friction": [
+          0.767179815311366,
+          0.008,
+          0.003
+        ],
+        "base_delta": [
+          -0.10785342977793756,
+          -0.09375996598778102,
+          -0.08048932699831865
+        ],
+        "motion": "base",
+        "outcome": "forced_drop",
+        "speed_scale": 0.9772309419362816
+      },
+      "robot_config": {
+        "command_hz": 500,
+        "delay_steps": 53,
+        "gain_scale": [
+          1.092382236920948,
+          1.0045976683126425,
+          0.9357404140264425,
+          0.8661792107144969,
+          0.9650106642356554,
+          0.9725419616259996
+        ],
+        "damping_scale": [
+          0.8635825581707335,
+          0.8646273132181503,
+          1.1497528345195214,
+          1.0457107334763962,
+          0.9203530605009471,
+          0.9804842656675425
+        ],
+        "coulomb": [
+          1.466442051237032,
+          1.3669808905411134,
+          1.2975003488913632,
+          0.7101260636352116,
+          0.8409299243512653,
+          1.0796961573803858
+        ],
+        "viscous": [
+          0.14256189907063926,
+          0.48891728184450645,
+          0.29001612317107106,
+          0.7157558213344456,
+          0.1449501061185337,
+          0.5754270731149556
+        ]
+      },
+      "events": [
+        {
+          "time_s": 0.0,
+          "phase": -1,
+          "event": "settle"
+        },
+        {
+          "time_s": 1.0000000000000007,
+          "phase": 1,
+          "event": "approach"
+        },
+        {
+          "time_s": 1.976999999999893,
+          "phase": 2,
+          "event": "descend"
+        },
+        {
+          "time_s": 3.1349999999997658,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 3.3449999999997426,
+          "phase": 3,
+          "event": "press"
+        },
+        {
+          "time_s": 5.299000000000104,
+          "phase": 4,
+          "event": "attach"
+        },
+        {
+          "time_s": 5.8860000000003,
+          "phase": 5,
+          "event": "lift"
+        },
+        {
+          "time_s": 6.520000000000512,
+          "event": "lifted"
+        },
+        {
+          "time_s": 7.547000000000855,
+          "phase": 6,
+          "event": "carry"
+        },
+        {
+          "time_s": 9.52600000000016,
+          "event": "suction_forced_off"
+        },
+        {
+          "time_s": 9.52700000000016,
+          "event": "detached",
+          "cause": "forced_off"
+        },
+        {
+          "time_s": 12.444999999998542,
+          "event": "drop_recovery"
+        },
+        {
+          "time_s": 12.444999999998542,
+          "phase": 10,
+          "event": "tail"
+        }
+      ],
+      "q_start": [
+        -0.01963101485896369,
+        0.5011105313292933,
+        2.020712213901627,
+        3.0148385362767392e-05,
+        -0.6197724907166458,
+        -0.2928443040515187
+      ],
+      "complete": true,
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "stats": {
+        "frames": 2889,
+        "max_closure_err_Nm": 0.0004729602951556444,
+        "max_wrench_projection_err_Nm": 6.217248937900877e-13,
+        "max_force_N": 40.19926834106445,
+        "max_moment_Nm": 3.6210901737213135,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "weak": {
+      "episode": {
+        "seed": 44,
+        "size": [
+          0.30012438734077646,
+          0.2385512028757683,
+          0.15144268195528277
+        ],
+        "mass": 8.0,
+        "box_xy": [
+          0.9777176960820811,
+          -0.03888913224817983
+        ],
+        "box_yaw": -0.053159531479575695,
+        "grasp_offset": [
+          0.0,
+          0.0
+        ],
+        "target_xy": [
+          0.9777176960820811,
+          -0.48888913224817987
+        ],
+        "press_depth": 0.01157749268384876,
+        "suction_force": 39.24,
+        "friction": [
+          1.156049215652136,
+          0.008,
+          0.003
+        ],
+        "base_delta": [
+          -0.15155717419428655,
+          -0.06155696886426753,
+          -0.17568791600665146
+        ],
+        "motion": "arm",
+        "outcome": "weak",
+        "speed_scale": 1.1251887971132783
+      },
+      "robot_config": {
+        "command_hz": 500,
+        "delay_steps": 53,
+        "gain_scale": [
+          1.092382236920948,
+          1.0045976683126425,
+          0.9357404140264425,
+          0.8661792107144969,
+          0.9650106642356554,
+          0.9725419616259996
+        ],
+        "damping_scale": [
+          0.8635825581707335,
+          0.8646273132181503,
+          1.1497528345195214,
+          1.0457107334763962,
+          0.9203530605009471,
+          0.9804842656675425
+        ],
+        "coulomb": [
+          1.466442051237032,
+          1.3669808905411134,
+          1.2975003488913632,
+          0.7101260636352116,
+          0.8409299243512653,
+          1.0796961573803858
+        ],
+        "viscous": [
+          0.14256189907063926,
+          0.48891728184450645,
+          0.29001612317107106,
+          0.7157558213344456,
+          0.1449501061185337,
+          0.5754270731149556
+        ]
+      },
+      "events": [
+        {
+          "time_s": 0.0,
+          "phase": -1,
+          "event": "settle"
+        },
+        {
+          "time_s": 1.0000000000000007,
+          "phase": 1,
+          "event": "approach"
+        },
+        {
+          "time_s": 2.124999999999877,
+          "phase": 2,
+          "event": "descend"
+        },
+        {
+          "time_s": 3.476999999999728,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 3.6999999999997035,
+          "phase": 3,
+          "event": "press"
+        },
+        {
+          "time_s": 5.950000000000322,
+          "phase": 4,
+          "event": "attach"
+        },
+        {
+          "time_s": 6.6260000000005475,
+          "phase": 5,
+          "event": "lift"
+        },
+        {
+          "time_s": 8.539000000000707,
+          "event": "grasp_failed"
+        },
+        {
+          "time_s": 8.539000000000707,
+          "phase": 10,
+          "event": "tail"
+        }
+      ],
+      "q_start": [
+        -0.039684671566100366,
+        0.279915605958978,
+        2.1894805478047905,
+        -1.3127281086605074e-06,
+        -0.672196505327554,
+        0.013475887088854614
+      ],
+      "complete": true,
+      "lifted": false,
+      "dropped": false,
+      "placed": false,
+      "stats": {
+        "frames": 2108,
+        "max_closure_err_Nm": 0.0005064618308097124,
+        "max_wrench_projection_err_Nm": 1.0658141036401503e-13,
+        "max_force_N": 41.931175231933594,
+        "max_moment_Nm": 0.911552906036377,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "heavy_eccentric": {
+      "episode": {
+        "seed": 45,
+        "size": [
+          0.43431685585159907,
+          0.2841474464696597,
+          0.2409125599504815
+        ],
+        "mass": 12.0,
+        "box_xy": [
+          1.0853392617582076,
+          0.02274120104180824
+        ],
+        "box_yaw": 0.0764806979121525,
+        "grasp_offset": [
+          0.05,
+          -0.035
+        ],
+        "target_xy": [
+          1.0853392617582076,
+          -0.42725879895819174
+        ],
+        "press_depth": 0.010880576490132222,
+        "suction_force": 350.0,
+        "friction": [
+          1.0344980931076606,
+          0.008,
+          0.003
+        ],
+        "base_delta": [
+          -0.1329018408139046,
+          -0.13712527374871708,
+          -0.13625050485564666
+        ],
+        "motion": "arm",
+        "outcome": "normal",
+        "speed_scale": 1.1027764916080003
+      },
+      "robot_config": {
+        "command_hz": 500,
+        "delay_steps": 53,
+        "gain_scale": [
+          1.092382236920948,
+          1.0045976683126425,
+          0.9357404140264425,
+          0.8661792107144969,
+          0.9650106642356554,
+          0.9725419616259996
+        ],
+        "damping_scale": [
+          0.8635825581707335,
+          0.8646273132181503,
+          1.1497528345195214,
+          1.0457107334763962,
+          0.9203530605009471,
+          0.9804842656675425
+        ],
+        "coulomb": [
+          1.466442051237032,
+          1.3669808905411134,
+          1.2975003488913632,
+          0.7101260636352116,
+          0.8409299243512653,
+          1.0796961573803858
+        ],
+        "viscous": [
+          0.14256189907063926,
+          0.48891728184450645,
+          0.29001612317107106,
+          0.7157558213344456,
+          0.1449501061185337,
+          0.5754270731149556
+        ]
+      },
+      "events": [
+        {
+          "time_s": 0.0,
+          "phase": -1,
+          "event": "settle"
+        },
+        {
+          "time_s": 1.0000000000000007,
+          "phase": 1,
+          "event": "approach"
+        },
+        {
+          "time_s": 2.1029999999998794,
+          "phase": 2,
+          "event": "descend"
+        },
+        {
+          "time_s": 3.423999999999734,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 3.6469999999997094,
+          "phase": 3,
+          "event": "press"
+        },
+        {
+          "time_s": 5.853000000000289,
+          "phase": 4,
+          "event": "attach"
+        },
+        {
+          "time_s": 6.51500000000051,
+          "phase": 5,
+          "event": "lift"
+        },
+        {
+          "time_s": 7.428000000000815,
+          "event": "lifted"
+        },
+        {
+          "time_s": 8.39000000000079,
+          "phase": 6,
+          "event": "carry"
+        },
+        {
+          "time_s": 13.851999999997762,
+          "phase": 7,
+          "event": "lower"
+        },
+        {
+          "time_s": 15.726999999996723,
+          "phase": 8,
+          "event": "release"
+        },
+        {
+          "time_s": 16.278999999996913,
+          "phase": 9,
+          "event": "retreat"
+        },
+        {
+          "time_s": 17.932999999998934,
+          "phase": 10,
+          "event": "tail"
+        }
+      ],
+      "q_start": [
+        -0.007267226275994325,
+        0.3841410589310914,
+        1.9057851677825137,
+        6.744773409434619e-06,
+        -0.8516666394952219,
+        -0.0837523673279766
+      ],
+      "complete": true,
+      "lifted": true,
+      "dropped": false,
+      "placed": true,
+      "stats": {
+        "frames": 3808,
+        "max_closure_err_Nm": 0.0008921173866838217,
+        "max_wrench_projection_err_Nm": 4.760636329592671e-13,
+        "max_force_N": 158.64500427246094,
+        "max_moment_Nm": 21.21088981628418,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    "natural_drop": {
+      "episode": {
+        "seed": 43,
+        "size": [
+          0.37190761839908754,
+          0.35631003145626833,
+          0.055007396718554216
+        ],
+        "mass": 3.0,
+        "box_xy": [
+          1.0778046862091646,
+          -0.05671387260519008
+        ],
+        "box_yaw": 0.2731887475327425,
+        "grasp_offset": [
+          0.02,
+          0.01
+        ],
+        "target_xy": [
+          1.0778046862091646,
+          -0.5067138726051901
+        ],
+        "press_depth": 0.011243311684281299,
+        "suction_force": 70.0,
+        "friction": [
+          0.01,
+          0.0001,
+          0.0001
+        ],
+        "base_delta": [
+          -0.10785342977793756,
+          -0.09375996598778102,
+          -0.08048932699831865
+        ],
+        "motion": "base",
+        "outcome": "normal",
+        "speed_scale": 0.7
+      },
+      "robot_config": {
+        "command_hz": 500,
+        "delay_steps": 53,
+        "gain_scale": [
+          1.092382236920948,
+          1.0045976683126425,
+          0.9357404140264425,
+          0.8661792107144969,
+          0.9650106642356554,
+          0.9725419616259996
+        ],
+        "damping_scale": [
+          0.8635825581707335,
+          0.8646273132181503,
+          1.1497528345195214,
+          1.0457107334763962,
+          0.9203530605009471,
+          0.9804842656675425
+        ],
+        "coulomb": [
+          1.466442051237032,
+          1.3669808905411134,
+          1.2975003488913632,
+          0.7101260636352116,
+          0.8409299243512653,
+          1.0796961573803858
+        ],
+        "viscous": [
+          0.14256189907063926,
+          0.48891728184450645,
+          0.29001612317107106,
+          0.7157558213344456,
+          0.1449501061185337,
+          0.5754270731149556
+        ]
+      },
+      "events": [
+        {
+          "time_s": 0.0,
+          "phase": -1,
+          "event": "settle"
+        },
+        {
+          "time_s": 1.0000000000000007,
+          "phase": 1,
+          "event": "approach"
+        },
+        {
+          "time_s": 1.6999999999999236,
+          "phase": 2,
+          "event": "descend"
+        },
+        {
+          "time_s": 2.5309999999998323,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 2.679999999999816,
+          "phase": 3,
+          "event": "press"
+        },
+        {
+          "time_s": 4.079999999999697,
+          "phase": 4,
+          "event": "attach"
+        },
+        {
+          "time_s": 4.4999999999998375,
+          "phase": 5,
+          "event": "lift"
+        },
+        {
+          "time_s": 4.976999999999997,
+          "event": "lifted"
+        },
+        {
+          "time_s": 5.690000000000235,
+          "phase": 6,
+          "event": "carry"
+        },
+        {
+          "time_s": 9.340000000000263,
+          "phase": 7,
+          "event": "lower"
+        },
+        {
+          "time_s": 10.106999999999838,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.719999999998944,
+          "event": "drop_recovery"
+        },
+        {
+          "time_s": 11.719999999998944,
+          "phase": 10,
+          "event": "tail"
+        }
+      ],
+      "q_start": [
+        -0.03801736053687006,
+        0.4870707318559276,
+        2.043820489002566,
+        3.239486609822847e-05,
+        -0.6107043468679196,
+        -0.3112326479701289
+      ],
+      "complete": true,
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "stats": {
+        "frames": 2744,
+        "max_closure_err_Nm": 0.0004846338415518403,
+        "max_wrench_projection_err_Nm": 9.592326932761353e-14,
+        "max_force_N": 41.922847747802734,
+        "max_moment_Nm": 8.974575996398926,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    }
+  },
+  "pass": true
+}

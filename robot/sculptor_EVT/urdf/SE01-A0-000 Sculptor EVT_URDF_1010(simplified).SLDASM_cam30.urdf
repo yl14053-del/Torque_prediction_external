@@ -1,0 +1,2066 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.7.6-sw2025-export-selection-isolation.1  Build Version: 1.7.6.0
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="SE01-A0-000 Sculptor EVT_URDF_1010(simplified).SLDASM_cam30">
+    <!-- Project planar base: odom -> base_x_link -> base_y_link -> base_link. -->
+  <link name="odom" />
+  <link name="base_x_link" />
+  <link name="base_y_link" />
+  <joint name="base_x_joint" type="prismatic">
+    <origin xyz="0 0 0.075" rpy="0 0 0" />
+    <parent link="odom" />
+    <child link="base_x_link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-5.0" upper="10.0" effort="100" velocity="1.0" />
+  </joint>
+  <joint name="base_y_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_x_link" />
+    <child link="base_y_link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-5.0" upper="10.0" effort="100" velocity="1.0" />
+  </joint>
+  <joint name="base_theta_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_y_link" />
+    <child link="base_link" />
+    <axis xyz="0 0 1" />
+    <limit effort="100" velocity="0.5" />
+  </joint>
+<link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.0149689646149354 -0.000815522806562547 0.276940593377173"
+        rpy="0 0 0" />
+      <mass
+        value="128.333230320268" />
+      <inertia
+        ixx="9.1189477926444"
+        ixy="0.372019833471015"
+        ixz="1.11301396308638"
+        iyy="5.51552710131672"
+        iyz="0.0921426654601092"
+        izz="11.7773289776974" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.275 0.018 0.033 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <link
+    name="wheel_fl_y_Link">
+    <inertial>
+      <origin
+        xyz="-1.08974844476029E-06 0.027879957628184 0.0451657950722915"
+        rpy="0 0 0" />
+      <mass
+        value="3.99465463013248" />
+      <inertia
+        ixx="0.0133464404119191"
+        ixy="2.44862837734336E-08"
+        ixz="5.30258168293459E-08"
+        iyy="0.0135735183238347"
+        iyz="0.000704136670119048"
+        izz="0.00967237507464675" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fl_y_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fl_y_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_fl_y"
+    type="fixed">
+    <origin
+      xyz="0.34 0.256 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="wheel_fl_y_Link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_fl_p_Link">
+    <inertial>
+      <origin
+        xyz="9.27685209595186E-07 -0.00396982278882202 2.80524279416827E-07"
+        rpy="0 0 0" />
+      <mass
+        value="3.46213664816346" />
+      <inertia
+        ixx="0.00709182977314365"
+        ixy="-1.74199681578044E-08"
+        ixz="-1.76436838286102E-07"
+        iyy="0.0129038038712123"
+        iyz="-2.24082367745251E-08"
+        izz="0.00709217221978087" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fl_p_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fl_p_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_fl_p"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="wheel_fl_y_Link" />
+    <child
+      link="wheel_fl_p_Link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_bl_y_Link">
+    <inertial>
+      <origin
+        xyz="-1.08989624436617E-06 0.0278799575952141 0.0451657949992601"
+        rpy="0 0 0" />
+      <mass
+        value="3.99465464517318" />
+      <inertia
+        ixx="0.0133464404234483"
+        ixy="2.44846637159338E-08"
+        ixz="5.30095983800977E-08"
+        iyy="0.0135735183589311"
+        iyz="0.000704136668798653"
+        izz="0.009672375098696" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_bl_y_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_bl_y_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_bl_y"
+    type="fixed">
+    <origin
+      xyz="-0.34 0.256 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="wheel_bl_y_Link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_bl_p_Link">
+    <inertial>
+      <origin
+        xyz="8.88602681159423E-07 -0.00396982278882196 3.86883696384954E-07"
+        rpy="0 0 0" />
+      <mass
+        value="3.46213664816347" />
+      <inertia
+        ixx="0.00709187534315291"
+        ixy="-1.46854813363918E-08"
+        ixz="-2.1132588243098E-07"
+        iyy="0.0129038038712123"
+        iyz="-2.42882894410224E-08"
+        izz="0.00709212664977165" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_bl_p_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_bl_p_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_bl_p"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="wheel_bl_y_Link" />
+    <child
+      link="wheel_bl_p_Link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_br_y_Link">
+    <inertial>
+      <origin
+        xyz="1.08974931622985E-06 -0.027879957625837 0.0451657950788175"
+        rpy="0 0 0" />
+      <mass
+        value="3.99465462978318" />
+      <inertia
+        ixx="0.0133464404116806"
+        ixy="2.44862550705039E-08"
+        ixz="-5.30257270233522E-08"
+        iyy="0.0135735183235819"
+        iyz="-0.000704136670189277"
+        izz="0.00967237507458791" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_br_y_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_br_y_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_br_y"
+    type="fixed">
+    <origin
+      xyz="-0.340000000000005 -0.255999999999991 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="wheel_br_y_Link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_br_p_Link">
+    <inertial>
+      <origin
+        xyz="-9.00028346406678E-07 0.00396982278882213 3.59503400895744E-07"
+        rpy="0 0 0" />
+      <mass
+        value="3.46213664816346" />
+      <inertia
+        ixx="0.00709186264782"
+        ixy="-1.54220345488712E-08"
+        ixz="2.03241324351161E-07"
+        iyy="0.0129038038712123"
+        iyz="2.38274047344389E-08"
+        izz="0.00709213934510454" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_br_p_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_br_p_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_br_p"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="wheel_br_y_Link" />
+    <child
+      link="wheel_br_p_Link" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_fr_y_Link">
+    <inertial>
+      <origin
+        xyz="1.08989537239701E-06 -0.0278799575975615 0.0451657949927354"
+        rpy="0 0 0" />
+      <mass
+        value="3.99465464552306" />
+      <inertia
+        ixx="0.0133464404236869"
+        ixy="2.44846924031359E-08"
+        ixz="-5.30096880315524E-08"
+        iyy="0.013573518359184"
+        iyz="-0.000704136668728727"
+        izz="0.00967237509875485" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fr_y_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fr_y_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_fr_y"
+    type="fixed">
+    <origin
+      xyz="0.34 -0.256 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="wheel_fr_y_Link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wheel_fr_p_Link">
+    <inertial>
+      <origin
+        xyz="-9.60684233441977E-07 0.00396982278882196 1.27982510908509E-07"
+        rpy="0 0 0" />
+      <mass
+        value="3.46213664816346" />
+      <inertia
+        ixx="0.00709178268995574"
+        ixy="-2.07908868249147E-08"
+        ixz="1.13091343391547E-07"
+        iyy="0.0129038038712123"
+        iyz="1.93215783767527E-08"
+        izz="0.00709221930296879" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fr_p_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wheel_fr_p_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_fr_p"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="wheel_fr_y_Link" />
+    <child
+      link="wheel_fr_p_Link" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="shoulder_Link">
+    <inertial>
+      <origin
+        xyz="0.0326787139372684 -0.0227793231235029 0.19890030922519"
+        rpy="0 0 0" />
+      <mass
+        value="12.3267009497721" />
+      <inertia
+        ixx="0.207499080589533"
+        ixy="0.000407029787114675"
+        ixz="-0.0353252207330324"
+        iyy="0.262329879944637"
+        iyz="-0.0269990910870409"
+        izz="0.174187366341297" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/shoulder_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.275 0.018 0.033 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/shoulder_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elfin_joint1"
+    type="revolute">
+    <origin
+      xyz="0 0 0.509107490819241"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="shoulder_Link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="upper_arm_Link">
+    <inertial>
+      <origin
+        xyz="-0.00719664702844974 -0.0207250905879103 0.237558950906688"
+        rpy="0 0 0" />
+      <mass
+        value="15.0815439213296" />
+      <inertia
+        ixx="0.308647165603068"
+        ixy="3.3944843566797E-05"
+        ixz="4.08530167839105E-07"
+        iyy="0.301629700484943"
+        iyz="-0.00248585112448085"
+        izz="0.0936886523810463" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/upper_arm_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/upper_arm_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elfin_joint2"
+    type="revolute">
+    <origin
+      xyz="0.16 0 0.415892509180758"
+      rpy="0 0 0" />
+    <parent
+      link="shoulder_Link" />
+    <child
+      link="upper_arm_Link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-1.4"
+      upper="2.62"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="elbow_Link">
+    <inertial>
+      <origin
+        xyz="-0.102993427307361 -0.0818360377018314 0.140475112913797"
+        rpy="0 0 0" />
+      <mass
+        value="8.59027624989829" />
+      <inertia
+        ixx="0.0604729814859233"
+        ixy="0.000679366452204445"
+        ixz="0.023702436925796"
+        iyy="0.0909108586517201"
+        iyz="-0.000821420097599582"
+        izz="0.0432366213223289" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/elbow_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.275 0.018 0.033 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/elbow_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elfin_joint3"
+    type="revolute">
+    <origin
+      xyz="0 0 0.779997490819395"
+      rpy="0 0 0" />
+    <parent
+      link="upper_arm_Link" />
+    <child
+      link="elbow_Link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-1.05"
+      upper="2.83"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="lower_arm_Link">
+    <inertial>
+      <origin
+        xyz="-0.0193474505504953 -0.00283289652511065 -0.204344747586556"
+        rpy="0 0 0" />
+      <mass
+        value="5.73240594231038" />
+      <inertia
+        ixx="0.0625518643952351"
+        ixy="6.10012217268258E-07"
+        ixz="-1.77588545965587E-06"
+        iyy="0.0606823632420347"
+        iyz="-2.48798567295993E-05"
+        izz="0.0141777891529" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/lower_arm_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/lower_arm_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elfin_joint4"
+    type="revolute">
+    <origin
+      xyz="-0.150000000126904 0 0.780002034048233"
+      rpy="0 0 0" />
+    <parent
+      link="elbow_Link" />
+    <child
+      link="lower_arm_Link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="wrist_Link">
+    <inertial>
+      <origin
+        xyz="-2.85424157698937E-06 -0.034490269794665 0.131770631974068"
+        rpy="0 0 0" />
+      <mass
+        value="2.41375486254515" />
+      <inertia
+        ixx="0.00905030775337244"
+        ixy="-1.98937089873254E-07"
+        ixz="-1.33381711763431E-06"
+        iyy="0.0098506950583888"
+        iyz="-7.41457172806706E-06"
+        izz="0.00424010701101519" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wrist_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.275 0.018 0.033 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/wrist_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elfin_joint5"
+    type="revolute">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="lower_arm_Link" />
+    <child
+      link="wrist_Link" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-2.26"
+      upper="2.26"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="flange_Link">
+    <inertial>
+      <origin
+        xyz="-1.42350789251282E-05 -7.36708781967007E-05 0.0344316654408505"
+        rpy="0 0 0" />
+      <mass
+        value="5.17857495444302" />
+      <inertia
+        ixx="0.0762940090906613"
+        ixy="1.74011649752103E-06"
+        ixz="-1.28697902155833E-06"
+        iyy="0.0228111114006964"
+        iyz="8.68033517625968E-07"
+        izz="0.0981684177167613" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/flange_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/flange_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="elfin_joint6"
+    type="revolute">
+    <origin
+      xyz="8.30753166865296E-05 -6.80971368529359E-05 0.237499807309987"
+      rpy="0 0 0" />
+    <parent
+      link="wrist_Link" />
+    <child
+      link="flange_Link" />
+    <axis
+      xyz="-6.06617424888621E-05 0 0.999999998160076" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="solenoid_valve_Link">
+    <inertial>
+      <origin
+        xyz="-0.00026447249838377 0.00808937655053986 -0.0618563486107995"
+        rpy="0 0 0" />
+      <mass
+        value="0.232171252979644" />
+      <inertia
+        ixx="0.000100152140302333"
+        ixy="-5.18751801360019E-09"
+        ixz="-6.02764454022751E-07"
+        iyy="0.000107923165053245"
+        iyz="1.08262121696628E-06"
+        izz="8.0196351885231E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/solenoid_valve_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/solenoid_valve_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="solenoid_valve_Link"
+    type="fixed">
+    <origin
+      xyz="0 0.087999999956539 -0.00220000016372435"
+      rpy="0 0 0" />
+    <parent
+      link="flange_Link" />
+    <child
+      link="solenoid_valve_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="suction_cup_Link">
+    <inertial>
+      <origin
+        xyz="-6.7140474147194E-07 -8.70947340804581E-11 0.0110659282920196"
+        rpy="0 0 0" />
+      <mass
+        value="0.0736223970144863" />
+      <inertia
+        ixx="6.98849603730602E-06"
+        ixy="1.16342108298921E-09"
+        ixz="1.37006463859851E-10"
+        iyy="6.98546170480846E-06"
+        iyz="8.21361301980262E-14"
+        izz="4.73033699625961E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/suction_cup_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.8 0.8 0.8 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/suction_cup_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="suction_cup_Link"
+    type="fixed">
+    <origin
+      xyz="0 0 0.0604999998886844"
+      rpy="0 0 0" />
+    <parent
+      link="flange_Link" />
+    <child
+      link="suction_cup_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_6_Link">
+    <inertial>
+      <origin
+        xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309"
+        rpy="0 0 0" />
+      <mass
+        value="0.621246322042084" />
+      <inertia
+        ixx="0.00029642076345171"
+        ixy="-3.4173885465995E-08"
+        ixz="-3.20452919627955E-11"
+        iyy="0.000390608331543192"
+        iyz="-6.2137078565896E-05"
+        izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_6_Link"
+    type="fixed">
+    <origin
+      xyz="0 0.248941187559222 0.0485087318125061"
+      rpy="6.06617424963779E-05 0 3.14283810900E-05" />
+    <parent
+      link="flange_Link" />
+    <child
+      link="perception_cam_6_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_7_Link">
+    <inertial>
+      <origin
+        xyz="1.20483124589317E-10 -0.0114809029173187 -0.0161036146741469"
+        rpy="0 0 0" />
+      <mass
+        value="0.621246322040308" />
+      <inertia
+        ixx="0.00029642076345116"
+        ixy="-3.41738857675658E-08"
+        ixz="-3.20451338787735E-11"
+        iyy="0.000390608331542887"
+        iyz="-6.21370785665947E-05"
+        izz="0.000547542560078668" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_7_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_7_Link"
+    type="fixed">
+    <origin
+      xyz="0 -0.248947071748246 0.0484912680090215"
+      rpy="-6.06617424961045E-05 0 3.14162408197088" />
+    <parent
+      link="flange_Link" />
+    <child
+      link="perception_cam_7_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="mast_Link">
+    <inertial>
+      <origin
+        xyz="-0.00404686859636346 -5.69980875572695E-06 0.413840421544518"
+        rpy="0 0 0" />
+      <mass
+        value="2.36155864545063" />
+      <inertia
+        ixx="0.160615952870648"
+        ixy="-1.4660506836485E-07"
+        ixz="-9.61131959948965E-06"
+        iyy="0.160111473766006"
+        iyz="-7.48973800741898E-06"
+        izz="0.0041955247987038" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/mast_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/mast_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="mast_link"
+    type="revolute">
+    <origin
+      xyz="0 0.2205 0.29589"
+      rpy="0 0 0" />
+    <parent
+      link="shoulder_Link" />
+    <child
+      link="mast_Link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="perception_sensors_link">
+    <inertial>
+      <origin
+        xyz="-0.000750330119830388 0.000241452392667707 0.10872411669228"
+        rpy="0 0 0" />
+      <mass
+        value="1.76394651304868" />
+      <inertia
+        ixx="0.00643107182925977"
+        ixy="1.1091560504381E-05"
+        ixz="1.6045220350894E-05"
+        iyy="0.006431416599709"
+        iyz="1.10989115906002E-05"
+        izz="0.00436163030139167" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_sensors_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_sensors_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="perception_sensors_link"
+    type="fixed">
+    <origin
+      xyz="0 0 0.830974515462726"
+      rpy="0 0 0" />
+    <parent
+      link="mast_Link" />
+    <child
+      link="perception_sensors_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_1_link">
+    <inertial>
+      <origin
+        xyz="1.16961684337724E-07 -0.000112746259201435 -0.00733051288151557"
+        rpy="0 0 0" />
+      <mass
+        value="0.0116825011413796" />
+      <inertia
+        ixx="1.24649675931842E-06"
+        ixy="-4.38165628496252E-09"
+        ixz="1.98484701514462E-12"
+        iyy="1.254565851682E-06"
+        iyz="2.45753658359197E-09"
+        izz="1.77157470418969E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_1_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_1_link"
+    type="fixed">
+    <origin
+      xyz="0.0639999999999961 0.0499905155161577 0.34"
+      rpy="-2.094395102393 0 -1.5707963267949" />
+    <parent
+      link="perception_sensors_link" />
+    <child
+      link="perception_cam_1_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_2_link">
+    <inertial>
+      <origin
+        xyz="1.75899809440327E-08 -0.000112746318563284 -0.00733051288179493"
+        rpy="0 0 0" />
+      <mass
+        value="0.0116825011415338" />
+      <inertia
+        ixx="1.2464890418362E-06"
+        ixy="-4.37453759041129E-09"
+        ixz="4.15085533457155E-12"
+        iyy="1.25457356917561E-06"
+        iyz="2.45753387998739E-09"
+        izz="1.77157470418925E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_2_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_2_link"
+    type="fixed">
+    <origin
+      xyz="0.0639999999999961 -0.0500077217355474 0.34"
+      rpy="-2.094395102393 0 -1.5707963267949" />
+    <parent
+      link="perception_sensors_link" />
+    <child
+      link="perception_cam_2_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_3_link">
+    <inertial>
+      <origin
+        xyz="1.75899810619766E-08 -0.00011274631856284 -0.00733051288179498"
+        rpy="0 0 0" />
+      <mass
+        value="0.0116825011415338" />
+      <inertia
+        ixx="1.24648904183621E-06"
+        ixy="-4.3745375904038E-09"
+        ixz="4.15085533866128E-12"
+        iyy="1.2545735691756E-06"
+        iyz="2.45753387996109E-09"
+        izz="1.77157470418926E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_3_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_3_link"
+    type="fixed">
+    <origin
+      xyz="0 -0.0640047599255039 0.34"
+      rpy="-2.094395102393 0 -3.1415926535898" />
+    <parent
+      link="perception_sensors_link" />
+    <child
+      link="perception_cam_3_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_4_link">
+    <inertial>
+      <origin
+        xyz="5.04639584564259E-08 -8.56049944752968E-06 -0.0065195352381968"
+        rpy="0 0 0" />
+      <mass
+        value="0.0110246747749618" />
+      <inertia
+        ixx="1.23435888241625E-06"
+        ixy="-4.38813876176269E-09"
+        ixz="4.66840743305059E-13"
+        iyy="1.23881309404779E-06"
+        iyz="2.24538022054627E-09"
+        izz="1.75865001194614E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_4_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_4_link"
+    type="fixed">
+    <origin
+      xyz="-0.0640000000000031 0 0.34"
+      rpy="-2.094395102393 0 1.5707963267949" />
+    <parent
+      link="perception_sensors_link" />
+    <child
+      link="perception_cam_4_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_5_link">
+    <inertial>
+      <origin
+        xyz="1.75899806224348E-08 -0.000112746318563284 -0.0073305128817947"
+        rpy="0 0 0" />
+      <mass
+        value="0.0116825011415339" />
+      <inertia
+        ixx="1.24648904183621E-06"
+        ixy="-4.37453759040287E-09"
+        ixz="4.15085532366469E-12"
+        iyy="1.25457356917562E-06"
+        iyz="2.4575338799791E-09"
+        izz="1.77157470418927E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_5_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_5_link"
+    type="fixed">
+    <origin
+      xyz="0 0.0639952400745793 0.34"
+      rpy="-2.094395102393 0 0" />
+    <parent
+      link="perception_sensors_link" />
+    <child
+      link="perception_cam_5_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_lidar_hesai_1_link">
+    <inertial>
+      <origin
+        xyz="-3.85936311268244E-05 5.90494002981057E-05 0.0894756036871891"
+        rpy="0 0 0" />
+      <mass
+        value="29.7348464684963" />
+      <inertia
+        ixx="0.458701554951802"
+        ixy="1.97230944518079E-06"
+        ixz="-7.06328108532691E-07"
+        iyy="0.458748383520027"
+        iyz="3.07332212224368E-08"
+        izz="0.713073000340204" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_lidar_hesai_1_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_lidar_hesai_1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="perception_lidar_hesai_1_link"
+    type="fixed">
+    <origin
+      xyz="0 0 0.308659999999999"
+      rpy="-3.14159265358979 0 0" />
+    <parent
+      link="perception_sensors_link" />
+    <child
+      link="perception_lidar_hesai_1_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="perception_cam_8_link">
+    <inertial>
+      <origin
+        xyz="1.75850731118156E-08 -0.000112746318563062 -0.00733051288179498"
+        rpy="0 0 0" />
+      <mass
+        value="0.0116825011415341" />
+      <inertia
+        ixx="1.24648904183624E-06"
+        ixy="-4.37453759038876E-09"
+        ixz="4.15085532820926E-12"
+        iyy="1.25457356917564E-06"
+        iyz="2.45753387996942E-09"
+        izz="1.7715747041893E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://sculptor_10_12/meshes/perception_cam_8_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="perception_cam_8_link"
+    type="prismatic">
+    <origin
+      xyz="0.215 0 0.18589"
+      rpy="-1.5708 0 -1.5708" />
+    <parent
+      link="shoulder_Link" />
+    <child
+      link="perception_cam_8_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+
+  <link name="perception_cam_9_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="perception_cam_9_joint" type="fixed">
+    <origin xyz="-0.02 -0.16 0.20" rpy="0 0.75 0" />
+    <parent link="elbow_Link" />
+    <child link="perception_cam_9_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <link name="perception_cam_10_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="perception_cam_10_joint" type="fixed">
+    <!-- Arm midpoint; look toward +X. -->
+    <origin xyz="0.10 0 -0.217" rpy="0 1.57079632679 0" />
+    <parent link="lower_arm_Link" />
+    <child link="perception_cam_10_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_10_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_10_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 3.14159265359" />
+    <parent link="perception_cam_10_link" />
+    <child link="perception_cam_10_optical_link" />
+  </joint>
+  <link name="perception_cam_11_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.02 0.02 0.02 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="perception_cam_11_joint" type="fixed">
+    <!-- Arm midpoint; look toward +X. -->
+    <origin xyz="0.12 0 0.383" rpy="0 1.57079632679 0" />
+    <parent link="upper_arm_Link" />
+    <child link="perception_cam_11_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_11_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_11_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.57079632679" />
+    <parent link="perception_cam_11_link" />
+    <child link="perception_cam_11_optical_link" />
+  </joint>
+
+  <!-- oak_base_front: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_12_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_12_joint" type="fixed">
+    <origin xyz="0.62 0 0.2400" rpy="-1.57079632679 0 -1.57079632679" />
+    <parent link="base_link" />
+    <child link="perception_cam_12_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_12_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_12_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_12_link" />
+    <child link="perception_cam_12_optical_link" />
+  </joint>
+  <!-- oak_base_left: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_13_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_13_joint" type="fixed">
+    <origin xyz="0 0.445 0.2400" rpy="-1.57079632679 0 0" />
+    <parent link="base_link" />
+    <child link="perception_cam_13_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_13_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_13_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_13_link" />
+    <child link="perception_cam_13_optical_link" />
+  </joint>
+  <!-- oak_base_rear: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_14_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_14_joint" type="fixed">
+    <origin xyz="-0.62 0 0.2400" rpy="-1.57079632679 0 1.57079632679" />
+    <parent link="base_link" />
+    <child link="perception_cam_14_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_14_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_14_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_14_link" />
+    <child link="perception_cam_14_optical_link" />
+  </joint>
+  <!-- oak_base_right: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_15_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_15_joint" type="fixed">
+    <origin xyz="0 -0.445 0.2400" rpy="-1.57079632679 0 3.14159265359" />
+    <parent link="base_link" />
+    <child link="perception_cam_15_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_15_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_15_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_15_link" />
+    <child link="perception_cam_15_optical_link" />
+  </joint>
+  <!-- oak_base_front_left: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_16_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_16_joint" type="fixed">
+    <origin xyz="0.600 0.425 0.2400" rpy="-1.57079632679 0 -0.78539816339" />
+    <parent link="base_link" />
+    <child link="perception_cam_16_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_16_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_16_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_16_link" />
+    <child link="perception_cam_16_optical_link" />
+  </joint>
+  <!-- oak_base_front_right: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_17_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_17_joint" type="fixed">
+    <origin xyz="0.600 -0.425 0.2400" rpy="-1.57079632679 0 -2.35619449019" />
+    <parent link="base_link" />
+    <child link="perception_cam_17_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_17_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_17_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_17_link" />
+    <child link="perception_cam_17_optical_link" />
+  </joint>
+  <!-- oak_base_rear_left: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_18_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_18_joint" type="fixed">
+    <origin xyz="-0.600 0.425 0.2400" rpy="-1.57079632679 0 0.78539816339" />
+    <parent link="base_link" />
+    <child link="perception_cam_18_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_18_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_18_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_18_link" />
+    <child link="perception_cam_18_optical_link" />
+  </joint>
+  <!-- oak_base_rear_right: chassis perimeter camera; local +Y is down and z=0.2400 m. -->
+  <link name="perception_cam_19_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_19_joint" type="fixed">
+    <origin xyz="-0.600 -0.425 0.2400" rpy="-1.57079632679 0 2.35619449019" />
+    <parent link="base_link" />
+    <child link="perception_cam_19_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="perception_cam_19_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_19_optical_joint" type="fixed">
+    <origin xyz="0 0 0.05" rpy="0 0 0" />
+    <parent link="perception_cam_19_link" />
+    <child link="perception_cam_19_optical_link" />
+  </joint>
+
+  <!-- oak_j2: 0.17 m along J2's negative axis and 0.40 m along shoulder_Link +X; look toward +X. -->
+  <link name="perception_cam_20_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_20_joint" type="fixed">
+    <origin xyz="0.36 -0.17 0.415892509180758" rpy="0 1.57079632679 0" />
+    <parent link="shoulder_Link" />
+    <child link="perception_cam_20_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- oak_lower_arm_inner: matching cam10's sensor body; use the requested pose. -->
+  <link name="perception_cam_21_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_21_joint" type="fixed">
+    <origin xyz="-0.16 -0.12 0.3" rpy="0 0 0" />
+    <parent link="elbow_Link" />
+    <child link="perception_cam_21_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- oak_upper_arm_high: matching cam11's sensor body; use the requested pose. -->
+  <link name="perception_cam_22_link">
+    <inertial>
+      <origin xyz="1.20206885298544E-10 -0.0114809029169486 -0.0161036146741309" rpy="0 0 0" />
+      <mass value="0.621246322042084" />
+      <inertia ixx="0.00029642076345171" ixy="-3.4173885465995E-08" ixz="-3.20452919627955E-11" iyy="0.000390608331543192" iyz="-6.2137078565896E-05" izz="0.000547542560079637" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://sculptor_10_12/meshes/perception_cam_6_Link.STL" /></geometry>
+      <material name=""><color rgba="0.02 0.02 0.02 1" /></material>
+    </visual>
+  </link>
+  <joint name="perception_cam_22_joint" type="fixed">
+    <origin xyz="0.12 0 0.62" rpy="0 1.57079632679 0" />
+    <parent link="upper_arm_Link" />
+    <child link="perception_cam_22_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Optical attachment frames for Isaac/ROS. -->
+  <link name="perception_cam_20_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_20_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.57079632679" />
+    <parent link="perception_cam_20_link" />
+    <child link="perception_cam_20_optical_link" />
+  </joint>
+
+  <link name="perception_cam_21_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_21_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.57079632679" />
+    <parent link="perception_cam_21_link" />
+    <child link="perception_cam_21_optical_link" />
+  </joint>
+
+  <link name="perception_cam_22_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_22_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.57079632679" />
+    <parent link="perception_cam_22_link" />
+    <child link="perception_cam_22_optical_link" />
+  </joint>
+
+
+  <!-- Camera optical attachment frames for Isaac/ROS, matching the existing project. -->
+  <link name="perception_cam_1_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_1_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_1_link" />
+    <child link="perception_cam_1_optical_link" />
+  </joint>
+  <link name="perception_cam_2_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_2_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_2_link" />
+    <child link="perception_cam_2_optical_link" />
+  </joint>
+  <link name="perception_cam_3_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_3_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_3_link" />
+    <child link="perception_cam_3_optical_link" />
+  </joint>
+  <link name="perception_cam_4_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_4_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_4_link" />
+    <child link="perception_cam_4_optical_link" />
+  </joint>
+  <link name="perception_cam_5_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_5_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_5_link" />
+    <child link="perception_cam_5_optical_link" />
+  </joint>
+  <link name="perception_cam_6_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_6_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_6_Link" />
+    <child link="perception_cam_6_optical_link" />
+  </joint>
+  <link name="perception_cam_7_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_7_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_7_Link" />
+    <child link="perception_cam_7_optical_link" />
+  </joint>
+  <link name="perception_cam_8_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_8_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="perception_cam_8_link" />
+    <child link="perception_cam_8_optical_link" />
+  </joint>
+  <link name="perception_cam_9_optical_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <joint name="perception_cam_9_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.57079632679" />
+    <parent link="perception_cam_9_link" />
+    <child link="perception_cam_9_optical_link" />
+  </joint>
+</robot>

@@ -1,0 +1,450 @@
+{
+  "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+  "method": "Two previous normal front-grasp tasks re-simulated with mass 8kg and each original suction capacity plus 400/450/500N. Box size, pose, contacts, controller config, latency, motion and 3cm planning clearance remain fixed; box inertia is recomputed for the new mass.",
+  "cases": [
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0000/episodes/episode_00001.json",
+      "original_mass_kg": 9.019601472196776,
+      "mass_kg": 8.0,
+      "suction_N": 346.28180928546936,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.254999999999756,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.6,
+          "event": "slipped",
+          "relative_translation_m": 0.014355037525843484,
+          "relative_rotation_deg": 5.093455186682742
+        },
+        {
+          "time_s": 10.856999999999422,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0000/original_force.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.815,
+          "angle_deg": 0.03118744431578104,
+          "suction_N": 346.28180928546936,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.994694541746945e-05
+        },
+        "end": {
+          "time_s": 11.995000000000001,
+          "angle_deg": 164.1718314888079,
+          "suction_N": 0.0,
+          "source_contact": false,
+          "bottom_above_initial_m": -1.3949637856613561
+        },
+        "max_bottom_above_initial_m": 0.06110172034800332
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0000/episodes/episode_00001.json",
+      "original_mass_kg": 9.019601472196776,
+      "mass_kg": 8.0,
+      "suction_N": 400.0,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.251999999999757,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.6,
+          "event": "slipped",
+          "relative_translation_m": 0.014515584765161245,
+          "relative_rotation_deg": 5.034971435689605
+        },
+        {
+          "time_s": 10.86099999999942,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0000/force_400N.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.815,
+          "angle_deg": 0.031141598368254315,
+          "suction_N": 400.0,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.9838635430268212e-05
+        },
+        "end": {
+          "time_s": 11.995000000000001,
+          "angle_deg": 164.77140982379504,
+          "suction_N": 0.0,
+          "source_contact": false,
+          "bottom_above_initial_m": -1.3949637856613561
+        },
+        "max_bottom_above_initial_m": 0.061455792678579924
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0000/episodes/episode_00001.json",
+      "original_mass_kg": 9.019601472196776,
+      "mass_kg": 8.0,
+      "suction_N": 450.0,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.252999999999757,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.605,
+          "event": "slipped",
+          "relative_translation_m": 0.014675410035841005,
+          "relative_rotation_deg": 5.078941247996861
+        },
+        {
+          "time_s": 10.856999999999422,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0000/force_450N.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.815,
+          "angle_deg": 0.03112958623234197,
+          "suction_N": 450.0,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.9749635162890087e-05
+        },
+        "end": {
+          "time_s": 11.995000000000001,
+          "angle_deg": 167.7761422631574,
+          "suction_N": 0.0,
+          "source_contact": false,
+          "bottom_above_initial_m": -1.3949637856613561
+        },
+        "max_bottom_above_initial_m": 0.061112472467752754
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0000/episodes/episode_00001.json",
+      "original_mass_kg": 9.019601472196776,
+      "mass_kg": 8.0,
+      "suction_N": 500.0,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.250999999999758,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.605,
+          "event": "slipped",
+          "relative_translation_m": 0.014639770612189382,
+          "relative_rotation_deg": 5.037202689073445
+        },
+        {
+          "time_s": 10.86099999999942,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0000/force_500N.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.815,
+          "angle_deg": 0.031149617652954497,
+          "suction_N": 500.0,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.967593108804678e-05
+        },
+        "end": {
+          "time_s": 11.995000000000001,
+          "angle_deg": 168.3570172338645,
+          "suction_N": 0.0,
+          "source_contact": false,
+          "bottom_above_initial_m": -1.3949637856613561
+        },
+        "max_bottom_above_initial_m": 0.06151508759673652
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0001/episodes/episode_00000.json",
+      "original_mass_kg": 11.209847474277334,
+      "mass_kg": 8.0,
+      "suction_N": 306.10134185032024,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "grasp_failed",
+      "lifted": false,
+      "dropped": false,
+      "placed": false,
+      "slipped": false,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 11.554999999999035,
+          "event": "grasp_failed"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0001/original_force.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.605,
+          "angle_deg": 0.06256821218619507,
+          "suction_N": 306.10134185032024,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.0966131674349242e-05
+        },
+        "end": {
+          "time_s": 11.55,
+          "angle_deg": 98.16543028696785,
+          "suction_N": 0.0,
+          "source_contact": false,
+          "bottom_above_initial_m": -1.4649440637000062
+        },
+        "max_bottom_above_initial_m": 0.017088151744967917
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0001/episodes/episode_00000.json",
+      "original_mass_kg": 11.209847474277334,
+      "mass_kg": 8.0,
+      "suction_N": 400.0,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 8.774000000000576,
+          "event": "lifted"
+        },
+        {
+          "time_s": 8.91,
+          "event": "slipped",
+          "relative_translation_m": 0.020385309793001134,
+          "relative_rotation_deg": 4.310893216179093
+        },
+        {
+          "time_s": 10.917999999999388,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.554999999999035,
+          "event": "drop_recovery"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0001/force_400N.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.605,
+          "angle_deg": 0.057924243155336404,
+          "suction_N": 400.0,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.0430942688998144e-05
+        },
+        "end": {
+          "time_s": 11.55,
+          "angle_deg": 97.98717519057604,
+          "suction_N": 0.0,
+          "source_contact": false,
+          "bottom_above_initial_m": -1.464942745811367
+        },
+        "max_bottom_above_initial_m": 0.026177268491250683
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0001/episodes/episode_00000.json",
+      "original_mass_kg": 11.209847474277334,
+      "mass_kg": 8.0,
+      "suction_N": 450.0,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "placed",
+      "lifted": true,
+      "dropped": false,
+      "placed": true,
+      "slipped": false,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 8.781000000000573,
+          "event": "lifted"
+        },
+        {
+          "time_s": 24.63100000000712,
+          "event": "planned_release",
+          "requested_gap_m": 0.07767336933176804,
+          "actual_gap_m": 0.07434870596884868,
+          "flange_down_error_deg": 0.17897519199476078,
+          "place_orientation": "flange_down"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0001/force_450N.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.605,
+          "angle_deg": 0.05548629378910104,
+          "suction_N": 450.0,
+          "source_contact": true,
+          "bottom_above_initial_m": -2.015970521651589e-05
+        },
+        "end": {
+          "time_s": 11.55,
+          "angle_deg": 0.2689194693814409,
+          "suction_N": 450.0,
+          "source_contact": false,
+          "bottom_above_initial_m": 0.047291224702438184
+        },
+        "max_bottom_above_initial_m": 0.04972864192504467
+      }
+    },
+    {
+      "source_record": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298/config_0001/episodes/episode_00000.json",
+      "original_mass_kg": 11.209847474277334,
+      "mass_kg": 8.0,
+      "suction_N": 500.0,
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "placed",
+      "lifted": true,
+      "dropped": false,
+      "placed": true,
+      "slipped": false,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 8.779000000000574,
+          "event": "lifted"
+        },
+        {
+          "time_s": 24.63100000000712,
+          "event": "planned_release",
+          "requested_gap_m": 0.07767336933176804,
+          "actual_gap_m": 0.07434923315367281,
+          "flange_down_error_deg": 0.17896737050744768,
+          "place_orientation": "flange_down"
+        }
+      ],
+      "record": "sim_data/evt_front_8kg_comparison/config_0001/force_500N.npz",
+      "lift_diagnostics": {
+        "start": {
+          "time_s": 7.605,
+          "angle_deg": 0.05319373810582979,
+          "suction_N": 500.0,
+          "source_contact": true,
+          "bottom_above_initial_m": -1.9909698405706777e-05
+        },
+        "end": {
+          "time_s": 11.55,
+          "angle_deg": 0.2481373114328581,
+          "suction_N": 500.0,
+          "source_contact": false,
+          "bottom_above_initial_m": 0.0477138305113316
+        },
+        "max_bottom_above_initial_m": 0.050112177970548455
+      }
+    }
+  ],
+  "summary": {
+    "runs": 8,
+    "placed": 2,
+    "self_collision_frames": 0,
+    "all_saved_frames_valid": true,
+    "successful_records_pass_pose_replay_check": true
+  },
+  "limits": "Two fixed scenes are not an overall success-rate estimate.",
+  "production_sampling_parameters_changed": false
+}

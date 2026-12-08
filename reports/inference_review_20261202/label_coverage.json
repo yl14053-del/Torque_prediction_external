@@ -1,0 +1,68 @@
+{
+  "train": {
+    "joint_samples": 51654978,
+    "frames": 8609163,
+    "outside_joint_count": [
+      9035,
+      10991
+    ],
+    "outside_frame_count": [
+      7662,
+      9335
+    ],
+    "outside_joint_percent": [
+      0.017491053814793996,
+      0.02127771693175438
+    ],
+    "outside_frame_percent": [
+      0.08899819877960262,
+      0.10843098219885022
+    ],
+    "unavoidable_mae_lower_bound": [
+      0.0033115398629122075,
+      0.004050647444825993
+    ],
+    "truth_min": [
+      -78.81458282470703,
+      -414.9332580566406
+    ],
+    "truth_max": [
+      406.3881530761719,
+      94.71156311035156
+    ],
+    "predicted_motor_over_rated_frames": null
+  },
+  "test": {
+    "joint_samples": 18253938,
+    "frames": 3042323,
+    "outside_joint_count": [
+      6473,
+      9896
+    ],
+    "outside_frame_count": [
+      5877,
+      8350
+    ],
+    "outside_joint_percent": [
+      0.035460841381185805,
+      0.05421295941730491
+    ],
+    "outside_frame_percent": [
+      0.19317475494876776,
+      0.2744613244550299
+    ],
+    "unavoidable_mae_lower_bound": [
+      0.00495239370126289,
+      0.006506242802290734
+    ],
+    "truth_min": [
+      -69.473388671875,
+      -481.294189453125
+    ],
+    "truth_max": [
+      468.9796447753906,
+      73.44547271728516
+    ],
+    "predicted_motor_over_rated_frames": 26
+  }
+}

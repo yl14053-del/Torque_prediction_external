@@ -1,0 +1,19 @@
+{
+  "lower_nm": [
+    -70.13903053636992,
+    -75.60319463619999
+  ],
+  "upper_nm": [
+    76.7474940677215,
+    70.04117832119162
+  ],
+  "normalized_lower": [
+    -8.010133343806963,
+    -10.71094272386119
+  ],
+  "normalized_upper": [
+    8.625369665473126,
+    10.081970169095367
+  ],
+  "method": "Cauchy-Schwarz bound after final LayerNorm, accounting for mean-zero normalized activations; fixed checkpoint, independent of input and joint"
+}

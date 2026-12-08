@@ -1,0 +1,42 @@
+[
+  {
+    "path": "recorded_original",
+    "donor": "config_0"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_1"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_2"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_3"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_4"
+  },
+  {
+    "path": "station_swap",
+    "donor": "config_0"
+  },
+  {
+    "path": "station_swap",
+    "donor": "config_1"
+  },
+  {
+    "path": "station_swap",
+    "donor": "config_2"
+  },
+  {
+    "path": "station_swap",
+    "donor": "config_3"
+  },
+  {
+    "path": "station_swap",
+    "donor": "config_4"
+  }
+]

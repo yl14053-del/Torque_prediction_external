@@ -1,0 +1,338 @@
+# Torque Estimation：三版模型与使用方案
+
+本目录保留三版可独立训练、加载的模型。三版都包含**关节间 Transformer**；第三版额外将 history 的时序 CNN 替换为**时间 Transformer encoder**。
+
+本文的结构和维度以当前训练入口默认的 10 维输入为准；加载已有模型时，以 checkpoint 中的 `architecture` 和 `model_config` 为准。下方命令均从项目根目录执行。
+
+## 1. 三版差异一览
+
+| 项目 | 第一版：CNN + Add | 第二版：CNN + Concat | 第三版：History Transformer + Concat |
+| --- | --- | --- | --- |
+| 主要文件 | [model.py](model.py) | [model_concat.py](model_concat.py) | [model_transformer.py](model_transformer.py) |
+| 配置类 | `ModelConfig` | `ConcatModelConfig` | `HistoryTransformerConfig` |
+| history encoder | `Conv1d(10, 48, kernel_size=81)` | 与第一版相同 | 81 帧窗口内的时间 self-attention |
+| history 输出 | 48 维 | 48 维 | 48 维 |
+| 当前帧分支 | `Linear(10, 48)` | `Linear(10, 24)` | 与第二版相同 |
+| 重力分支 | `Linear(3, 48)` | `Linear(3, 8)` | 与第二版相同 |
+| context 输出 | 每个关节 48 维 | 每个关节 48 维 | 每个关节 48 维 |
+| 融合方式 | 四路逐元素相加 | 按 `[history, current, gravity, context]` 拼接 | 与第二版相同 |
+| 融合后维度 | 48 | `48 + 24 + 8 + 48 = 128` | 128 |
+| 关节间 Transformer | `d_model=48`，4 heads，2 层，FFN=96 | `d_model=128`，4 heads，2 层，FFN=256 | 与第二版相同 |
+| 输出头 | `LayerNorm(48) + Linear(48, 2)` | `LayerNorm(128) + Linear(128, 2)` | 与第二版相同 |
+| 训练选项 | `--fusion add --history-encoder cnn` | `--fusion concat --history-encoder cnn` | `--fusion concat --history-encoder transformer` |
+| 用途 | 复现相加基线 | 比较四路 concat 的效果 | 在 concat 基础上比较时间 encoder 的效果 |
+
+三版默认的 context encoder 都是 dilated CNN。第三版只替换 history encoder，**没有把 context encoder 换成 Transformer，也没有引入 cross-attention**。
+
+## 2. 共同的输入与输出
+
+### 输入特征
+
+新训练默认每帧、每个关节有 10 个输入特征，生成逻辑见 [data.py](data.py) 中的 `model_features()` / `joint_features()`：
+
+| 特征 | 维数 | 含义 |
+| --- | --- | --- |
+| `joint_axis_base` | 3 | 基座坐标系中的关节轴方向 |
+| `joint_pos_base` | 3 | 基座坐标系中的关节位置 |
+| `q` | 1 | 实际关节角度，单位 rad |
+| `q_cmd - q` 或 `q_cmd_servo - q` | 1 | 同帧指令位置与实际位置的差 |
+| `qd` | 1 | 关节速度 |
+| `tau_rigid_nominal` | 1 | 标称刚体力矩 |
+
+重力方向 `gravity_dir_base` 是独立的 3 维输入，不包含在这 10 维特征中。真实电机力矩和工具端外力矩用于监督，不作为上述输入特征。
+
+EVT 启动脚本使用 `--q-command-field q_cmd_servo`，取延迟队列输出的实际伺服指令。任务轨迹和空载标定都从同一帧计算位置误差。两个 Python 训练入口直接调用时默认使用 `q_cmd`。checkpoint 记录所选字段，旧 checkpoint 默认恢复为 `q_cmd`。
+
+两个训练入口默认 `--include-q`，使用 `--no-include-q` 可训练原有 9 维基线。`q` 插在空间位置之后，标称力矩仍在最后一维；history、当前帧和 context 使用相同的特征顺序。`q` 保留弧度值，再由训练集有效帧的逐通道 mean/std 标准化；验证和推理使用 checkpoint 保存的统计量。现有数据已有 `q`，无需重新采集；原有参考力矩统计文件仍可使用（前提是训练划分一致）。
+
+`model_config.include_q` 与 `input_feature_names` 随新 checkpoint 保存。旧 checkpoint 缺少 `include_q` 时按 9 维恢复；推理自动选择特征，不需要额外开关。直接实例化配置类和调用 `joint_features()` 为兼容原 Python API 仍默认 9 维；手动创建 10 维模型请显式传入 `include_q=True`，推荐通过 `model_features()` 按配置生成输入。`config.input_dim` 由 `include_q` 推导，不单独设置。10 维模型需要重新训练，不能直接完整加载 9 维权重。
+
+令 `B` 为 batch size、`J` 为关节数、`H=81` 为默认历史窗口长度、`T` 为连续预测帧数：
+
+| 张量 | 形状 |
+| --- | --- |
+| history 输入 | `[B, T + H - 1, J, 10]` |
+| 当前帧分支输入 | history 最后 `T` 帧，即 `[B, T, J, 10]` |
+| gravity 输入 | `[B, 3]` |
+| 编码后的 context `z` | `[B, J, 48]` |
+| 网络输出 | `[B, T, J, 2]` |
+
+默认训练 `--chunk 64` 表示预测 64 帧，需要输入 `64 + 81 - 1 = 144` 帧。每个预测时刻 `t` 默认读取 `[t-80, t]`，在 200 Hz 下首尾相隔 400 ms。可用 `--history-frames` 调整窗口长度，推理时按 checkpoint 的配置恢复。
+
+### 输出含义与归一化
+
+新训练的三版模型都输出两个通道：
+
+1. motor residual：`tau_motor - tau_rigid_nominal`。
+2. tool external torque：`tau_ext_tool`。
+
+训练和验证在 N·m 空间计算每个有效关节帧的损失 `L_motor + 2 × L_tool`，再对有效关节帧取平均。每路默认使用 Smooth L1，最优 checkpoint 按这个加权验证损失选择。
+
+大力矩对照实验可在训练命令中添加 `--tool-high-torque-weight 2`。它让真实 `|tau_ext_tool| ≥ 15 N·m` 的关节样本使用 4 倍工具外力矩损失系数，其余关节样本使用 2 倍。默认参数为 `1`，所有样本均使用原来的系数。验证和 checkpoint 选择统一使用 `L_motor + 2 × L_tool`。日志中的 `val.tool_high_torque` 记录大力矩样本数量及外力矩 MAE。
+
+在 shared-context 训练入口加 `--tool-delta-loss-weight 0.5` 可启用工具外力矩差分监督。间隔为 2 帧和 20 帧（200 Hz 下为 10 ms 和 100 ms），分别对同块内连续有效帧的预测变化量与真值变化量计算 Smooth L1，再取两项平均乘 0.5，加入逐点 loss。`--chunk` 需要大于 20，差分项默认关闭。`debug.jsonl` 的训练步记录包含逐点 loss 和两个尺度的差分 loss，checkpoint 仍按 `val.loss_nm` 选择。
+
+默认训练使用输入归一化和输出 Z-score。网络直接返回的数值不是 N·m，应调用模型实例的 `model.torques_nm(pred, nominal, rated)`，使用 checkpoint 的统计量还原：
+
+```text
+网络输出 [..., 2]
+    → 输出反归一化
+    → residual_nm、tool_nm
+    → motor_nm = tau_rigid_nominal + residual_nm
+```
+
+输入的参考力矩统计、其他特征统计及输出统计都随 checkpoint 保存；推理不能在验证轨迹上重新拟合这些统计量。训练入口默认 `normalize_inputs=True`，但直接实例化配置类时默认是 `False`，手动构建模型需显式指定。
+
+旧 checkpoint 可能有 3 个输出通道，顺序为 residual、total external torque、tool external torque，并使用旧归一化方案。统一加载器保留兼容处理；当前两通道模型不能直接提供 total external torque。
+
+法兰外力 `Fx/Fy/Fz` 由预测的工具端关节力矩与法兰 Jacobian 做阻尼逆解得到，见 [model.py](model.py) 的 `flange_wrench()`；它不是网络直接输出的第三个通道。
+
+## 3. 三版的计算流程
+
+### 第一版：CNN history + 相加融合
+
+```text
+history [81, 10] ─ Conv1d ────────── [48] ──┐
+当前帧 [10] ────── Linear(10, 48) ── [48] ──┤
+重力 [3] ───────── Linear(3, 48) ──── [48] ──┼─ sum → [48]
+context ────────── context encoder ─ [48] ──┘           │
+                                                     ↓
+                              关节间 Transformer：48 / 4 heads / 2 层
+                                                     ↓
+                                     LayerNorm(48) + Linear(48, 2)
+```
+
+四路分支被投影到相同维度后相加。History CNN 默认按时间顺序处理 81 帧。
+
+### 第二版：CNN history + 四路 concat
+
+```text
+history [81, 10] ─ 原 Conv1d ────── [48] ──┐
+当前帧 [10] ────── Linear(10, 24) ── [24] ──┤
+重力 [3] ───────── Linear(3, 8) ──── [ 8] ──┼─ concat → [128]
+context ────────── 原 context 编码 ─ [48] ──┘              │
+                                                        ↓
+                              关节间 Transformer：128 / 4 heads / 2 层
+                                                        ↓
+                                     LayerNorm(128) + Linear(128, 2)
+```
+
+拼接后，四路特征占据不同的通道区间，再由关节间 Transformer 混合。history encoder 与 context encoder 的结构保持不变，当前帧和重力投影分别改为 24 维和 8 维。
+
+128 来自用户选定的四路维度之和，不要求输入维度一定是 2 的幂。配置中的关系是：
+
+```text
+d_model = 2 * width + current_width + gravity_width
+d_model % heads == 0
+```
+
+`width` 同时控制 history 和 context 的输出宽度。当前训练 CLI 没有暴露这些分支宽度参数；若需调整，应修改配置构造并从头训练对应模型。
+
+### 第三版：时间 Transformer history + 四路 concat
+
+第三版沿用第二版的融合、context 编码、关节间 Transformer 和输出头，只替换 `self.history`：
+
+```text
+每个关节、每个预测时刻的 history [81, 10]
+    ↓ Linear(10, 48)
+时间 tokens [81, 48]
+    ↓ 加可学习的位置编码 [81, 48]
+时间 Transformer encoder
+    d_model=48，4 heads，1 层，FFN=96，dropout=0
+    ↓ 取最后一个 token
+LayerNorm(48)
+    ↓
+history 特征 [48]
+    ↓ 与 current[24]、gravity[8]、context[48] 拼接
+后续结构与第二版相同
+```
+
+底层 encoder 沿用 CNN 的接口 `[B*J, 10, L] → [B*J, 48, L-H+1]`。
+
+每个目标帧独立构建一个截止于该帧的 `H` 帧窗口。窗口内 self-attention 可以双向读取已观测帧，预测保持因果。位置编码表示帧在窗口内的位置，因此推理 chunk 的划分不影响预测结果。
+
+| 可配置参数 | 默认值 | 作用 |
+| --- | --- | --- |
+| `--history-heads` | 4 | 时间 attention 的 head 数，需整除 `width=48` |
+| `--history-layers` | 1 | 时间 Transformer 层数 |
+| `--history-window-batch-size` | 512 | 一次时间 encoder 调用最多处理的历史窗口数 |
+
+这些参数控制 history encoder，不控制后面的关节间 Transformer。`--history-window-batch-size` 也不等于训练的 `--batch-size` 或 `--chunk`。
+
+例如 batch=8、chunk=64、6 个关节，共有 `8 × 64 × 6 = 3072` 个 history 窗口，默认分 6 次编码。分批可降低临时内存占用，但训练反向传播仍需保留各分批的计算图，不能将它视为等价缩小训练 batch。时间 Transformer 对重叠窗口重复计算，计算与显存开销需要实测。
+
+### 两种 attention 与 cross-attention
+
+| 模块 | token 对应什么 | 作用范围 |
+| --- | --- | --- |
+| 第三版 history Transformer | 一个关节的 81 个窗口内时刻 | 时间维度 |
+| 三版共有的关节间 Transformer | 同一时刻的各个关节 | 关节维度，输入形状为 `[B*T, J, d_model]` |
+
+context 在融合前已压缩为每个关节的 48 维 `z`。当前方案通过 sum 或 concat 使用它，没有 history/context 的 cross-attention。第三版用于单独研究 history encoder 的变化；若以后研究 cross-attention，应作为另一个结构实验。
+
+## 4. 普通 context 与 shared context
+
+这是三版模型各自都有的两种 context 使用方式，不是额外的模型版本：
+
+| 版本 | 普通 context 模型类 | shared context 模型类 |
+| --- | --- | --- |
+| 第一版 | `TorqueTransformer` | `SharedContextTransformer` |
+| 第二版 | `TorqueTransformerConcat` | `SharedContextTransformerConcat` |
+| 第三版 | `TorqueTransformerHistory` | `SharedContextTransformerHistory` |
+
+普通模型从标定数据中采样固定窗口，分别编码后平均汇总。默认输入为 `[B, 12, 128, J, 10]`；`context_windows=0` 是旧的单段采样方式。
+
+shared context 的实现见 [shared_context.py](shared_context.py)：接收 `[B, C, J, 10]` 或多个变长 `[C_i, J, 10]` 标定段，按默认 128 帧窗口、64 帧 stride 编码，再通过 `window_score` 为每个关节学习窗口权重，得到 `[B, J, 48]`。这里 `context_windows=0` 不代表把标定段均匀降采样到 128 帧；shared 类有自己的窗口汇总实现。
+
+当前 `scripts/train_ur10e_val9.sh` 调用的是 **shared-context 训练入口**。对于旧格式 scene 数据，训练从相同物理配置的其他轨迹获取标定 context；单轨迹推理可以使用自身任务开始前的干净标定前缀，也可以通过 `--context-file` 提供同一物理配置的独立标定数据。
+
+## 5. 训练使用方案
+
+### 选择版本
+
+两个 Python 入口 [train_torque_estimator.py](../../scripts/train_torque_estimator.py) 和 [train_torque_shared_context.py](../../scripts/train_torque_shared_context.py) 都支持三版选择，直接调用时默认 `--fusion add --history-encoder cnn`。
+
+启动脚本 [train_ur10e_val9.sh](../../scripts/train_ur10e_val9.sh) 则显式设置 `--fusion concat`，默认启动第二版。追加参数可以覆盖脚本的默认设置。`--history-encoder transformer` 必须配合 `--fusion concat`，不支持 `add + transformer`。
+
+下面三条命令是**可选的三个独立实验**。在 GPU 空闲时选择需要的一条执行。
+
+先进入项目根目录：
+
+```bash
+cd /home/kjaebye/workspace/Torque_prediction
+```
+
+第一版，相加基线：
+
+```bash
+bash scripts/train_ur10e_val9.sh \
+  --data sim_data/torque_dataset/UR10e100config/run_20261202_133846 \
+  --val-configs scene_0009 \
+  --input-stats runs/torque/reference_stats/ur10e_100config_20261202_133846_exclude_scene_0009.json \
+  --fusion add \
+  --history-encoder cnn \
+  --device cuda
+```
+
+第二版，CNN + concat：
+
+```bash
+bash scripts/train_ur10e_val9.sh \
+  --data sim_data/torque_dataset/UR10e100config/run_20261202_133846 \
+  --val-configs scene_0009 \
+  --input-stats runs/torque/reference_stats/ur10e_100config_20261202_133846_exclude_scene_0009.json \
+  --fusion concat \
+  --history-encoder cnn \
+  --device cuda
+```
+
+第三版，时间 Transformer + concat：
+
+```bash
+bash scripts/train_ur10e_val9.sh \
+  --data sim_data/torque_dataset/UR10e100config/run_20261202_133846 \
+  --val-configs scene_0009 \
+  --input-stats runs/torque/reference_stats/ur10e_100config_20261202_133846_exclude_scene_0009.json \
+  --fusion concat \
+  --history-encoder transformer \
+  --history-heads 4 \
+  --history-layers 1 \
+  --history-window-batch-size 512 \
+  --device cuda
+```
+
+上述命令均使用 `neural_actuator` 环境，沿用脚本的 20 epochs、batch size 8、chunk 64、`--steps-per-epoch 0`、学习率 `1e-4 → 1e-5` 的 cosine 调度。`steps-per-epoch=0` 表示每轮遍历全部训练 chunks；直接调用 Python shared-context 入口的默认值是 1188，并非完整遍历。
+
+指定的输入统计文件来自排除 `scene_0009` 后的 99 个配置的标定前缀。更换数据划分时，需要使用与新训练集合一致、未包含验证配置的统计文件。
+
+不指定 `--output` 时，每次训练自动创建新的 `runs/torque/shared_context_时间戳` 目录；指定输出目录时，该目录必须尚不存在。检查 `config.json` 的 `architecture` 确认实际版本。
+
+### 比较方法
+
+先保留第二版作为当前 concat 基线，再用相同数据划分、统计量、context 设置和训练预算训练第三版。第一版用于比较原相加结构。不能预先认定 Transformer encoder 一定更好；应比较未参与训练的配置上的误差与推理成本。
+
+第一版到第二版同时改变融合方式和关节 Transformer 的宽度，因此两者的结果不能单独归因于 concat。第二版到第三版保留其余结构，更适合评估 history encoder 的变化，但参数量和计算量仍有变化。
+
+模型选择使用验证集最优 `best.pt`，同时关注电机力矩、工具端外力矩，以及接触段/无接触段的 MAE。若某个外部数据集被反复用于选结构和调参，应将其视为验证集，另留测试集做最终评估。
+
+## 6. Checkpoint 加载与推理
+
+### 结构标记与兼容性
+
+统一使用 [model_loading.py](model_loading.py) 的 `model_from_checkpoint()`。不要仅凭目录名称选择模型类。
+
+| 版本 | 普通模型 `architecture` | shared-context 模型 `architecture` |
+| --- | --- | --- |
+| 第一版 | `None` 或缺省 | `scene_shared_context_v1` |
+| 第二版 | `torque_concat_v1` | `scene_shared_context_concat_v1` |
+| 第三版 | `torque_concat_history_transformer_v1` | `scene_shared_context_concat_history_transformer_v1` |
+
+加载器会恢复匹配的配置类和模型类，并严格加载权重。三版的参数结构不同，不能通过改文件名、改结构标记或使用 `strict=False` 当作等价转换。当前训练入口从头训练，没有实现跨版本权重迁移。
+
+在已配置 `PYTHONPATH=src` 的 Python 环境中：
+
+```python
+import torch
+from torque_estimation.model_loading import model_from_checkpoint
+
+checkpoint = torch.load(
+    "runs/torque/shared_context_20261202_180409_424070/best.pt",
+    map_location="cpu",
+    weights_only=True,
+)
+model = model_from_checkpoint(checkpoint).eval()
+print(checkpoint["architecture"])
+print(model.config)
+```
+
+这个现有 checkpoint 属于第二版 shared-context CNN + concat。模型实例的 `encode_context()` 可缓存 `z`，随后对每个轨迹 chunk 调用 `predict()`，无需每次重新编码同一个标定段。
+
+### 单条轨迹
+
+[predict_torque.py](../../scripts/predict_torque.py) 自动识别三版 checkpoint，当前脚本在 CPU 上推理，没有 `--device` 参数。以下示例的输出文件必须尚不存在：
+
+```bash
+conda run --no-capture-output -n neural_actuator \
+  python scripts/predict_torque.py \
+  runs/torque/shared_context_20261202_180409_424070/best.pt \
+  sim_data/torque_dataset/UR10e35config/run_20261202_132540/scene_0000/robot_00.npz \
+  runs/torque/manual_prediction/scene_0000_robot_00.npz \
+  --plot
+```
+
+NPZ 保存 `frame_index`、`time_s` 和还原到 N·m 的预测力矩；`--plot` 生成同名 PNG。有 MuJoCo 和机器人元数据时，当前两通道模型的图包含电机力矩、工具端外力矩、法兰三轴外力。
+
+### 整个旧格式数据集
+
+[predict_torque_dataset.py](../../scripts/predict_torque_dataset.py) 支持三版的 **shared-context** checkpoint，遍历一个旧格式 collector run 的所有轨迹。每条轨迹使用自身干净的标定前缀。它支持 CUDA，建议等待训练结束或 GPU 空闲后再手动运行：
+
+```bash
+conda run --no-capture-output -n neural_actuator \
+  python scripts/predict_torque_dataset.py \
+  runs/torque/shared_context_20261202_180409_424070/best.pt \
+  sim_data/torque_dataset/UR10e35config \
+  runs/torque/shared_context_20261202_180409_424070/inference \
+  --device cuda --workers 4 --chunk 512
+```
+
+每条轨迹保存 `scene_XXXX/robot_XX.npz`、`.png`、`.json`；全部完成后生成 `summary.json`、`metrics_by_config.csv`、`metrics_by_trajectory.csv`。误差统计排除 phase 99 尾部补帧、关节限位和自碰撞，并区分接触段与无接触段。
+
+批量脚本可以恢复中断任务：checkpoint、数据路径、设备、chunk 和脚本版本等 manifest 信息一致时，跳过已有完整 NPZ/PNG/JSON 的轨迹。若 checkpoint 已被后续训练更新，应为新的 checkpoint 使用新的输出目录。
+
+## 7. 修改时应查看的文件
+
+| 文件 | 负责内容 |
+| --- | --- |
+| [model.py](model.py) | 第一版、公共归一化/力矩还原、法兰 wrench 逆解 |
+| [model_concat.py](model_concat.py) | 四路 concat、分支维度和对应关节 Transformer |
+| [model_transformer.py](model_transformer.py) | 时间 history encoder、时间位置编码、窗口分批 |
+| [shared_context.py](shared_context.py) | 变长标定窗口加权汇总、同配置 context 配对 |
+| [model_loading.py](model_loading.py) | checkpoint 结构识别与兼容加载 |
+| [data.py](data.py) | 9/10 维特征、数据切片、有效帧和目标构造 |
+| [normalization.py](normalization.py) | 参考力矩统计与校验 |
+| [train.py](train.py) | 普通训练入口实现、公共训练选项和 loss |
+| [train_torque_shared_context.py](../../scripts/train_torque_shared_context.py) | shared-context 训练与最优模型保存 |
+
+对应结构检查可参考 [test_torque_concat.py](../../test/test_torque_concat.py)、[test_torque_transformer.py](../../test/test_torque_transformer.py) 和 [test_torque_training.py](../../test/test_torque_training.py)。
+
+[test_torque_q.py](../../test/test_torque_q.py) 检查新增角度的特征顺序、训练统计、各分支梯度、因果预测和旧 9 维 checkpoint 兼容性。

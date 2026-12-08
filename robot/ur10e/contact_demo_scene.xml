@@ -1,0 +1,19 @@
+<mujoco model="ur10e contact force demo">
+  <option timestep="0.001" integrator="implicitfast" solver="Newton"
+          iterations="100" tolerance="1e-9" gravity="0 0 -9.81" />
+
+  <include file="contact_demo_robot.xml" />
+
+  <statistic center="-0.17 0.69 0.55" extent="1.4" />
+  <visual>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.25 0.25 0.25" specular="0.1 0.1 0.1" />
+    <global azimuth="135" elevation="-25" />
+  </visual>
+
+  <worldbody>
+    <light name="demo_light" pos="-0.2 0.4 1.8" dir="0 0 -1" directional="true" />
+    <geom name="demo_table_top" type="box" pos="-0.174 0.691 0.525"
+          size="0.10 0.10 0.025" rgba="0.35 0.42 0.5 1"
+          friction="0.8 0.01 0.001" solref="0.01 1" solimp="0.95 0.99 0.001" />
+  </worldbody>
+</mujoco>

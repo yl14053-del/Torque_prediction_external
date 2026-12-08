@@ -1,0 +1,146 @@
+{
+  "source_fingerprint": "14aadaecf1622b56f5e9553b5fef792906f04512a92c7a21e1ba831452c40a52",
+  "settings": {
+    "mixed": {
+      "normal": 0.9,
+      "forced_drop": 0.1
+    },
+    "weak_enabled": false,
+    "suction_total_N": [
+      400,
+      500
+    ],
+    "fixed_demo_suction_N": 450,
+    "top": {
+      "mass_min_kg": 0.5,
+      "mass_max_kg": 15.0,
+      "density_max_kg_m3": 1000.0
+    },
+    "front": {
+      "mass_min_kg": 0.5,
+      "mass_max_kg": 7.5,
+      "density_max_kg_m3": 800.0
+    },
+    "mass_rule": "Uniform(0.5, min(grasp_mass_cap, grasp_density_cap*box_volume))",
+    "self_collision_clearance_m": 0.03
+  },
+  "unit_tests_passed": 24,
+  "sampling_distribution": {
+    "top": {
+      "samples": 10000,
+      "outcomes": {
+        "normal": 8975,
+        "forced_drop": 1025
+      },
+      "min_mass_kg": 0.5011696456618343,
+      "max_mass_kg": 14.991432100877402,
+      "max_density_kg_m3": 999.2670194556289,
+      "min_suction_N": 400.00581306312034,
+      "max_suction_N": 499.996854008902
+    },
+    "front": {
+      "samples": 10000,
+      "outcomes": {
+        "normal": 8975,
+        "forced_drop": 1025
+      },
+      "min_mass_kg": 0.500913509005339,
+      "max_mass_kg": 7.4958637728373665,
+      "max_density_kg_m3": 799.4228453540684,
+      "min_suction_N": 400.00581306312034,
+      "max_suction_N": 499.996854008902
+    },
+    "historical_8kg_pose_replay_check": true
+  },
+  "smoke_collection": {
+    "run": "/tmp/evt_sampling_confirmed/run_20261203_212732_019736",
+    "summary": {
+      "configs": 2,
+      "episodes": 4,
+      "target_episodes": 4,
+      "contexts": 2,
+      "rejected_attempts": 4,
+      "grasps": {
+        "top": 2,
+        "front": 2
+      },
+      "lifted": 4,
+      "dropped": 1,
+      "slipped": 1,
+      "grasp_failed": 0,
+      "placed": 3,
+      "worst_closure_err_Nm": 0.0006013200618326664,
+      "worst_wrench_projection_err_Nm": 8.562039965909207e-13,
+      "complete": true
+    },
+    "records": [
+      {
+        "record": "config_0000/contexts/three_speed_28s.npz",
+        "grasp": "top",
+        "mass_kg": 0.6219220179031449,
+        "density_kg_m3": 78.95559748397213,
+        "suction_capacity_N": 493.5072423787768,
+        "outcome": "normal",
+        "result": "context",
+        "self_collision_frames": 0
+      },
+      {
+        "record": "config_0000/episodes/episode_00000.npz",
+        "grasp": "top",
+        "mass_kg": 12.704580196489752,
+        "density_kg_m3": 906.8296958954804,
+        "suction_capacity_N": 498.13091908705627,
+        "outcome": "normal",
+        "result": "placed",
+        "self_collision_frames": 0
+      },
+      {
+        "record": "config_0000/episodes/episode_00001.npz",
+        "grasp": "front",
+        "mass_kg": 6.595341993946109,
+        "density_kg_m3": 641.3167606752503,
+        "suction_capacity_N": 430.8545395236462,
+        "outcome": "normal",
+        "result": "dropped",
+        "self_collision_frames": 0
+      },
+      {
+        "record": "config_0001/contexts/three_speed_28s.npz",
+        "grasp": "top",
+        "mass_kg": 0.6219220179031449,
+        "density_kg_m3": 78.95559748397213,
+        "suction_capacity_N": 493.5072423787768,
+        "outcome": "normal",
+        "result": "context",
+        "self_collision_frames": 0
+      },
+      {
+        "record": "config_0001/episodes/episode_00000.npz",
+        "grasp": "front",
+        "mass_kg": 5.670271194478713,
+        "density_kg_m3": 190.0268108058566,
+        "suction_capacity_N": 404.0675612335468,
+        "outcome": "normal",
+        "result": "placed",
+        "self_collision_frames": 0
+      },
+      {
+        "record": "config_0001/episodes/episode_00001.npz",
+        "grasp": "top",
+        "mass_kg": 2.317033935253826,
+        "density_kg_m3": 141.8951432611638,
+        "suction_capacity_N": 441.4800103736714,
+        "outcome": "normal",
+        "result": "placed",
+        "self_collision_frames": 0
+      }
+    ],
+    "all_saved_frames_valid": true
+  },
+  "old_production_dataset_modified": false,
+  "full_production_collection_started": false,
+  "exact_dynamics_replay": {
+    "record": "config_0000/episodes/episode_00000",
+    "all_arrays_exactly_match": true
+  }
+}

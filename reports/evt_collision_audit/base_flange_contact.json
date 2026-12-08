@@ -1,0 +1,18 @@
+[
+  {
+    "time": 2.305000066757202,
+    "proxy_depth_mm": 0.041080569997270985,
+    "visual_surface_distances_mm": {
+      "base_link": 0.1362132982167428,
+      "flange_Link": 0.018338240530304976
+    }
+  },
+  {
+    "time": 2.309999942779541,
+    "proxy_depth_mm": 0.01260803027065382,
+    "visual_surface_distances_mm": {
+      "base_link": 0.10841795320087742,
+      "flange_Link": 0.005302757718175912
+    }
+  }
+]

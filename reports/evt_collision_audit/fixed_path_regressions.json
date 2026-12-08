@@ -1,0 +1,14 @@
+[
+  {
+    "record": "config_0049/episode_00003",
+    "status": "rejected",
+    "reason": "planned path collision at sample 730: [('r0/base_link', 'r0/flange_Link', 0.029755008174054475), ('r0/base_link', 'r0/flange_Link', 0.029755004071300887)]",
+    "saved_probe_frames_with_self_contact": 0
+  },
+  {
+    "record": "config_0029/episode_00004",
+    "status": "rejected",
+    "reason": "planned path collision at sample 565: [('r0/lower_arm_Link', 'r0/perception_sensors_link', 0.02996801432694695)]",
+    "saved_probe_frames_with_self_contact": 0
+  }
+]

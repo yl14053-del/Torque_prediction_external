@@ -1,0 +1,10 @@
+{
+  "main_code_and_checkpoint_unchanged": true,
+  "physical_configs": 5,
+  "task_trajectories": 50,
+  "new_calibration_recordings": 20,
+  "evaluation_cases": 1500,
+  "independently_verified_saved_predictions": 300,
+  "independent_mae_checks": 1800,
+  "all_new_calibration_timestamps_and_configs_match": true
+}

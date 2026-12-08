@@ -1,0 +1,52 @@
+{
+  "recorded_original/config_0": {
+    "frames": 5611,
+    "npz_sha256": "2a5429c98659210f5caa228e51c807f40f4729f5134d3515e08aa0be55da5ee8",
+    "feature_sha256": "7eaec2c0fc03ece4dd87a37784d3347792efcbd15c6940592af015249a631b95"
+  },
+  "recorded_original/config_1": {
+    "frames": 5612,
+    "npz_sha256": "fa654ec304dcd15ada3af49b10de72a18947ac50450b095607f78642939b4732",
+    "feature_sha256": "77625cb81bd14bbcbb63e462bad8f36663d9f7c2a58695f225851d845a45f85c"
+  },
+  "recorded_original/config_2": {
+    "frames": 5612,
+    "npz_sha256": "669439b187d49f0bf046a850672536e0777f0cf2bc61a09730b1788a8452d349",
+    "feature_sha256": "89d4a7b1d9bc9016c036fad3bf5a3c3cd06252350f675d1d6d37520434046f76"
+  },
+  "recorded_original/config_3": {
+    "frames": 5612,
+    "npz_sha256": "f32609acded8c29e4736c457a63629c70cf2126a52f3a5b1a88c2115d6705f7b",
+    "feature_sha256": "c04064365dadcf072b4887fb88d0ab522c72635ef6cad66dfd3e07c1c89d40c0"
+  },
+  "recorded_original/config_4": {
+    "frames": 5612,
+    "npz_sha256": "1a43c1ba6a29c2a417898cd258718f036f15c8df7d5d694029aabcfc884992c4",
+    "feature_sha256": "8d3998134a3665822241d76d8586739db168db563fc795e99f18fb54a000c3d5"
+  },
+  "station_swap/config_0": {
+    "frames": 5611,
+    "npz_sha256": "8e2aad15f9eadc385994e31c32c87970f1160ef420649a114e158147f9f7bb67",
+    "feature_sha256": "21841b36e88fa8f60e26d2a741a238e9542c0f8dfd038308e4932baefe2a7e40"
+  },
+  "station_swap/config_1": {
+    "frames": 5612,
+    "npz_sha256": "a130007b62e85122ac4c9d01608b12820062b7dd0600264fd96916d9525aea4a",
+    "feature_sha256": "6d033e51cf25a36ce2685733e0a483913263ab346128815ebab570f3773531ea"
+  },
+  "station_swap/config_2": {
+    "frames": 5612,
+    "npz_sha256": "0bbfd09834c3bce59e6c01154d9a19e4d6172dabfd0cff096c59d82fcfad9827",
+    "feature_sha256": "1cae6ea485e2c907d82a7b2dd6f0def483697a7b79dd25d4999510bd06d8aba1"
+  },
+  "station_swap/config_3": {
+    "frames": 5612,
+    "npz_sha256": "82281ea974b797e22f633ba3d39a3c2c753123760dd0b04fd344f5fcf99240ef",
+    "feature_sha256": "1e209ad376762fd37495fec9eb1c7f2e91f1fbd7a756387e3a7864de8a22122c"
+  },
+  "station_swap/config_4": {
+    "frames": 5612,
+    "npz_sha256": "5fe6f1d1252e34b8a14f29e688cecb207b1938e60153a287872eed87258af9a5",
+    "feature_sha256": "099160d4eaa1c002f2754e5028cd4eb7003e4b6eb9f7cf8a39d38d99fa8a4522"
+  }
+}

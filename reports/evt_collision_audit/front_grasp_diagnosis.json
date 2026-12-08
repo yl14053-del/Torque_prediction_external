@@ -1,0 +1,58 @@
+{
+  "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+  "new_run": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298",
+  "new_run_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+  "old_model_stats": {
+    "normal_outcomes": {
+      "top": {
+        "placed": 258
+      },
+      "front": {
+        "placed": 48,
+        "grasp_failed": 69,
+        "dropped": 146,
+        "placement_failed": 1
+      }
+    },
+    "normal_front_detachment_phase_counts": {
+      "5": 144,
+      "6": 2
+    }
+  },
+  "current_front_examples": [
+    {
+      "record": "config_0000/episodes/episode_00001",
+      "mass_kg": 9.019601472196776,
+      "suction_capacity_N": 346.28180928546936,
+      "result": "dropped",
+      "first_stored_suction_loss_s": 10.864999771118164,
+      "seal_angle_deg_at_loss": 25.50550666127137,
+      "contact_at_loss": true,
+      "max_servo_position_error_deg_at_loss": 0.29766646027565,
+      "self_collision_at_loss": false
+    },
+    {
+      "record": "config_0001/episodes/episode_00000",
+      "mass_kg": 11.209847474277334,
+      "suction_capacity_N": 306.10134185032024,
+      "result": "grasp_failed",
+      "first_stored_suction_loss_s": 10.9399995803833,
+      "seal_angle_deg_at_loss": 25.163394486312153,
+      "contact_at_loss": true,
+      "max_servo_position_error_deg_at_loss": 1.9654960632324219,
+      "self_collision_at_loss": false
+    }
+  ],
+  "observations": [
+    "Both current front examples used normal outcome; neither was intentionally forced off.",
+    "Both lose suction in phase 5 at a stored relative face/pad angle exceeding the 25-degree seal threshold while contact remains true.",
+    "Current two-example set is not a success-rate estimate.",
+    "Old-model counts do not measure corrected-model performance."
+  ],
+  "model_limitations": [
+    "One rigid pad body and shared axial compliance, with spherical contact proxies; cups do not have independent compliant sealing states.",
+    "Whole-body adhesion applies normal forces at contacts; it is not an independently calibrated industrial vacuum cup model.",
+    "Timed prepress/lift strategy does not adapt to suction wrench stability or contact footprint."
+  ],
+  "source_files_modified": false
+}

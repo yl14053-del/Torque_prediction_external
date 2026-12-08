@@ -1,0 +1,131 @@
+#usda 1.0
+(
+    defaultPrim = "QuestRobot"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "QuestRobot" (
+    prepend references = @../urdf/SE01-A0-000 Sculptor EVT_URDF_1010(simplified).SLDASM_cam30/SE01-A0-000 Sculptor EVT_URDF_1010(simplified).SLDASM_cam30.usd@
+)
+{
+    over "joints"
+    {
+        over PhysicsFixedJoint "mast_link" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+        }
+
+        def PhysicsFixedJoint "cam_mast_left_optical_link_quest"
+        {
+            rel physics:body0 = </QuestRobot/shoulder_Link>
+            rel physics:body1 = </QuestRobot/cam_mast_left_optical_link>
+            point3f physics:localPos0 = (0.0789921, 0.27000472, 1.1723789)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.49271762, -0.490934, 0.50972474, -0.50635344)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "cam_mast_right_optical_link_quest"
+        {
+            rel physics:body0 = </QuestRobot/shoulder_Link>
+            rel physics:body1 = </QuestRobot/cam_mast_right_optical_link>
+            point3f physics:localPos0 = (0.078960866, 0.16940953, 1.1723754)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.48926136, -0.47387895, 0.52433354, -0.51101506)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "cam_chest_optical_link_quest"
+        {
+            rel physics:body0 = </QuestRobot/shoulder_Link>
+            rel physics:body1 = </QuestRobot/cam_chest_optical_link>
+            point3f physics:localPos0 = (0.23, 0, 0.18589)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.507084, -0.5050431, 0.50655454, -0.4808324)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "cam9_optical_link_quest"
+        {
+            rel physics:body0 = </QuestRobot/flange_Link>
+            rel physics:body1 = </QuestRobot/cam9_optical_link>
+            point3f physics:localPos0 = (0.1439391, 3.3423596e-12, 0.063509)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (-0.70710546, -0.000021447217, 0.000021447295, 0.7071081)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "cam10_optical_link_quest"
+        {
+            rel physics:body0 = </QuestRobot/flange_Link>
+            rel physics:body1 = </QuestRobot/cam10_optical_link>
+            point3f physics:localPos0 = (-0.14395091, -3.3423596e-12, 0.063491)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.7071081, 0.000021447295, -0.000021447217, -0.70710546)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+
+    def Xform "cam_mast_left_optical_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float3 physics:diagonalInertia = (0.000001, 0.000001, 0.000001)
+        float physics:mass = 0.001
+        quatf xformOp:orient = (0.49271762, -0.490934, 0.50972474, -0.50635344)
+        float3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.0789920950051682, 0.27000472939595427, 1.7564863935629962)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Xform "cam_mast_right_optical_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float3 physics:diagonalInertia = (0.000001, 0.000001, 0.000001)
+        float physics:mass = 0.001
+        quatf xformOp:orient = (0.48926136, -0.47387895, 0.52433354, -0.51101506)
+        float3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.07896086274550229, 0.16940952760458902, 1.756482850754716)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Xform "cam_chest_optical_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float3 physics:diagonalInertia = (0.000001, 0.000001, 0.000001)
+        float physics:mass = 0.001
+        quatf xformOp:orient = (0.507084, -0.5050431, 0.50655454, -0.4808324)
+        float3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.23, 0, 0.7699974585914612)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Xform "cam9_optical_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float3 physics:diagonalInertia = (0.000001, 0.000001, 0.000001)
+        float physics:mass = 0.001
+        quatf xformOp:orient = (-0.70710546, -0.000021447217, 0.000021447295, 0.7071081)
+        float3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.1540221554382357, -0.0000680971318843484, 2.861008179812489)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Xform "cam10_optical_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float3 physics:diagonalInertia = (0.000001, 0.000001, 0.000001)
+        float physics:mass = 0.001
+        quatf xformOp:orient = (0.7071081, 0.000021447295, -0.000021447217, -0.70710546)
+        float3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (-0.13386784456176432, -0.00006809713856906742, 2.8609901798124886)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+}
+

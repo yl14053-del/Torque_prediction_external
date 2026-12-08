@@ -1,0 +1,62 @@
+[
+  {
+    "config": "main/config_0000",
+    "viscous_law_max_abs_error_Nm": 2.1492394219890798e-07
+  },
+  {
+    "config": "main/config_0001",
+    "viscous_law_max_abs_error_Nm": 9.232457109931147e-08
+  },
+  {
+    "config": "main/config_0002",
+    "viscous_law_max_abs_error_Nm": 1.1366391428069278e-07
+  },
+  {
+    "config": "main/config_0003",
+    "viscous_law_max_abs_error_Nm": 3.2655915216395215e-07
+  },
+  {
+    "config": "main/config_0004",
+    "viscous_law_max_abs_error_Nm": 1.797779725087878e-07
+  },
+  {
+    "config": "main/config_0005",
+    "viscous_law_max_abs_error_Nm": 4.048589143934578e-07
+  },
+  {
+    "config": "main/config_0006",
+    "viscous_law_max_abs_error_Nm": 5.8764243915376824e-08
+  },
+  {
+    "config": "main/config_0007",
+    "viscous_law_max_abs_error_Nm": 3.2264663474279587e-07
+  },
+  {
+    "config": "main/config_0008",
+    "viscous_law_max_abs_error_Nm": 3.3646900110539946e-07
+  },
+  {
+    "config": "main/config_0009",
+    "viscous_law_max_abs_error_Nm": 3.455038291022561e-07
+  },
+  {
+    "config": "external/config_0",
+    "viscous_law_max_abs_error_Nm": 4.289971515802904e-07
+  },
+  {
+    "config": "external/config_1",
+    "viscous_law_max_abs_error_Nm": 8.139988736388659e-07
+  },
+  {
+    "config": "external/config_2",
+    "viscous_law_max_abs_error_Nm": 6.143196191743527e-07
+  },
+  {
+    "config": "external/config_3",
+    "viscous_law_max_abs_error_Nm": 5.21879897519284e-07
+  },
+  {
+    "config": "external/config_4",
+    "viscous_law_max_abs_error_Nm": 7.360319482785371e-07
+  }
+]

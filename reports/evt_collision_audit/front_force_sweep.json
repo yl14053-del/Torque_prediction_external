@@ -1,0 +1,342 @@
+{
+  "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+  "method": "Paired re-simulation of the same two normal front-grasp episodes and fixed RobotConfig; only episode.suction_force replaced. Force is total whole-gripper capacity, in N.",
+  "baseline": [
+    {
+      "record": "config_0000/episodes/episode_00001",
+      "mass_kg": 9.019601472196776,
+      "suction_capacity_N": 346.28180928546936,
+      "result": "dropped",
+      "first_stored_suction_loss_s": 10.864999771118164,
+      "seal_angle_deg_at_loss": 25.50550666127137,
+      "contact_at_loss": true,
+      "max_servo_position_error_deg_at_loss": 0.29766646027565,
+      "self_collision_at_loss": false
+    },
+    {
+      "record": "config_0001/episodes/episode_00000",
+      "mass_kg": 11.209847474277334,
+      "suction_capacity_N": 306.10134185032024,
+      "result": "grasp_failed",
+      "first_stored_suction_loss_s": 10.9399995803833,
+      "seal_angle_deg_at_loss": 25.163394486312153,
+      "contact_at_loss": true,
+      "max_servo_position_error_deg_at_loss": 1.9654960632324219,
+      "self_collision_at_loss": false
+    }
+  ],
+  "sweep": [
+    {
+      "record": "config_0000/episode_00001",
+      "suction_N": 400.0,
+      "mass_kg": 9.019601472196776,
+      "size_m": [
+        0.3391323429357286,
+        0.24236187362605607,
+        0.12512129150809442
+      ],
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.266999999999749,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.61,
+          "event": "slipped",
+          "relative_translation_m": 0.014285384142792604,
+          "relative_rotation_deg": 5.038268024731062
+        },
+        {
+          "time_s": 10.869999999999415,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "max_lift_phase_angle_deg": 176.817768543756,
+      "probe_self_contact_frames": 0
+    },
+    {
+      "record": "config_0000/episode_00001",
+      "suction_N": 450.0,
+      "mass_kg": 9.019601472196776,
+      "size_m": [
+        0.3391323429357286,
+        0.24236187362605607,
+        0.12512129150809442
+      ],
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.26499999999975,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.61,
+          "event": "slipped",
+          "relative_translation_m": 0.014559664976412092,
+          "relative_rotation_deg": 5.057291613061957
+        },
+        {
+          "time_s": 10.862999999999419,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "max_lift_phase_angle_deg": 177.33927225579185,
+      "probe_self_contact_frames": 0
+    },
+    {
+      "record": "config_0000/episode_00001",
+      "suction_N": 500.0,
+      "mass_kg": 9.019601472196776,
+      "size_m": [
+        0.3391323429357286,
+        0.24236187362605607,
+        0.12512129150809442
+      ],
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "dropped",
+      "lifted": true,
+      "dropped": true,
+      "placed": false,
+      "slipped": true,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.366999999999793,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 10.26599999999975,
+          "event": "lifted"
+        },
+        {
+          "time_s": 10.615,
+          "event": "slipped",
+          "relative_translation_m": 0.014566875629000005,
+          "relative_rotation_deg": 5.040748218277694
+        },
+        {
+          "time_s": 10.869999999999415,
+          "event": "detached",
+          "cause": "contact_or_seal_lost"
+        },
+        {
+          "time_s": 11.99699999999879,
+          "event": "drop_recovery"
+        }
+      ],
+      "max_lift_phase_angle_deg": 177.42729441940233,
+      "probe_self_contact_frames": 0
+    },
+    {
+      "record": "config_0001/episode_00000",
+      "suction_N": 400.0,
+      "mass_kg": 11.209847474277334,
+      "size_m": [
+        0.5224852060568304,
+        0.268741284129772,
+        0.21251058398324302
+      ],
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "grasp_failed",
+      "lifted": false,
+      "dropped": false,
+      "placed": false,
+      "slipped": false,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 11.554999999999035,
+          "event": "grasp_failed"
+        }
+      ],
+      "max_lift_phase_angle_deg": 111.70421482840995,
+      "probe_self_contact_frames": 0
+    },
+    {
+      "record": "config_0001/episode_00000",
+      "suction_N": 450.0,
+      "mass_kg": 11.209847474277334,
+      "size_m": [
+        0.5224852060568304,
+        0.268741284129772,
+        0.21251058398324302
+      ],
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "grasp_failed",
+      "lifted": false,
+      "dropped": false,
+      "placed": false,
+      "slipped": false,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 11.554999999999035,
+          "event": "grasp_failed"
+        }
+      ],
+      "max_lift_phase_angle_deg": 111.69811542776625,
+      "probe_self_contact_frames": 0
+    },
+    {
+      "record": "config_0001/episode_00000",
+      "suction_N": 500.0,
+      "mass_kg": 11.209847474277334,
+      "size_m": [
+        0.5224852060568304,
+        0.268741284129772,
+        0.21251058398324302
+      ],
+      "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+      "status": "completed",
+      "result": "grasp_failed",
+      "lifted": false,
+      "dropped": false,
+      "placed": false,
+      "slipped": false,
+      "all_frames_valid": true,
+      "self_collision_frames": 0,
+      "events": [
+        {
+          "time_s": 4.321999999999778,
+          "event": "first_contact"
+        },
+        {
+          "time_s": 11.554999999999035,
+          "event": "grasp_failed"
+        }
+      ],
+      "max_lift_phase_angle_deg": 0.5704065190516737,
+      "probe_self_contact_frames": 0
+    }
+  ],
+  "detail_500N_11kg": {
+    "record": "config_0001/episode_00000",
+    "suction_N": 500.0,
+    "mass_kg": 11.209847474277334,
+    "size_m": [
+      0.5224852060568304,
+      0.268741284129772,
+      0.21251058398324302
+    ],
+    "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+    "status": "completed",
+    "result": "grasp_failed",
+    "lifted": false,
+    "dropped": false,
+    "placed": false,
+    "slipped": false,
+    "all_frames_valid": true,
+    "self_collision_frames": 0,
+    "events": [
+      {
+        "time_s": 4.321999999999778,
+        "event": "first_contact"
+      },
+      {
+        "time_s": 11.554999999999035,
+        "event": "grasp_failed"
+      }
+    ],
+    "max_lift_phase_angle_deg": 0.5704065190516737,
+    "probe_self_contact_frames": 0,
+    "lift_diagnostics": {
+      "start": {
+        "time_s": 7.605,
+        "angle_deg": 0.053950522573825,
+        "suction_N": 500.0,
+        "source_contact": true,
+        "box_bottom_above_initial_m": -2.2528633090601602e-05,
+        "box_position": [
+          1.002134390602819,
+          0.23221957632150092,
+          1.5882655547138478
+        ],
+        "tcp_position": [
+          0.7610162438547327,
+          0.33769073385414244,
+          1.5678327489446964
+        ],
+        "pad_q": -0.007112734964317913,
+        "max_joint_servo_error_deg": 0.06981588328021385
+      },
+      "end": {
+        "time_s": 11.55,
+        "angle_deg": 0.46506843978947543,
+        "suction_N": 500.0,
+        "source_contact": false,
+        "box_bottom_above_initial_m": -0.0016112988948433493,
+        "box_position": [
+          0.5295087352870753,
+          0.49828009500098824,
+          1.621874359674678
+        ],
+        "tcp_position": [
+          0.29288066472028285,
+          0.612160504760376,
+          1.6478065827163533
+        ],
+        "pad_q": 0.00399675017499301,
+        "max_joint_servo_error_deg": 9.582034306624648
+      },
+      "max_bottom_above_initial_m": 0.02083058948454175,
+      "source_contact_fraction": 0.36835443037974686
+    }
+  },
+  "summary": {
+    "runs": 6,
+    "placed": 0,
+    "self_collision_frames": 0,
+    "source_files_modified": false,
+    "production_force_range_modified": false
+  },
+  "limits": "Two selected difficult tasks cannot estimate overall success rate. The 11kg/500N run retains suction but its maximum box-bottom elevation (20.8mm) stays below the 25mm lifted threshold, and so the state machine labels it grasp_failed."
+}

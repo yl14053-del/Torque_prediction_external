@@ -1,0 +1,62 @@
+{
+  "checkpoint_hash_matches": true,
+  "reproduction": [
+    {
+      "scene": "scene_0034",
+      "trajectory": "robot_00.npz",
+      "max_abs_difference": {
+        "tau_motor": 8.20159912109375e-05,
+        "tau_ext_tool": 3.910064697265625e-05
+      }
+    },
+    {
+      "scene": "scene_0030",
+      "trajectory": "robot_13.npz",
+      "max_abs_difference": {
+        "tau_motor": 0.00011920928955078125,
+        "tau_ext_tool": 3.0517578125e-05
+      }
+    },
+    {
+      "scene": "scene_0000",
+      "trajectory": "robot_00.npz",
+      "max_abs_difference": {
+        "tau_motor": 7.152557373046875e-05,
+        "tau_ext_tool": 3.5762786865234375e-05
+      }
+    }
+  ],
+  "oracle_force_sample": {
+    "all": {
+      "frames": 44800,
+      "component_mae": 0.012659274578843228,
+      "component_rmse": 0.030268648852352364,
+      "max_l2": 0.63259652891492
+    },
+    "contact": {
+      "frames": 20519,
+      "component_mae": 0.027639529272000418,
+      "component_rmse": 0.04472537044712914,
+      "max_l2": 0.63259652891492
+    },
+    "free": {
+      "frames": 24281,
+      "component_mae": 0.0,
+      "component_rmse": 0.0,
+      "max_l2": 0.0
+    }
+  },
+  "oracle_worst_peak": {
+    "true": [
+      -62.966121673583984,
+      -102.6822280883789,
+      -517.095703125
+    ],
+    "reconstructed": [
+      -63.66526496571072,
+      -102.92513649435668,
+      -516.033906615188
+    ],
+    "l2_error": 1.2943019990981166
+  }
+}

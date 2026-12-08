@@ -1,0 +1,77 @@
+[
+  {
+    "record": "config_0049/episodes/episode_00003",
+    "frame": 461,
+    "time": 2.305000066757202,
+    "proxy_penetration_mm": 0.041080569997270985,
+    "split_component_clearance_mm": -0.04105755607145374,
+    "component_counts": {
+      "base_link": 19,
+      "flange_Link": 30
+    }
+  },
+  {
+    "record": "config_0049/episodes/episode_00003",
+    "frame": 462,
+    "time": 2.309999942779541,
+    "proxy_penetration_mm": 0.01260803027065382,
+    "split_component_clearance_mm": -0.012581150804120016,
+    "component_counts": {
+      "base_link": 19,
+      "flange_Link": 30
+    }
+  },
+  {
+    "attempt_file": "sim_data/evt_dataset_100/run_20261203_191628_141968/config_0069/attempts/episode_00006.json",
+    "attempt": 0,
+    "geometry_checks": [
+      {
+        "pair": [
+          "lower_arm_Link",
+          "perception_sensors_link"
+        ],
+        "reported_errors": [
+          [
+            "r0/lower_arm_Link",
+            "r0/perception_sensors_link",
+            -0.00014037377893390024
+          ]
+        ],
+        "split_component_clearance_mm": 0.13564329554330595,
+        "component_counts": {
+          "lower_arm_Link": 6,
+          "perception_sensors_link": 3
+        }
+      }
+    ]
+  },
+  {
+    "attempt_file": "sim_data/evt_dataset_100/run_20261203_191628_141968/config_0088/attempts/episode_00002.json",
+    "attempt": 0,
+    "geometry_checks": [
+      {
+        "pair": [
+          "lower_arm_Link",
+          "solenoid_valve_Link"
+        ],
+        "reported_errors": [
+          [
+            "r0/lower_arm_Link",
+            "r0/solenoid_valve_Link",
+            -0.00013288446782507588
+          ],
+          [
+            "r0/lower_arm_Link",
+            "r0/solenoid_valve_Link",
+            -0.00015721223803697698
+          ]
+        ],
+        "split_component_clearance_mm": 13.668316251685194,
+        "component_counts": {
+          "lower_arm_Link": 6,
+          "solenoid_valve_Link": 3
+        }
+      }
+    ]
+  }
+]

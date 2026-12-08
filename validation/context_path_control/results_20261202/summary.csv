@@ -1,0 +1,13 @@
+subset,context,motor_mae_nm,motor_relative_change,tool_mae_nm,tool_relative_change
+all,Original,2.0375,+0.00%,1.2599,+0.00%
+all,"Shift (+5,+4) cm",2.0073,-1.48%,1.2457,-1.13%
+all,"Shift (-5,-4) cm",2.0410,+0.17%,1.2628,+0.23%
+all,Exchange stations,2.0070,-1.50%,1.2389,-1.67%
+free,Original,1.4661,+0.00%,0.4280,+0.00%
+free,"Shift (+5,+4) cm",1.4479,-1.24%,0.4315,+0.81%
+free,"Shift (-5,-4) cm",1.4768,+0.73%,0.4263,-0.40%
+free,Exchange stations,1.4611,-0.34%,0.4368,+2.05%
+contact,Original,2.6830,+0.00%,2.2017,+0.00%
+contact,"Shift (+5,+4) cm",2.6400,-1.60%,2.1681,-1.53%
+contact,"Shift (-5,-4) cm",2.6780,-0.19%,2.2092,+0.34%
+contact,Exchange stations,2.6234,-2.22%,2.1470,-2.49%

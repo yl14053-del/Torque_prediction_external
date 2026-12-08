@@ -1,0 +1,47 @@
+{
+  "pass": true,
+  "cases": [
+    {
+      "case": "centred",
+      "mass_kg": 13.5,
+      "suction_force_N": 350.0,
+      "offset_m": [
+        0.0,
+        0.0
+      ],
+      "lifted": true,
+      "dropped": false,
+      "placed": true,
+      "stats": {
+        "frames": 3808,
+        "max_closure_err_Nm": 0.0006567065720446408,
+        "max_wrench_projection_err_Nm": 6.004086117172847e-13,
+        "max_force_N": 166.75257873535156,
+        "max_moment_Nm": 18.17845916748047,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    },
+    {
+      "case": "eccentric",
+      "mass_kg": 13.5,
+      "suction_force_N": 350.0,
+      "offset_m": [
+        0.05,
+        -0.035
+      ],
+      "lifted": true,
+      "dropped": false,
+      "placed": true,
+      "stats": {
+        "frames": 3808,
+        "max_closure_err_Nm": 0.0006428439519368112,
+        "max_wrench_projection_err_Nm": 5.115907697472721e-13,
+        "max_force_N": 195.42120361328125,
+        "max_moment_Nm": 22.11396598815918,
+        "invalid_fraction": 0.0,
+        "saturated_fraction": 0.0
+      }
+    }
+  ]
+}

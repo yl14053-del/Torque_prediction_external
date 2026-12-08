@@ -1,0 +1,254 @@
+{
+  "method": "Every source collision triangle lies in at least one generated convex part, half-space tolerance 0.2 micrometres.",
+  "links": [
+    {
+      "link": "base_link",
+      "parts": 32,
+      "source_triangles": 6922,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 48
+    },
+    {
+      "link": "elbow_Link",
+      "parts": 32,
+      "source_triangles": 17882,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 179
+    },
+    {
+      "link": "flange_Link",
+      "parts": 32,
+      "source_triangles": 11496,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 83
+    },
+    {
+      "link": "lower_arm_Link",
+      "parts": 32,
+      "source_triangles": 4736,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 88
+    },
+    {
+      "link": "mast_Link",
+      "parts": 32,
+      "source_triangles": 3872,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 123
+    },
+    {
+      "link": "perception_lidar_hesai_1_link",
+      "parts": 32,
+      "source_triangles": 4911,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 80
+    },
+    {
+      "link": "perception_sensors_link",
+      "parts": 32,
+      "source_triangles": 6574,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 115
+    },
+    {
+      "link": "shoulder_Link",
+      "parts": 32,
+      "source_triangles": 6192,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 80
+    },
+    {
+      "link": "solenoid_valve_Link",
+      "parts": 32,
+      "source_triangles": 394,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 23
+    },
+    {
+      "link": "upper_arm_Link",
+      "parts": 32,
+      "source_triangles": 22522,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 143
+    },
+    {
+      "link": "wheel_bl_p_Link",
+      "parts": 32,
+      "source_triangles": 218,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 31
+    },
+    {
+      "link": "wheel_bl_y_Link",
+      "parts": 32,
+      "source_triangles": 1152,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 46
+    },
+    {
+      "link": "wheel_br_p_Link",
+      "parts": 32,
+      "source_triangles": 218,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 32
+    },
+    {
+      "link": "wheel_br_y_Link",
+      "parts": 32,
+      "source_triangles": 1152,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 49
+    },
+    {
+      "link": "wheel_fl_p_Link",
+      "parts": 32,
+      "source_triangles": 218,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 27
+    },
+    {
+      "link": "wheel_fl_y_Link",
+      "parts": 32,
+      "source_triangles": 1152,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 46
+    },
+    {
+      "link": "wheel_fr_p_Link",
+      "parts": 32,
+      "source_triangles": 218,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 31
+    },
+    {
+      "link": "wheel_fr_y_Link",
+      "parts": 32,
+      "source_triangles": 1152,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 49
+    },
+    {
+      "link": "wrist_Link",
+      "parts": 32,
+      "source_triangles": 7270,
+      "uncovered_source_triangles": 0,
+      "max_part_vertices": 87
+    }
+  ],
+  "raw_decomposition_before_coverage_expansion": [
+    {
+      "link": "base_link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 10.349177290281064,
+      "p95_source_vertex_plane_violation_mm": 3.1951355422981385
+    },
+    {
+      "link": "elbow_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 3.425252147521596,
+      "p95_source_vertex_plane_violation_mm": 0.5099791841916557
+    },
+    {
+      "link": "flange_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 2.71709512167162,
+      "p95_source_vertex_plane_violation_mm": 1.05012008448305
+    },
+    {
+      "link": "lower_arm_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 6.516430046891394,
+      "p95_source_vertex_plane_violation_mm": 1.129706214366288
+    },
+    {
+      "link": "mast_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 3.2620196789725013,
+      "p95_source_vertex_plane_violation_mm": 1.6839272491507193
+    },
+    {
+      "link": "perception_lidar_hesai_1_link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 1.507263661965956,
+      "p95_source_vertex_plane_violation_mm": 0.29828224074988374
+    },
+    {
+      "link": "perception_sensors_link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 2.4936348337878664,
+      "p95_source_vertex_plane_violation_mm": 1.1271962619929243
+    },
+    {
+      "link": "shoulder_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 3.921126877379888,
+      "p95_source_vertex_plane_violation_mm": 0.5822955473655618
+    },
+    {
+      "link": "solenoid_valve_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 0.7775513891603892,
+      "p95_source_vertex_plane_violation_mm": 0.28859155543794135
+    },
+    {
+      "link": "upper_arm_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 6.872350541121119,
+      "p95_source_vertex_plane_violation_mm": 1.365675645714188
+    },
+    {
+      "link": "wheel_bl_p_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 0.8722603198603046,
+      "p95_source_vertex_plane_violation_mm": 0.6823648303781445
+    },
+    {
+      "link": "wheel_bl_y_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 1.3155504834259004,
+      "p95_source_vertex_plane_violation_mm": 0.40175959373811093
+    },
+    {
+      "link": "wheel_br_p_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 0.9521741395535216,
+      "p95_source_vertex_plane_violation_mm": 0.5648120767245335
+    },
+    {
+      "link": "wheel_br_y_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 1.2358300368373043,
+      "p95_source_vertex_plane_violation_mm": 0.47716914241191866
+    },
+    {
+      "link": "wheel_fl_p_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 0.8697190767009283,
+      "p95_source_vertex_plane_violation_mm": 0.6971423424323328
+    },
+    {
+      "link": "wheel_fl_y_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 1.3155504834259004,
+      "p95_source_vertex_plane_violation_mm": 0.40175959373811093
+    },
+    {
+      "link": "wheel_fr_p_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 0.9483942237876186,
+      "p95_source_vertex_plane_violation_mm": 0.6747241131747653
+    },
+    {
+      "link": "wheel_fr_y_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 1.2358300368373043,
+      "p95_source_vertex_plane_violation_mm": 0.47716914241191866
+    },
+    {
+      "link": "wrist_Link",
+      "parts": 32,
+      "max_source_vertex_plane_violation_mm": 1.9783296987763292,
+      "p95_source_vertex_plane_violation_mm": 0.4920540979006041
+    }
+  ]
+}

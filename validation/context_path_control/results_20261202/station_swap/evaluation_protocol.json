@@ -1,0 +1,35 @@
+{
+  "script_sha256": "63e70e97fc245494dd1bc2d76c93a50e71bbb63beae8a45ffec54a66252f0075",
+  "checkpoint_sha256": "2adb20584341a5014cdde1227bc0f24ddee138e2b98fcf2c3ae718057b7a20aa",
+  "paths": [
+    "recorded_original",
+    "station_swap"
+  ],
+  "configs": [
+    "config_0",
+    "config_1",
+    "config_2",
+    "config_3",
+    "config_4"
+  ],
+  "scenes": [
+    "scene_0000",
+    "scene_0001",
+    "scene_0002",
+    "scene_0003",
+    "scene_0004",
+    "scene_0005",
+    "scene_0006",
+    "scene_0007",
+    "scene_0008",
+    "scene_0009"
+  ],
+  "robot": "robot_00",
+  "inference_chunk": 128,
+  "calibration_frames": "exact original length per config",
+  "metrics": "Valid task frames; excludes joint limits, self collision and phase 99. Contact uses tool/link activity.",
+  "primary_aggregation": "Equal physical-config weights; each config pools its valid task frames across ten scenes.",
+  "extra": "Also report joint-frame-weighted aggregates and all cross-config/path cells.",
+  "no_fit": true,
+  "threads": 4
+}

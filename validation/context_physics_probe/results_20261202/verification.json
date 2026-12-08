@@ -1,0 +1,18 @@
+{
+  "main_python_files_checked": 45,
+  "main_python_files_changed": [],
+  "checkpoint_unchanged": true,
+  "tests": {
+    "test_probe.py": 3,
+    "test_torque_context.py": 4,
+    "test_torque_shared_context.py": 4
+  },
+  "test_result": "all 11 passed",
+  "probe_weight_reconstruction": "all saved probe coefficients reproduce predictions within rtol=1e-7 and atol=1e-7",
+  "visual_review": [
+    "external_mae.png",
+    "friction_predictions.png",
+    "delay_predictions.png"
+  ],
+  "report_generator_sha256": "825658ec49e3ba3f17cd7d3309778ccd4cd4034beffd4549e2d1c92c445a760c"
+}

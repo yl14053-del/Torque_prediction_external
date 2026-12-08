@@ -1,0 +1,197 @@
+[
+  {
+    "name": "low_top",
+    "position": [
+      1.02,
+      -0.08,
+      0.95
+    ],
+    "size": [
+      0.42,
+      0.3,
+      0.2
+    ],
+    "rpy_deg": [
+      6.0,
+      -10.0,
+      18.0
+    ],
+    "grasp": "top",
+    "mass": 6.0,
+    "target_xy": [
+      0.3,
+      -0.94
+    ],
+    "target_z": 0.55,
+    "target_yaw": 35.0,
+    "stable": true,
+    "drift_over_last_0_5s_m": 1.0449727758662413e-05,
+    "rotation_over_last_0_5s_deg": 5.122641877509564e-06,
+    "actual_box_position": [
+      1.019976815965272,
+      -0.08002754320117772,
+      0.9499750978607658
+    ],
+    "actual_box_quaternion": [
+      0.9818671051088204,
+      0.06511689130720495,
+      -0.07781298423278482,
+      0.16013093972277054
+    ],
+    "tcp_position": [
+      1.0048026164337869,
+      -0.09759871516652133,
+      1.0626072317495585
+    ],
+    "face_centre": [
+      1.006781859850937,
+      -0.09530682317104172,
+      1.0479160838510204
+    ],
+    "face_normal": [
+      -0.13194956114334896,
+      -0.15279279969864,
+      0.9794098599025465
+    ],
+    "arm_q": [
+      -0.1564742543613471,
+      0.1357288391089886,
+      2.1041388519206174,
+      0.23946920562925855,
+      -0.8078856106993931,
+      0.9332112273984549
+    ],
+    "collision_free_ik": true,
+    "preview_only": "stable layout and IK snapshot; complete motion/adhesion rollout not implemented here"
+  },
+  {
+    "name": "high_front",
+    "position": [
+      1.03,
+      0.12,
+      1.65
+    ],
+    "size": [
+      0.42,
+      0.3,
+      0.23
+    ],
+    "rpy_deg": [
+      -7.0,
+      12.0,
+      -20.0
+    ],
+    "grasp": "front",
+    "mass": 6.0,
+    "target_xy": [
+      0.3,
+      0.94
+    ],
+    "target_z": 0.7,
+    "target_yaw": -30.0,
+    "stable": true,
+    "drift_over_last_0_5s_m": 1.2406369683355513e-05,
+    "rotation_over_last_0_5s_deg": 0.0,
+    "actual_box_position": [
+      1.0300335166385346,
+      0.12000696730311712,
+      1.649974068783793
+    ],
+    "actual_box_quaternion": [
+      0.9786930339008456,
+      -0.04168071244805932,
+      0.11329968703561041,
+      -0.16608986881027415
+    ],
+    "tcp_position": [
+      0.823223715260236,
+      0.1952800014799753,
+      1.6967573604559092
+    ],
+    "face_centre": [
+      0.8370110353521225,
+      0.1902617992015181,
+      1.6936384743444348
+    ],
+    "face_normal": [
+      -0.9191546727924387,
+      0.3345468185638141,
+      0.20792574076496187
+    ],
+    "arm_q": [
+      0.5588489047347787,
+      -0.4801838811519916,
+      2.142655813753629,
+      -1.3761355636310117,
+      -0.904102307847117,
+      -1.741244045979547
+    ],
+    "collision_free_ik": true,
+    "preview_only": "stable layout and IK snapshot; complete motion/adhesion rollout not implemented here"
+  },
+  {
+    "name": "release",
+    "position": [
+      0.48,
+      -0.9,
+      0.75
+    ],
+    "size": [
+      0.42,
+      0.3,
+      0.2
+    ],
+    "rpy_deg": [
+      0.0,
+      0.0,
+      25.0
+    ],
+    "grasp": "top",
+    "mass": 6.0,
+    "target_xy": [
+      0.48,
+      -0.9
+    ],
+    "target_z": 0.6,
+    "target_yaw": 25.0,
+    "release_gap": 0.05,
+    "held_release_pose": true,
+    "release_gap_m": 0.05,
+    "actual_box_position": [
+      0.48,
+      -0.9,
+      0.75
+    ],
+    "actual_box_quaternion": [
+      0.9762960071199334,
+      0.0,
+      0.0,
+      0.21643961393810288
+    ],
+    "tcp_position": [
+      0.48,
+      -0.9,
+      0.851
+    ],
+    "face_centre": [
+      0.48,
+      -0.9,
+      0.85
+    ],
+    "face_normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "arm_q": [
+      -1.0807714802086985,
+      0.3514313634141543,
+      2.1399425235963574,
+      -5.378244929687283e-06,
+      -0.6502188540056884,
+      0.053696814507764166
+    ],
+    "collision_free_ik": true,
+    "preview_only": "stable layout and IK snapshot; complete motion/adhesion rollout not implemented here"
+  }
+]

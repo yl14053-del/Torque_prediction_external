@@ -1,0 +1,97 @@
+{
+  "source": "/home/kjaebye/workspace/Torque_prediction/runs/torque/shared_context_20261201_213430_377475/inference/torque_5configs/context_mismatch/results.json",
+  "source_sha256": "b89c3908a19b91255304b58951a94df766adc6077b0877d5143220a2cc4dd293",
+  "checkpoint": "/home/kjaebye/workspace/Torque_prediction/runs/torque/shared_context_20261201_213430_377475/best.pt",
+  "checkpoint_sha256": "2adb20584341a5014cdde1227bc0f24ddee138e2b98fcf2c3ae718057b7a20aa",
+  "configs": [
+    "config_0",
+    "config_1",
+    "config_2",
+    "config_3",
+    "config_4"
+  ],
+  "variants": {
+    "replayed_original": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "path_plus": [
+      0.05,
+      0.04,
+      0.0
+    ],
+    "path_minus": [
+      -0.05,
+      -0.04,
+      0.0
+    ]
+  },
+  "speed_multipliers": {
+    "slow": 0.8,
+    "normal": 1.0,
+    "dynamic": 1.3
+  },
+  "planned_reference_s": 28.058,
+  "perturbation": "Translate all five virtual air-pick waypoints; keep home pose, yaw, wrist offsets and timing.",
+  "equal_duration": "Exact per-config timestamps/frame count match recorded original; 0 or 2 ms terminal hold matches legacy held-command prefix.",
+  "evaluation": "All ten existing scenes per config, robot_00; identical task histories, targets and masks.",
+  "primary": "Recorded original versus same-config alternative paths. Replayed original quantifies generation differences.",
+  "secondary": "Cross all five configs with original/alternative paths on the same tasks to compare path and config effects.",
+  "source_code_sha256": {
+    "src/mujoco_robot/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mujoco_robot/robot_kinematics.py": "29fad7b8cdc4cefc6bf898e7d98173ef6f2085dccf78c55e3440c9f8160b0a0a",
+    "src/mujoco_robot/robot_kinematics_dls.py": "33ebfbf1f6d9e75f78cb62028306baa660bde59296283a3e8941dc431a760ab4",
+    "src/torque_collect/__init__.py": "85e0911cc2dd640e8ee389f20ec512139621ef134f317e543e59338cace97970",
+    "src/torque_collect/cli.py": "f550cc2e6730ca96c4ce075b48fc98bc00369bdb47a565c887f0fb49a1cb1740",
+    "src/torque_collect/config.py": "064b003de273878da5373271dd84361881d6bce9f68f623b9f6b71bcea83395f",
+    "src/torque_collect/controller.py": "772e12cf72670bad723ee64d5e582de93663784c04354f1999e4bcb0b4dc4f7e",
+    "src/torque_collect/ik.py": "735fe6ae12c0a74e4c4f931a4c2322d17fd72d005025dad476cc412e9e6be506",
+    "src/torque_collect/labels.py": "07d339e9734ef20941b67da4c68e6d908ced06e898a6f33c9151de40d488a597",
+    "src/torque_collect/motions/__init__.py": "e5360ace562320266d6b1473dfbe3f0badec619f099f38b1eceb339f8742d2d7",
+    "src/torque_collect/motions/air_pick.py": "bb3afc0bca6297e402980a0293ebb1120b7a4caa24bc5c66279a94b34d04772c",
+    "src/torque_collect/motions/collision.py": "2231f3fe1c6c56397a277f9d1256dc19647ed28625825c60951fd17b1721657e",
+    "src/torque_collect/motions/context.py": "51f69124cda6bb79ed73224fe9029a98803bd042f6b290c445a0c16b6abb6a82",
+    "src/torque_collect/motions/task.py": "123a87ea93e7a490d78af7ab1631f9a2a19dc630be3502e6baf759423ac99c40",
+    "src/torque_collect/params.py": "987d31d528713f3dc368faf28c117698e0b11898ee509c36df69c9e115312ef1",
+    "src/torque_collect/recorder.py": "e330b94896b36459036cce726621ae8f62775afab7457f480387dcbdea0f635b",
+    "src/torque_collect/runner.py": "b06b12bfcef2a9ceb62508fe5e88935236198b9429b2ebe30b1b1db7a3aec88a",
+    "src/torque_collect/scene.py": "ffd3be4d76de9f319e1689b61624e2382e4d3a50abec13ca712aba330fd544d2",
+    "src/torque_collect/staged.py": "675609ee7119c5b592fe175f5f7a147832537bfbb5cb2cdc3754ac47ffd5ae21",
+    "src/torque_collect/viewer.py": "a1ed15703bd9b2e2da4251172f16bea105afd3bbb5723cc914d81c6878a8c581",
+    "src/torque_estimation/__init__.py": "cc7b9f642fb1d8bfd73b7e9c335500ed50014e6c67ca2383e8d7240e47b5e375",
+    "src/torque_estimation/data.py": "5ff079b4f4f4e83e0268256f1cbcf609b8757e37bd579d148ec91bbd2c6c70f3",
+    "src/torque_estimation/debug.py": "951e2bc160be764e7b32baaead78e7f914ad59b70c82e0756077443b40644055",
+    "src/torque_estimation/model.py": "a136e037416fb21e699bb74f8cf78d7e0a1b92a1f675ac57cb40d292272211c4",
+    "src/torque_estimation/normalization.py": "438cd1dda3015512f6dafefef71f9729d425927af4ccd905240bd4d93d402e70",
+    "src/torque_estimation/shared_context.py": "b78bcba1b7368e2fec183de76937aa708fafd86a0cc402e5536b0e880d3b6486",
+    "src/torque_estimation/train.py": "e89b66dc7683bb32c0b8c6551351e1d5e6592823ac8128ee197c737072802b56",
+    "scripts/collect_air_pick_dataset.py": "20dd3f5e0cfa821a64e9ec13f45249c5b878e18913f79f913ba50891b60e308a",
+    "scripts/collect_torque_dataset.py": "4fbe94989668879172c7e1347e9e41b56d9b2fd46b6663e40b0ac699b1fa0b5c",
+    "scripts/fit_torque_reference_stats.py": "eada4d12050bffdbe2a76af0174886a83bc2744ccbcaa202fdcba8751ac4fb11",
+    "scripts/plot_torque_loss.py": "c58839f9e4c213731791f443b5ed05f32f1b11f26dffd3181d6531266ec0d93c",
+    "scripts/plot_torque_prediction.py": "d02cf7df52f1a9a37fc1dc53d0010bb0ecb67995656d799112202b62a66abd89",
+    "scripts/predict_torque.py": "1443373978eb75c81472ccaed81f8f38735b0c092b6d9194fd67e05cdc226e91",
+    "scripts/train_torque_estimator.py": "9377a9701fa349d1ff7efd066d3a5605439d868948334f2667dd7d79463fe8ae",
+    "scripts/train_torque_shared_context.py": "cbf33c910a141b993f5957ee4f5d0ce19d018af079d31b368702f4e983f790d4",
+    "scripts/view_task_scene.py": "e2e0cba884e0e6ec5ff1d74af60b562cc0586c604260f180d2f1c3ab45dbea89",
+    "scripts/view_torque_prediction.py": "02b39917be2b878f9ab86d0df1fcba667fa8ab81a29aa7519e0502dec84cf1f5",
+    "test/test_air_pick_placements.py": "ed8830a88675b6a9878635223b3f3973c65a627a637fde64c17aa4ef99d21e32",
+    "test/test_air_pick_timing.py": "e6cc9644532c325515020508918016d6b542fedd3a9775c0adc839f8594eec4c",
+    "test/test_staged_collection.py": "80a8afb8c10790ad604c0138e0c816337bf579e65d33547eef62f66d2184beb4",
+    "test/test_torque_collect.py": "832a144f8bf14d985f57ac6c9f2e8c5a1744cc159b3c2cfcdadb97824732dbab",
+    "test/test_torque_context.py": "8bb8f9335a43211adbc5590c63b20c1d89b89ab7d1ab01ed47aa8490cf6ec51c",
+    "test/test_torque_normalization.py": "e2e3f1cf6fa5b7f0c8262b5d967697e55049d72146d0f3ca2730be46228b36c4",
+    "test/test_torque_shared_context.py": "96d816fa81d541aa350c670694153e24610b495c6bb815a633c5eff63b570bc1",
+    "test/test_torque_training.py": "0cabad1f03c99ed076e5abf4d10ef234d5732f1123954438314a79477fb1c542"
+  },
+  "collector_sha256": "b927fcb9cf4692ba13c41987ac3b2c8863170eeff70c0c8fb3411a506923395f",
+  "mujoco_version": "4.0.1",
+  "limitations": [
+    "Two fixed translated paths and five external physical configs; no claim about arbitrary paths.",
+    "Common initial posture and waveform timing are intentionally retained.",
+    "Exact speed factors/timing are held fixed; changed path can still change per-joint speed/amplitude.",
+    "Repeated scenes are not independent physical configs.",
+    "Inference only; model and normalization fixed; no no-context baseline training."
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "path": "recorded_original",
+    "donor": "config_0"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_1"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_2"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_3"
+  },
+  {
+    "path": "recorded_original",
+    "donor": "config_4"
+  },
+  {
+    "path": "replayed_original",
+    "donor": "config_0"
+  },
+  {
+    "path": "replayed_original",
+    "donor": "config_1"
+  },
+  {
+    "path": "replayed_original",
+    "donor": "config_2"
+  },
+  {
+    "path": "replayed_original",
+    "donor": "config_3"
+  },
+  {
+    "path": "replayed_original",
+    "donor": "config_4"
+  },
+  {
+    "path": "path_plus",
+    "donor": "config_0"
+  },
+  {
+    "path": "path_plus",
+    "donor": "config_1"
+  },
+  {
+    "path": "path_plus",
+    "donor": "config_2"
+  },
+  {
+    "path": "path_plus",
+    "donor": "config_3"
+  },
+  {
+    "path": "path_plus",
+    "donor": "config_4"
+  },
+  {
+    "path": "path_minus",
+    "donor": "config_0"
+  },
+  {
+    "path": "path_minus",
+    "donor": "config_1"
+  },
+  {
+    "path": "path_minus",
+    "donor": "config_2"
+  },
+  {
+    "path": "path_minus",
+    "donor": "config_3"
+  },
+  {
+    "path": "path_minus",
+    "donor": "config_4"
+  }
+]

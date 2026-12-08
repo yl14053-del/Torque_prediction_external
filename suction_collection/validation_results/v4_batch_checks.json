@@ -1,0 +1,106 @@
+{
+  "source_fingerprint": "8c72a1a0758375f157a9a7f8deddb74ade9eebc5ec5567d178c82df5b3b443d1",
+  "format_version": 4,
+  "run": "/tmp/evt_v4_acceptance/run_20261203_184101_924030",
+  "configuration": {
+    "configs": 2,
+    "episodes_per_config": 20,
+    "robots_per_scene": 1,
+    "workers": 4
+  },
+  "summary": {
+    "configs": 2,
+    "episodes": 40,
+    "target_episodes": 40,
+    "contexts": 2,
+    "rejected_attempts": 21,
+    "grasps": {
+      "top": 20,
+      "front": 20
+    },
+    "lifted": 28,
+    "dropped": 13,
+    "slipped": 5,
+    "grasp_failed": 12,
+    "placed": 15,
+    "worst_closure_err_Nm": 0.0007917420007288456,
+    "worst_wrench_projection_err_Nm": 9.450218385609332e-13,
+    "complete": true
+  },
+  "checks_count": 236,
+  "all_checks_passed": true,
+  "release_events": 15,
+  "release_gap_range_m": [
+    0.005731411866245817,
+    0.09358264041578956
+  ],
+  "maximum_release_tilt_deg": 0.15038710065389768,
+  "max_scene_robots": 1,
+  "all_task_frames_valid": true,
+  "unit_tests_passed": 15,
+  "exact_replays": [
+    "config_0000/episodes/episode_00003.npz",
+    "config_0001/contexts/three_speed_28s.npz"
+  ],
+  "height_coverage": {
+    "config_0000": {
+      "top": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "front": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "config_0001": {
+      "top": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "front": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "note": "Small-scale acceptance only; the full 100-config, 10000-task production collection has not been started.",
+  "resume_check": {
+    "workers_changed_from": 4,
+    "workers_changed_to": 1,
+    "pending_jobs": 0,
+    "all_42_npz_hashes_unchanged": true
+  }
+}

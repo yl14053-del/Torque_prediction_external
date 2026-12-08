@@ -1,0 +1,1 @@
+controller_joint_names: ['base_x_joint', 'base_y_joint', 'base_theta_joint', 'elfin_joint1', 'elfin_joint2', 'elfin_joint3', 'elfin_joint4', 'elfin_joint5', 'elfin_joint6', 'mast_link', 'perception_cam_8_link']

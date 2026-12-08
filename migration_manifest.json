@@ -1,0 +1,358 @@
+{
+  "source_project": "/home/kjaebye/workspace/Mujoco_data_collecting",
+  "destination_project": "/home/kjaebye/workspace/Torque_prediction",
+  "migration_date": "2026-12-01",
+  "mode": "independent source copy; original project retained",
+  "external_data_root": "/home/kjaebye/workspace/Mujoco_data_collecting/sim_data",
+  "external_runs_root": "/home/kjaebye/workspace/Mujoco_data_collecting/runs",
+  "copied_files": [
+    {
+      "path": "robot/gripper/robotiq_2f85/2f85.xml",
+      "sha256": "26e3a0912ea5c2c6036b8550c65a2bb7e20473b3c7f3cb46ad2a2977347e4a26"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/LICENSE",
+      "sha256": "3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/base.stl",
+      "sha256": "1c7b9f2bd92d705fc4e897c94e905973a3c05f406845e942229433deb7041453"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/base_mount.stl",
+      "sha256": "87971dfdd6e5311b5a723e7b73c4701ebf5c2364df671500f30dfc1c53c8e61a"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/coupler.stl",
+      "sha256": "d5ee95e62f8415bf5b6e503c831a958f5fc1990bf9b2865329ec38a28932727c"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/driver.stl",
+      "sha256": "bbd6e868b1778bead60d2516c7ede581d7ad4e431744b1828757d6ea5129c112"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/follower.stl",
+      "sha256": "633793332c081641ce200df27a40643cc293b29956e3cb5cb29cb811c33ef1c7"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/pad.stl",
+      "sha256": "4af1fa8d9bb285abecbf5dfc88e74cb30f059a7a074c2030dc35e9ee4316019d"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/silicone_pad.stl",
+      "sha256": "ca20c0fa61e6d3ce7b04bed25360e048e31dfd88ace04187aa6d9e8f4ca3fd0f"
+    },
+    {
+      "path": "robot/gripper/robotiq_2f85/assets/spring_link.stl",
+      "sha256": "4fb74a8a0d76c0e471cf19fd48bc676fd5b19123798e7a39eb6aa56869354283"
+    },
+    {
+      "path": "robot/ur10e/LICENSE",
+      "sha256": "5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6"
+    },
+    {
+      "path": "robot/ur10e/assets/base_0.obj",
+      "sha256": "bf32c8c773792ef5d77733faca78f76aac09253d1f27e5d6550d016de7c71805"
+    },
+    {
+      "path": "robot/ur10e/assets/base_1.obj",
+      "sha256": "849a788074d7670d9ba736f80b36622777d533eff883ccc973c916e1662a4fc1"
+    },
+    {
+      "path": "robot/ur10e/assets/forearm_0.obj",
+      "sha256": "7bdcfc8879ee27eedbcf9bda49133209a8988869ca810abed12510da52aec6ce"
+    },
+    {
+      "path": "robot/ur10e/assets/forearm_1.obj",
+      "sha256": "add3f9150c7a39f9619d7a13cb730f836b0f5bb0538d22998b2ef2531ccb231d"
+    },
+    {
+      "path": "robot/ur10e/assets/forearm_2.obj",
+      "sha256": "e7a4ef8ebc423dc89f3b709de5331e6546ba619515ab4e9f4173e1c4df50928c"
+    },
+    {
+      "path": "robot/ur10e/assets/forearm_3.obj",
+      "sha256": "7963bc45f0caa7891e16e0e3aaf1b8255ccb31c45eb2e7189ae41ab79d769c6c"
+    },
+    {
+      "path": "robot/ur10e/assets/shoulder_0.obj",
+      "sha256": "dc2cb7d3c9a89fd5a7cc954f72448e0b096b8a55bd2552fbb5012cb63a8665ad"
+    },
+    {
+      "path": "robot/ur10e/assets/shoulder_1.obj",
+      "sha256": "29300890574301e471272b609462df7ce4c740c94b28d5d397742344884034dd"
+    },
+    {
+      "path": "robot/ur10e/assets/shoulder_2.obj",
+      "sha256": "c9d28de31d417e478e807ac181ca713ae85cd3e2ec7e2ee59411ffa441a1ea7c"
+    },
+    {
+      "path": "robot/ur10e/assets/upperarm_0.obj",
+      "sha256": "443e65b87bd6494ce60e1020750b8d12d75fb647b15a0a20c46cf6bcdd367189"
+    },
+    {
+      "path": "robot/ur10e/assets/upperarm_1.obj",
+      "sha256": "1faf80f2049a7d5f423ee5cb64b3660ffe7a7268952e547e0c41b0d8a8381280"
+    },
+    {
+      "path": "robot/ur10e/assets/upperarm_2.obj",
+      "sha256": "6bcadcbab26e2c93b6e6d1148d9f1ec3afbaed601d4b1c33e3ac655cd2713fce"
+    },
+    {
+      "path": "robot/ur10e/assets/upperarm_3.obj",
+      "sha256": "19b05ed2b694965b8aae32495297223f03c2c0fa21db9baa5283f3225abcc311"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist1_0.obj",
+      "sha256": "29c7986338deaaac9c08e178cae1f6a6b72d35baeab9e431e0c9e0c94ad098d9"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist1_1.obj",
+      "sha256": "793966ed9435327bbf6321bf519b20b5a5fc224af7b6cc3d77c5aa55facd97a2"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist1_2.obj",
+      "sha256": "9f4ee5635420d34e25a4daa776a5c2eb0b9b5b16e952b98f298eee77bf9755aa"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist2_0.obj",
+      "sha256": "a0a095dcd76a4658124530de86c5fe578d7a82d0dd2843345f75f2c37951d4b5"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist2_1.obj",
+      "sha256": "613d0933859d74cef3afce04023c7bec7e600fef8461bd5a8fa687fc73b5297c"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist2_2.obj",
+      "sha256": "8c3a94f34998629636c0b947d6f0122dbb675e51fa8885502d20cc1d7fdb7a3c"
+    },
+    {
+      "path": "robot/ur10e/assets/wrist3.obj",
+      "sha256": "7d125e3585fe8a208042ea1dfd39e178efa946604e0e89c4f7dc1467a6354b22"
+    },
+    {
+      "path": "robot/ur10e/contact_demo_robot.xml",
+      "sha256": "4e12b521d829180a612f77080b8dc10fe8a47c1bdf42a05e19047fbd584d91e1"
+    },
+    {
+      "path": "robot/ur10e/contact_demo_scene.xml",
+      "sha256": "b90a68ca0d0cbc33c85d5eeb25ad68806e847db7bc214b45c74e6f5337d81afe"
+    },
+    {
+      "path": "robot/ur10e/scene.xml",
+      "sha256": "9259856baaa5b31336fe5c4e23500ee8eaaa9d8e6baca825a860313812b24e56"
+    },
+    {
+      "path": "robot/ur10e/ur10e.xml",
+      "sha256": "7475a57848b97b46522dc8b5a4853b5d518c07fee2ae040786c76043dd7eeeda"
+    },
+    {
+      "path": "robot/ur10e/ur10e_2f85.xml",
+      "sha256": "f7802a9247b10abcb164e44c9fa50462c5b23ea273a20e3ed99b62467dd06e8e"
+    },
+    {
+      "path": "scripts/collect_air_pick_dataset.py",
+      "sha256": "20dd3f5e0cfa821a64e9ec13f45249c5b878e18913f79f913ba50891b60e308a"
+    },
+    {
+      "path": "scripts/collect_torque_dataset.py",
+      "sha256": "4fbe94989668879172c7e1347e9e41b56d9b2fd46b6663e40b0ac699b1fa0b5c"
+    },
+    {
+      "path": "scripts/plot_torque_loss.py",
+      "sha256": "c6e2e3514c8294847c317ce03ad51e9318f4adf74e2029f6d2960bb287681acf"
+    },
+    {
+      "path": "scripts/plot_torque_prediction.py",
+      "sha256": "0d1e71e89ed878ea4e153e4ef76b1879a54d07c725acb81d25e48fa9ba4398a6"
+    },
+    {
+      "path": "scripts/predict_torque.py",
+      "sha256": "6e07c844e48ff4c08d1ec8e3e00d83048b5ed46906bf90b4ac9d8c27a9338402"
+    },
+    {
+      "path": "scripts/train_torque_estimator.py",
+      "sha256": "9377a9701fa349d1ff7efd066d3a5605439d868948334f2667dd7d79463fe8ae"
+    },
+    {
+      "path": "scripts/train_torque_shared_context.py",
+      "sha256": "32e9c2532d9fa921c8f34c5f1db6072af20f1af469be932e6e7df980fbf43e54"
+    },
+    {
+      "path": "scripts/view_task_scene.py",
+      "sha256": "e2e0cba884e0e6ec5ff1d74af60b562cc0586c604260f180d2f1c3ab45dbea89"
+    },
+    {
+      "path": "scripts/view_torque_prediction.py",
+      "sha256": "3184d293247d053efddcebd3c73afb1d055445a289ff28bf3069d111faeecf6a"
+    },
+    {
+      "path": "sim_data_collection_plan.md",
+      "sha256": "b1b4fed1ad1e2806ffd96d9468085f0281fddf9e94277ce597608ab63c5dee07"
+    },
+    {
+      "path": "src/mujoco_robot/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/mujoco_robot/robot_kinematics.py",
+      "sha256": "29fad7b8cdc4cefc6bf898e7d98173ef6f2085dccf78c55e3440c9f8160b0a0a"
+    },
+    {
+      "path": "src/mujoco_robot/robot_kinematics_dls.py",
+      "sha256": "33ebfbf1f6d9e75f78cb62028306baa660bde59296283a3e8941dc431a760ab4"
+    },
+    {
+      "path": "src/torque_collect/README.md",
+      "sha256": "9f1d6b6636f41c1f005ba7ee25f6add5c14c328f04682ba229de41c5b6a0e920"
+    },
+    {
+      "path": "src/torque_collect/__init__.py",
+      "sha256": "85e0911cc2dd640e8ee389f20ec512139621ef134f317e543e59338cace97970"
+    },
+    {
+      "path": "src/torque_collect/cli.py",
+      "sha256": "f550cc2e6730ca96c4ce075b48fc98bc00369bdb47a565c887f0fb49a1cb1740"
+    },
+    {
+      "path": "src/torque_collect/config.py",
+      "sha256": "064b003de273878da5373271dd84361881d6bce9f68f623b9f6b71bcea83395f"
+    },
+    {
+      "path": "src/torque_collect/controller.py",
+      "sha256": "772e12cf72670bad723ee64d5e582de93663784c04354f1999e4bcb0b4dc4f7e"
+    },
+    {
+      "path": "src/torque_collect/ik.py",
+      "sha256": "735fe6ae12c0a74e4c4f931a4c2322d17fd72d005025dad476cc412e9e6be506"
+    },
+    {
+      "path": "src/torque_collect/labels.py",
+      "sha256": "07d339e9734ef20941b67da4c68e6d908ced06e898a6f33c9151de40d488a597"
+    },
+    {
+      "path": "src/torque_collect/motions/__init__.py",
+      "sha256": "e5360ace562320266d6b1473dfbe3f0badec619f099f38b1eceb339f8742d2d7"
+    },
+    {
+      "path": "src/torque_collect/motions/air_pick.py",
+      "sha256": "bb3afc0bca6297e402980a0293ebb1120b7a4caa24bc5c66279a94b34d04772c"
+    },
+    {
+      "path": "src/torque_collect/motions/collision.py",
+      "sha256": "2231f3fe1c6c56397a277f9d1256dc19647ed28625825c60951fd17b1721657e"
+    },
+    {
+      "path": "src/torque_collect/motions/context.py",
+      "sha256": "51f69124cda6bb79ed73224fe9029a98803bd042f6b290c445a0c16b6abb6a82"
+    },
+    {
+      "path": "src/torque_collect/motions/task.py",
+      "sha256": "123a87ea93e7a490d78af7ab1631f9a2a19dc630be3502e6baf759423ac99c40"
+    },
+    {
+      "path": "src/torque_collect/params.py",
+      "sha256": "987d31d528713f3dc368faf28c117698e0b11898ee509c36df69c9e115312ef1"
+    },
+    {
+      "path": "src/torque_collect/recorder.py",
+      "sha256": "e330b94896b36459036cce726621ae8f62775afab7457f480387dcbdea0f635b"
+    },
+    {
+      "path": "src/torque_collect/runner.py",
+      "sha256": "b06b12bfcef2a9ceb62508fe5e88935236198b9429b2ebe30b1b1db7a3aec88a"
+    },
+    {
+      "path": "src/torque_collect/scene.py",
+      "sha256": "ffd3be4d76de9f319e1689b61624e2382e4d3a50abec13ca712aba330fd544d2"
+    },
+    {
+      "path": "src/torque_collect/staged.py",
+      "sha256": "675609ee7119c5b592fe175f5f7a147832537bfbb5cb2cdc3754ac47ffd5ae21"
+    },
+    {
+      "path": "src/torque_collect/viewer.py",
+      "sha256": "a1ed15703bd9b2e2da4251172f16bea105afd3bbb5723cc914d81c6878a8c581"
+    },
+    {
+      "path": "src/torque_estimation/__init__.py",
+      "sha256": "cc7b9f642fb1d8bfd73b7e9c335500ed50014e6c67ca2383e8d7240e47b5e375"
+    },
+    {
+      "path": "src/torque_estimation/data.py",
+      "sha256": "b96204d0f0ae155f9a8620cdbd12172e78eec96decbe82963e7400f8759f4e28"
+    },
+    {
+      "path": "src/torque_estimation/debug.py",
+      "sha256": "951e2bc160be764e7b32baaead78e7f914ad59b70c82e0756077443b40644055"
+    },
+    {
+      "path": "src/torque_estimation/model.py",
+      "sha256": "6e0ce078475d5c7011444020dd5c0f27377072d11c20efafbc57bbee74c2b0c1"
+    },
+    {
+      "path": "src/torque_estimation/shared_context.py",
+      "sha256": "eae8a503ddb528ea1ee2f1ac52235f82abf5fc89951c6b65c563810a2bb201a2"
+    },
+    {
+      "path": "src/torque_estimation/train.py",
+      "sha256": "7ac947c0db00691b217468bc04c78abd8202927fe027150a6e100605bef9baca"
+    },
+    {
+      "path": "task_scene_collection_plan.md",
+      "sha256": "6b9aa1db66085a6571c1b89a6cfc247364a13f7185253e834992d59bfd0e3640"
+    },
+    {
+      "path": "test/test_air_pick_placements.py",
+      "sha256": "ed8830a88675b6a9878635223b3f3973c65a627a637fde64c17aa4ef99d21e32"
+    },
+    {
+      "path": "test/test_air_pick_timing.py",
+      "sha256": "e6cc9644532c325515020508918016d6b542fedd3a9775c0adc839f8594eec4c"
+    },
+    {
+      "path": "test/test_staged_collection.py",
+      "sha256": "80a8afb8c10790ad604c0138e0c816337bf579e65d33547eef62f66d2184beb4"
+    },
+    {
+      "path": "test/test_torque_collect.py",
+      "sha256": "832a144f8bf14d985f57ac6c9f2e8c5a1744cc159b3c2cfcdadb97824732dbab"
+    },
+    {
+      "path": "test/test_torque_context.py",
+      "sha256": "64fcfd0f37213ede9c09d68690b1e36348eb51819e4af34439bbc4bc9c5182b7"
+    },
+    {
+      "path": "test/test_torque_shared_context.py",
+      "sha256": "96d816fa81d541aa350c670694153e24610b495c6bb815a633c5eff63b570bc1"
+    },
+    {
+      "path": "test/test_torque_training.py",
+      "sha256": "0271336da78980b04491605a87d355af18a0b1bff4c7f86c9803d46f9c5bad39"
+    }
+  ],
+  "added_files": [
+    ".gitignore",
+    "README.md",
+    "migration_manifest.json",
+    "pyproject.toml",
+    "requirements.txt",
+    "runs/torque/.gitkeep",
+    "sim_data/torque_dataset/.gitkeep"
+  ],
+  "validation": {
+    "training_tests_passed": 10,
+    "collection_tests_passed": 6,
+    "inference_checkpoint": "/home/kjaebye/workspace/Mujoco_data_collecting/runs/torque/shared_context_fix_full_prob/best.pt",
+    "inference_frames": 4542,
+    "inference_joints": 6,
+    "inference_max_abs_difference_from_saved_prediction": {
+      "frame_index": 0.0,
+      "time_s": 0.0,
+      "tau_motor": 1.52587890625e-05,
+      "tau_ext": 1.1444091796875e-05,
+      "tau_ext_tool": 1.52587890625e-05
+    },
+    "inference_plot_generated": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "source": "/home/kjaebye/workspace/Torque_prediction/runs/torque/shared_context_20261201_213430_377475/inference/torque_5configs/context_mismatch",
+  "checkpoint": "/home/kjaebye/workspace/Torque_prediction/runs/torque/shared_context_20261201_213430_377475/best.pt",
+  "checkpoint_sha256": "2adb20584341a5014cdde1227bc0f24ddee138e2b98fcf2c3ae718057b7a20aa",
+  "chosen_motor_swaps": {
+    "config_1": "config_0",
+    "config_2": "config_1",
+    "config_3": "config_1",
+    "config_4": "config_0"
+  },
+  "selection_scenes": [
+    "scene_0000",
+    "scene_0005"
+  ],
+  "followup_scenes": [
+    "scene_0001",
+    "scene_0002",
+    "scene_0003",
+    "scene_0004",
+    "scene_0006",
+    "scene_0007",
+    "scene_0008",
+    "scene_0009"
+  ],
+  "followup_robot": "robot_00",
+  "no_refitting": true,
+  "notes": [
+    "Donor choice fixed from original motor MAE; not reselected for new scenes or tool MAE.",
+    "New trajectories share the same physical configs and calibration; this tests trajectory robustness, not new-config generalization.",
+    "Mean-shift decomposition uses errors only as a retrospective diagnostic, not a deployable calibration.",
+    "No claim of uniquely identifying a physical cause from swaps alone."
+  ],
+  "script_sha256": "b6294fe89cceb3d24218c8c19a3e25c99fb33aa1bdef375e651d08cab4bc956c"
+}

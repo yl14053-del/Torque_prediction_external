@@ -1,0 +1,32 @@
+<robot name="quest_sensor_adapters">
+  <link name="cam_mast_left_optical_link" />
+  <joint name="cam_mast_left_optical_link_quest" type="fixed">
+    <parent link="shoulder_link" />
+    <child link="cam_mast_left_optical_link" />
+    <origin xyz="0.0789920950051682 0.27000472939595427 1.172378934971535" rpy="-1.572467351445 0.005128451124000001 -1.603228662952" />
+  </joint>
+  <link name="cam_mast_right_optical_link" />
+  <joint name="cam_mast_right_optical_link_quest" type="fixed">
+    <parent link="shoulder_link" />
+    <child link="cam_mast_right_optical_link" />
+    <origin xyz="0.07896086274550229 0.16940952760458902 1.172375392163255" rpy="-1.569769757937 0.028757728075 -1.643013056452" />
+  </joint>
+  <link name="cam_chest_optical_link" />
+  <joint name="cam_chest_optical_link_quest" type="fixed">
+    <parent link="shoulder_link" />
+    <child link="cam_chest_optical_link" />
+    <origin xyz="0.23 0.0 0.18589" rpy="-1.594139624 0.028052966 -1.546378899" />
+  </joint>
+  <link name="cam9_optical_link" />
+  <joint name="cam9_optical_link_quest" type="fixed">
+    <parent link="flange_link" />
+    <child link="cam9_optical_link" />
+    <origin xyz="0.14393909007000058 3.342359510905349e-12 0.063508999972401" rpy="6.0661999999999996e-05 -0.0 -1.5708" />
+  </joint>
+  <link name="cam10_optical_link" />
+  <joint name="cam10_optical_link_quest" type="fixed">
+    <parent link="flange_link" />
+    <child link="cam10_optical_link" />
+    <origin xyz="-0.14395090992999943 -3.342359510905349e-12 0.06349099997240071" rpy="6.0661999999999996e-05 7.4289524084314e-21 -1.5707926535897934" />
+  </joint>
+</robot>

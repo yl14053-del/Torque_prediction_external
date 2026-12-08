@@ -1,0 +1,26 @@
+{
+  "source": "robot/sculptor_EVT/meshes/suction_cup_Link.STL",
+  "source_sha256": "2d9a338abc5a550fa8f210c1015bcfaf4bfee535bd21f165279c5ab30c4c7af3",
+  "source_cup_count": 10,
+  "source_triangles": 29730,
+  "extracted_triangles": 2976,
+  "xy_translation_m": [
+    -0.042996108531951904,
+    -0.021501323208212852,
+    -0.0
+  ],
+  "source_component_bounds_m": [
+    [
+      0.021703707054257393,
+      0.000208916055271402,
+      -0.01100181695073843
+    ],
+    [
+      0.06428851187229156,
+      0.04279373213648796,
+      0.053285352885723114
+    ]
+  ],
+  "asset_sha256": "c865bea39747b8003e962b8e451a0b85f5106d31a2a1d0993e528bc75996a189",
+  "operation": "one connected native cup; XY translation only; no scaling or remeshing"
+}

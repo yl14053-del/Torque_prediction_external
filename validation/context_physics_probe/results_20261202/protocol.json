@@ -1,0 +1,100 @@
+{
+  "checkpoint": "/home/kjaebye/workspace/Torque_prediction/runs/torque/shared_context_20261201_213430_377475/best.pt",
+  "checkpoint_sha256": "2adb20584341a5014cdde1227bc0f24ddee138e2b98fcf2c3ae718057b7a20aa",
+  "checkpoint_epoch": 20,
+  "model_config": {
+    "history_frames": 41,
+    "context_samples": 128,
+    "width": 48,
+    "heads": 4,
+    "layers": 2,
+    "normalize_inputs": true,
+    "context_windows": 0,
+    "context_stride": 64,
+    "context_encoder": "dilated_cnn",
+    "output_channels": 2,
+    "input_torque_normalization": "reference_zscore",
+    "output_normalization": "zscore"
+  },
+  "seed": 20261202,
+  "permutations": 199,
+  "alphas": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+    0.31622776601683794,
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0,
+    316.22776601683796,
+    1000.0,
+    3162.2776601683795,
+    10000.0,
+    31622.776601683792,
+    100000.0
+  ],
+  "train_configs": [
+    "main/config_0000",
+    "main/config_0001",
+    "main/config_0002",
+    "main/config_0003",
+    "main/config_0004",
+    "main/config_0005",
+    "main/config_0006",
+    "main/config_0007",
+    "main/config_0008"
+  ],
+  "validation_configs": [
+    "main/config_0009"
+  ],
+  "external_configs": [
+    "external/config_0",
+    "external/config_1",
+    "external/config_2",
+    "external/config_3",
+    "external/config_4"
+  ],
+  "input_feature_names": [
+    "axis_x",
+    "axis_y",
+    "axis_z",
+    "joint_pos_x",
+    "joint_pos_y",
+    "joint_pos_z",
+    "q_cmd_minus_q",
+    "qd",
+    "tau_rigid_nominal"
+  ],
+  "probe_features": "frozen context code only",
+  "probe_baseline": "per-joint temporal mean and std of the same nine normalized inputs",
+  "tuning": "leave-one-training-config-out; train-fold-only input standardization; per-output train-fold std scales CV MAE; one alpha per parameter family",
+  "delay": "one scalar per config: servo.delay_steps * simulation dt * 1000; concatenated joint codes",
+  "primary": "all three full calibration types per training config; no crops",
+  "secondary": "same model, three_speed_28s training calibrations only; no external tuning",
+  "metric": "mean absolute error per record/output, averaged equally over physical configs",
+  "limitations": [
+    "Only nine independent training configurations.",
+    "config_0009 was excluded from encoder optimization but used for checkpoint selection.",
+    "Five external configs were not used for encoder/probe training, statistics, or alpha selection.",
+    "Repeated calibration recordings are not independent physical configurations.",
+    "Frozen-encoder CV is not end-to-end leave-one-config-out retraining.",
+    "External gravity feedforward, command rates and delays may shift distribution.",
+    "Linear decodability does not establish causal use by the torque predictor."
+  ],
+  "source_sha256": {
+    "validation/context_physics_probe/run_probe.py": "cab5e1d2531c6612d17fbd9b3d8a690d01c534800a1abc70a4e6bd91246b2f4b",
+    "validation/context_physics_probe/probe.py": "d59aa9d160282b040c463d2acfc10f31a996d59cb2d343a280913a5420dc3c7e",
+    "src/torque_estimation/model.py": "a136e037416fb21e699bb74f8cf78d7e0a1b92a1f675ac57cb40d292272211c4",
+    "src/torque_estimation/shared_context.py": "b78bcba1b7368e2fec183de76937aa708fafd86a0cc402e5536b0e880d3b6486",
+    "src/torque_estimation/data.py": "5ff079b4f4f4e83e0268256f1cbcf609b8757e37bd579d148ec91bbd2c6c70f3"
+  },
+  "versions": {
+    "python": "3.10.22 (main, Oct 29 2026, 20:33:25) [GCC 14.3.0]",
+    "numpy": "2.2.6",
+    "torch": "2.14.1+cu130"
+  }
+}

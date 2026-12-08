@@ -1,0 +1,52 @@
+<mujoco model="ur10e scene">
+  <!-- <option integrator="RK4"/> -->
+  <!-- <option timestep="0.001"          
+        integrator="implicitfast"
+        solver="Newton"            
+        iterations="200"           
+        tolerance="1e-8"/>          提高收敛精度 -->
+  <!-- <option timestep="0.0005" integrator="RK4"/>    -->
+  <option timestep="0.0005" integrator="implicitfast"/>  
+
+  <include file="ur10e_2f85.xml"/>
+
+  <statistic center="0.4 0 0.4" extent="1"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.1 0.1 0.1" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+      markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- 可抓取正方体 -->
+    <body name="cube" pos="1.5 0 0">
+      <freejoint/>
+      <geom type="box" size="0.02 0.02 0.02" mass="0.2" 
+            rgba="0.8 0.2 0.2 1" friction="1.5 0.5 0.005"/>
+      <inertial pos="0 0 0" mass="0.2" diaginertia="0.0208 0.0208 0.0208"/>
+    </body>
+<!-- freejoint: 赋予方块 6 个自由度（可以被推倒、抓起、旋转）。 -->
+
+    <!-- World Frame Visualization -->
+    <body name="world_frame" pos="0 0 0">
+        <site name="world_x" pos="0.3 0 0" size="0.005 0.3" type="cylinder" rgba="1 0 0 1" euler="0 1.5707963 0"/>
+        <site name="world_y" pos="0 0.3 0" size="0.005 0.3" type="cylinder" rgba="0 1 0 1" euler="-1.5707963 0 0"/>
+        <site name="world_z" pos="0 0 0.3" size="0.005 0.3" type="cylinder" rgba="0 0 1 1"/>
+    </body>
+
+    <!--  顶部相机视角  -->
+    <camera name="top_camera" mode="fixed" pos="2.0 0 0.3" euler="0 1.3 1.57" fovy="60"/>
+
+  </worldbody>
+</mujoco>

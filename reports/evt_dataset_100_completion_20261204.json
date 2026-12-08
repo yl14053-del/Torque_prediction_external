@@ -1,0 +1,54 @@
+{
+  "completed_at": "2026-12-04T10:54:11.804726+08:00",
+  "run": "/home/kjaebye/workspace/Torque_prediction/sim_data/evt_dataset_100/run_20261203_213202_124259",
+  "added_record": "config_0065/episodes/episode_00071.npz",
+  "record_result": "placed",
+  "record_frames": 4830,
+  "new_record_all_frames_valid": true,
+  "new_record_crc_check_passed": true,
+  "new_record_pose_replay_check_passed": true,
+  "existing_record_files_unchanged": 20198,
+  "all_100_robot_configs_unchanged": true,
+  "collection_parameters_unchanged": true,
+  "integrity_basis": "Prior full decompression/CRC audit of 10099 archives plus the new record CRC check; all pre-existing record files have unchanged size and mtime.",
+  "summary": {
+    "configs": 100,
+    "episodes": 10000,
+    "target_episodes": 10000,
+    "contexts": 100,
+    "rejected_attempts": 9133,
+    "grasps": {
+      "top": 5000,
+      "front": 5000
+    },
+    "lifted": 8851,
+    "dropped": 2017,
+    "slipped": 1203,
+    "grasp_failed": 1149,
+    "placed": 6832,
+    "worst_closure_err_Nm": 0.000998901785351336,
+    "worst_wrench_projection_err_Nm": 3.637978807091713e-12,
+    "complete": true
+  },
+  "all_configs_have_100_tasks_50_top_50_front": true,
+  "pending_task_jobs": 0,
+  "pending_context_jobs": 0,
+  "exact_dynamics_replay_passed_without_planning_guard": true,
+  "all_source_height_bins_have_five_tasks_per_grasp_per_config": true,
+  "rejected_attempts_for_added_slot": [
+    {
+      "attempt": 0,
+      "error": "RuntimeError: Cartesian segment retimed to 84.751s exceeds the 80s entire-episode execution limit"
+    },
+    {
+      "attempt": 1,
+      "error": "ValueError: planned path collision at sample 600: [('r0/base_link', 'r0/flange_Link', 0.029334816946913485), ('r0/base_link', 'r0/flange_Link', 0.029828194084049686), ('r0/base_link', 'r0/flange_Link', 0.029334822858338574)]"
+    }
+  ],
+  "temporary_planning_guard": {
+    "segment_execution_duration_limit_s": 80.0,
+    "segment_planning_wall_timeout_s": 60.0,
+    "collector_source_files_modified": false,
+    "accepted_record_replayed_with_original_collector": true
+  }
+}

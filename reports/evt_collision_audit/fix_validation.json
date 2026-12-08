@@ -1,0 +1,101 @@
+{
+  "source_fingerprint": "c33a14cf6f720841e6a32114415f6f45fa2102616d926eeec480cfc2747b0290",
+  "mesh_collision_links": 19,
+  "convex_parts": 608,
+  "inertial_max_change": {
+    "mass": 0.0,
+    "inertia": 0.0,
+    "ipos": 0.0,
+    "iquat": 0.0
+  },
+  "planning_clearance_m": 0.01,
+  "self_collision_clearance_m": 0.03,
+  "runtime_self_contact_checked_every_step_s": 0.001,
+  "old_false_contact_frames_checked": 1125,
+  "old_false_contact_pair_remaining_penetrations": 0,
+  "source_triangle_coverage_test_passed": true,
+  "tests_passed": 22,
+  "old_dataset_modified": false,
+  "full_production_collection_started": false,
+  "smoke_collection": {
+    "run": "/tmp/evt_collision_3cm_final/run_20261203_205528_324298",
+    "summary": {
+      "configs": 2,
+      "episodes": 4,
+      "target_episodes": 4,
+      "contexts": 2,
+      "rejected_attempts": 4,
+      "grasps": {
+        "top": 2,
+        "front": 2
+      },
+      "lifted": 3,
+      "dropped": 2,
+      "slipped": 1,
+      "grasp_failed": 1,
+      "placed": 1,
+      "worst_closure_err_Nm": 0.0006522038602270186,
+      "worst_wrench_projection_err_Nm": 7.993605777301127e-13,
+      "complete": true
+    },
+    "records": [
+      {
+        "record": "config_0000/contexts/three_speed_28s.npz",
+        "frames": 5970,
+        "self_collision_frames": 0,
+        "all_frames_valid": true
+      },
+      {
+        "record": "config_0000/episodes/episode_00000.npz",
+        "frames": 3884,
+        "self_collision_frames": 0,
+        "all_frames_valid": true
+      },
+      {
+        "record": "config_0000/episodes/episode_00001.npz",
+        "frames": 2800,
+        "self_collision_frames": 0,
+        "all_frames_valid": true
+      },
+      {
+        "record": "config_0001/contexts/three_speed_28s.npz",
+        "frames": 5970,
+        "self_collision_frames": 0,
+        "all_frames_valid": true
+      },
+      {
+        "record": "config_0001/episodes/episode_00000.npz",
+        "frames": 2711,
+        "self_collision_frames": 0,
+        "all_frames_valid": true
+      },
+      {
+        "record": "config_0001/episodes/episode_00001.npz",
+        "frames": 4748,
+        "self_collision_frames": 0,
+        "all_frames_valid": true
+      }
+    ],
+    "all_saved_frames_valid": true,
+    "self_collision_frames": 0
+  },
+  "exact_dynamics_replay": {
+    "record": "config_0000/episodes/episode_00000",
+    "all_arrays_exactly_match": true
+  },
+  "old_path_regressions": [
+    {
+      "record": "config_0049/episode_00003",
+      "status": "rejected",
+      "reason": "planned path collision at sample 730: [('r0/base_link', 'r0/flange_Link', 0.029755008174054475), ('r0/base_link', 'r0/flange_Link', 0.029755004071300887)]",
+      "saved_probe_frames_with_self_contact": 0
+    },
+    {
+      "record": "config_0029/episode_00004",
+      "status": "rejected",
+      "reason": "planned path collision at sample 565: [('r0/lower_arm_Link', 'r0/perception_sensors_link', 0.02996801432694695)]",
+      "saved_probe_frames_with_self_contact": 0
+    }
+  ],
+  "fixed_front_demo": "Legacy fixed front demo start does not meet 3cm self-clearance and is rejected; randomized front collection passed."
+}

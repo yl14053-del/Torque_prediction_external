@@ -1,0 +1,122 @@
+{
+  "selection_basis": "Physical collector parameters only; each coordinate compared with min/max of other nine configurations. This marginal range check is not a joint-distribution interpolation guarantee.",
+  "candidates": [
+    {
+      "config": "config_0000",
+      "outside_dimensions": 12,
+      "normalized_excess_sum": 2.0422202412756656,
+      "max_normalized_excess": 0.6181956011473959
+    },
+    {
+      "config": "config_0001",
+      "outside_dimensions": 8,
+      "normalized_excess_sum": 1.3427134049964133,
+      "max_normalized_excess": 0.6246181516592891
+    },
+    {
+      "config": "config_0002",
+      "outside_dimensions": 5,
+      "normalized_excess_sum": 1.7350838742725743,
+      "max_normalized_excess": 0.8886747073486095
+    },
+    {
+      "config": "config_0003",
+      "outside_dimensions": 13,
+      "normalized_excess_sum": 1.262310253879024,
+      "max_normalized_excess": 0.28409576038403705
+    },
+    {
+      "config": "config_0004",
+      "outside_dimensions": 14,
+      "normalized_excess_sum": 1.9973059039148828,
+      "max_normalized_excess": 0.4345084678413055
+    },
+    {
+      "config": "config_0005",
+      "outside_dimensions": 6,
+      "normalized_excess_sum": 1.4885708292313868,
+      "max_normalized_excess": 1.0517361681999629
+    },
+    {
+      "config": "config_0006",
+      "outside_dimensions": 8,
+      "normalized_excess_sum": 0.6243556176902735,
+      "max_normalized_excess": 0.22472982070556793
+    },
+    {
+      "config": "config_0007",
+      "outside_dimensions": 7,
+      "normalized_excess_sum": 1.6316974039369345,
+      "max_normalized_excess": 0.39440519937670115
+    },
+    {
+      "config": "config_0008",
+      "outside_dimensions": 10,
+      "normalized_excess_sum": 1.7234788989863146,
+      "max_normalized_excess": 0.38997531156515164
+    },
+    {
+      "config": "config_0009",
+      "outside_dimensions": 3,
+      "normalized_excess_sum": 0.10815023532898953,
+      "max_normalized_excess": 0.07992321041327884
+    }
+  ],
+  "train_configs": [
+    "config_0000",
+    "config_0001",
+    "config_0002",
+    "config_0003",
+    "config_0004",
+    "config_0005",
+    "config_0006",
+    "config_0007",
+    "config_0008"
+  ],
+  "val_configs": [
+    "config_0009"
+  ],
+  "train_episodes": 900,
+  "val_episodes": 100,
+  "train_chunks": 73341,
+  "val_chunks": 8149,
+  "train_batches_per_epoch": 9168,
+  "epochs": 20,
+  "planned_optimizer_updates": 183360,
+  "lr": 0.0001,
+  "min_lr": 1e-05,
+  "input_torque_statistics": {
+    "ur10e": {
+      "mean_nm": [
+        0.0004791209975541508,
+        -40.831398056836115,
+        -40.283797981455216,
+        -3.7710950961827288,
+        -0.004853649663526194,
+        8.709654995102046e-06
+      ],
+      "scale_nm": [
+        5.5607950230650385,
+        12.31667472402799,
+        5.083721833226172,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "std_floor_nm": 1.0,
+      "valid_frames": 50400,
+      "reference_files": [
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0000/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0001/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0002/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0003/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0004/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0005/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0006/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0007/contexts/three_speed_28s.npz",
+        "/home/kjaebye/workspace/Torque_prediction/sim_data/torque_dataset/run_20261129_193307_853685/config_0008/contexts/three_speed_28s.npz"
+      ],
+      "statistics_source": "training standalone calibrations: three_speed_28s"
+    }
+  }
+}

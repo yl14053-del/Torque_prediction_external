@@ -1,0 +1,14 @@
+{
+  "main_files_checked": 45,
+  "main_files_changed": [],
+  "checkpoint_unchanged": true,
+  "original_saved_cases_reproduced": 50,
+  "max_original_metric_difference_nm": 7.549516567451064e-15,
+  "evaluation_cases": 1000,
+  "physical_configs": 5,
+  "task_trajectories": 50,
+  "independently_verified_saved_same_config_predictions": 200,
+  "independent_mae_checks": 1200,
+  "independent_mae_max_difference_nm": 8.881784197001252e-16,
+  "all_fifteen_calibrations_equal_timestamp_config_servo_round_checks": true
+}
