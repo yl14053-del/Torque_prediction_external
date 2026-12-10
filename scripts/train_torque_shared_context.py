@@ -22,6 +22,9 @@ from torque_estimation.model import ModelConfig
 from torque_estimation.model_concat import (
     SHARED_ARCHITECTURE as CONCAT_ARCHITECTURE, ConcatModelConfig, SharedContextTransformerConcat,
 )
+from torque_estimation.model_dual_rate import (
+    ARCHITECTURE as DUAL_RATE_ARCHITECTURE, DualRateConfig, SharedContextDualRateTransformer,
+)
 from torque_estimation.model_loading import model_from_checkpoint
 from torque_estimation.model_transformer import (
     SHARED_ARCHITECTURE as HISTORY_TRANSFORMER_ARCHITECTURE,
@@ -39,6 +42,12 @@ from torque_estimation.train import (
 
 
 TOOL_DELTA_LAGS = (2, 20)
+
+
+def write_checkpoint(path, checkpoint):
+    temporary = path.with_suffix(".pt.tmp")
+    torch.save(checkpoint, temporary)
+    temporary.replace(path)
 
 
 def tool_delta_loss(tool_error_nm, valid, joints, lag, beta_nm):
@@ -125,7 +134,9 @@ def main():
     parser.add_argument("--data", type=Path, nargs="+", required=True, help="collector run directories")
     parser.add_argument("--fusion", choices=("add", "concat"), default="add",
                         help="original additive model, or 48+24+8+48 concat model")
-    add_history_encoder_arguments(parser)
+    parser.add_argument("--joint-layers", type=int,
+                        help=f"joint-attention layers (default for new runs: {ModelConfig.layers})")
+    add_history_encoder_arguments(parser, dual_rate=True)
     add_input_feature_arguments(parser)
     parser.add_argument("--context-type", default="all",
                         choices=("all", "multisine_3s", "multisine_28s", "three_speed_28s"),
@@ -144,6 +155,8 @@ def main():
     parser.add_argument("--task-state-weight", type=float, default=1.0, help="weight on masked task-state loss")
     parser.add_argument("--task-head-lr", type=float, default=0.001, help="learning rate for the task-state head")
     parser.add_argument("--epochs", type=int, default=45)
+    parser.add_argument("--checkpoint-every", type=int, default=10,
+                        help="save checkpoints every N epochs and at the final epoch (default: %(default)s)")
     parser.add_argument("--steps-per-epoch", type=int, default=1188,
                         help="maximum shuffled batches between validation passes; 0 traverses the full training set")
     parser.add_argument("--batch-size", type=int, default=8)
@@ -156,9 +169,9 @@ def main():
                         help="log first and every N optimizer updates plus per-epoch context probes; zero disables")
     parser.add_argument("--loss", choices=["smooth_l1", "log1p"], default="smooth_l1",
                         help="per-output objective after denormalization to physical Nm")
-    parser.add_argument("--tool-delta-loss-weight", type=float, default=0.0,
-                        help="training weight on mean tool Smooth L1 change loss at 2 and 20 frames "
-                             "(10 and 100 ms at 200 Hz); zero disables it")
+    parser.add_argument("--tool-delta-loss-weight", type=float,
+                        help="training weight on 10 ms and 100 ms tool Smooth L1 change loss "
+                             "(default: 2 for dual-rate-transformer, 0 otherwise)")
     parser.add_argument("--val-fraction", type=float)
     parser.add_argument("--full-probability", type=float, default=0.5)
     parser.add_argument("--crop-seconds", type=float, nargs=2, default=(2.0, 8.0), metavar=("MIN", "MAX"))
@@ -169,10 +182,10 @@ def main():
     input_torque_stats = training_torque_stats(args, parser)
     if min(args.epochs, args.batch_size, args.chunk, args.threads) < 1 or args.steps_per_epoch < 0:
         parser.error("epochs, batch size, chunk and threads must be positive; steps must be nonnegative")
-    if not 0 <= args.tool_delta_loss_weight < math.inf:
-        parser.error("--tool-delta-loss-weight must be finite and nonnegative")
-    if args.tool_delta_loss_weight and args.chunk <= max(TOOL_DELTA_LAGS):
-        parser.error(f"--tool-delta-loss-weight requires --chunk greater than {max(TOOL_DELTA_LAGS)}")
+    if args.checkpoint_every < 1:
+        parser.error("--checkpoint-every must be positive")
+    if args.joint_layers is not None and args.joint_layers < 1:
+        parser.error("--joint-layers must be positive")
     if not (0 <= args.full_probability <= 1 and 0 < args.crop_seconds[0] <= args.crop_seconds[1] < math.inf
             and 0 < args.lr < math.inf):
         parser.error("invalid calibration sampling parameters or learning rate")
@@ -196,6 +209,9 @@ def main():
     if args.history_encoder == "transformer":
         config_type, model_type = HistoryTransformerConfig, SharedContextTransformerHistory
         architecture = HISTORY_TRANSFORMER_ARCHITECTURE
+    if args.history_encoder == "dual-rate-transformer":
+        config_type, model_type = DualRateConfig, SharedContextDualRateTransformer
+        architecture = DUAL_RATE_ARCHITECTURE
     initial = None
     model = None
     try:
@@ -203,12 +219,17 @@ def main():
             initial = torch.load(args.init_checkpoint, map_location="cpu", weights_only=True)
             model = model_from_checkpoint(initial, require_shared=True)
             cfg, architecture = model.config, initial["architecture"]
+            if args.history_encoder == "dual-rate-transformer" and architecture != DUAL_RATE_ARCHITECTURE:
+                raise ValueError("dual-rate training requires a dual-rate initial checkpoint")
             if args.q_command_field is not None and args.q_command_field != cfg.q_command_field:
                 raise ValueError("--q-command-field must match the initial checkpoint; omit --init-checkpoint to change it")
+            if args.joint_layers is not None and args.joint_layers != cfg.layers:
+                raise ValueError("--joint-layers must match the initial checkpoint; omit --init-checkpoint to change it")
             if "task_state_names" in initial and not args.task_labels:
                 raise ValueError("provide --task-labels to continue a task-state checkpoint")
         else:
-            cfg = config_type(context_windows=0, normalize_inputs=args.normalize_inputs,
+            cfg = config_type(layers=args.joint_layers or ModelConfig.layers,
+                              context_windows=0, normalize_inputs=args.normalize_inputs,
                               context_encoder=args.context_encoder, context_samples=args.context_window,
                               context_stride=args.context_stride, include_q=args.include_q,
                               q_command_field=args.q_command_field or ModelConfig.q_command_field, **history_settings)
@@ -217,16 +238,26 @@ def main():
     args.q_command_field = cfg.q_command_field
     if cfg.output_channels != len(OUTPUTS):
         parser.error("shared-context training requires the two-output torque layout")
-    if args.task_labels and architecture != CONCAT_ARCHITECTURE:
-        parser.error("--task-labels requires the shared-context CNN concat model")
+    if args.task_labels and architecture not in (CONCAT_ARCHITECTURE, DUAL_RATE_ARCHITECTURE):
+        parser.error("--task-labels requires CNN concat or dual-rate-transformer")
+    dual_rate = cfg.prediction_hz is not None
+    delta_lags = (1, 10) if dual_rate else TOOL_DELTA_LAGS
+    if args.tool_delta_loss_weight is None:
+        args.tool_delta_loss_weight = 2.0 if dual_rate else 0.0
+    if not 0 <= args.tool_delta_loss_weight < math.inf:
+        parser.error("--tool-delta-loss-weight must be finite and nonnegative")
+    if args.tool_delta_loss_weight and args.chunk <= max(delta_lags):
+        parser.error(f"--tool-delta-loss-weight requires --chunk greater than {max(delta_lags)}")
     scenes = [s for run in args.data for s in read_scenes(run, None, normalize_inputs=cfg.normalize_inputs)]
+    if dual_rate and any(s.sample_hz not in (cfg.prediction_hz, 2 * cfg.prediction_hz) for s in scenes):
+        parser.error("dual-rate training expects 100 Hz or 200 Hz source recordings")
     train_scenes, val_scenes = split_scenes(scenes, args.val_fraction, args.seed, args.val_robot_types,
                                           val_configs=args.val_configs)
     if initial is None:
         input_torque_stats = resolve_training_torque_stats(args, train_scenes, scenes, input_torque_stats)
     else:
-        if any(s.sample_hz != initial["sample_hz"] for s in scenes):
-            parser.error("training sample rate does not match the initial checkpoint")
+        if any(s.sample_hz != initial.get("context_sample_hz", initial["sample_hz"]) for s in scenes):
+            parser.error("calibration sample rate does not match the initial checkpoint")
         input_torque_stats = initial.get("input_torque_stats")
     print(f"Reading {len(train_scenes)} train and {len(val_scenes)} validation scenes; device={device}", flush=True)
     print(f"Validation configurations: {', '.join(str(s.directory) for s in val_scenes)}", flush=True)
@@ -237,7 +268,9 @@ def main():
     val = SharedContextWindows(val_scenes, cfg, args.chunk, args.seed, context_type=args.context_type,
                                input_torque_stats=input_torque_stats, task_labels=args.task_labels)
     batch_args = dict(batch_size=args.batch_size, collate_fn=collate_shared)
-    sampler_rng = torch.Generator().manual_seed(args.seed) if initial is not None or args.task_labels else None
+    sampler_rng = None
+    if initial is not None or args.task_labels or args.joint_layers is not None:
+        sampler_rng = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(train, shuffle=True, generator=sampler_rng, **batch_args)
     val_loader = DataLoader(val, **batch_args)
     train_bank = [x.to(device) for x in train.contexts]
@@ -265,8 +298,11 @@ def main():
     if args.lr_schedule == "cosine":
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, planned_updates, eta_min=args.min_lr)
     out.mkdir(parents=True, exist_ok=False)
-    delta_settings = dict(tool_delta_loss_weight=args.tool_delta_loss_weight, tool_delta_lag_frames=list(TOOL_DELTA_LAGS))
-    settings = dict(architecture=architecture, model_config=asdict(cfg), sample_hz=train.sample_hz,
+    delta_settings = dict(tool_delta_loss_weight=args.tool_delta_loss_weight, tool_delta_lag_frames=list(delta_lags))
+    rates = dict(sample_hz=train.sample_hz)
+    if dual_rate:
+        rates["context_sample_hz"] = train.context_sample_hz
+    settings = dict(architecture=architecture, model_config=asdict(cfg), **rates,
                     input_torque_stats=input_torque_stats, normalization=normalization,
                     loss_space="nm", loss_beta_nm=args.loss_beta_nm,
                     output_names=list(OUTPUTS), loss_weights=OUTPUT_WEIGHTS.tolist(),
@@ -280,6 +316,13 @@ def main():
                     context_donors={**train.donors, **val.donors}, args=vars(args),
                     train_chunks=len(train), val_chunks=len(val), **delta_settings, **task_settings)
     (out / "config.json").write_text(json.dumps(settings, indent=2, default=str))
+    checkpoint_keys = (
+        "architecture", "model_config", "input_feature_names", "input_torque_stats", "normalization",
+        "train_scenes", "val_scenes", "reach_m", "output_names", "loss_weights", "loss_space", "loss_beta_nm",
+        "tool_high_torque_weight", "tool_high_torque_nm",
+    )
+    checkpoint_settings = dict({key: settings[key] for key in checkpoint_keys}, loss_name=args.loss,
+                               **rates, **delta_settings, **task_settings)
     train_sources, val_sources = context_sources(train), context_sources(val)
 
     def log_debug(record):
@@ -294,6 +337,7 @@ def main():
     print(f"{batches_per_epoch}/{len(train_loader)} training batches per epoch; "
           f"lr={args.lr:g} -> {args.min_lr:g} ({args.lr_schedule})", flush=True)
     best, updates = math.inf, 0
+    pending_best = None
     for epoch in range(1, args.epochs + 1):
         model.train()
         train_sum, state_sum, seen = 0.0, 0.0, 0
@@ -322,7 +366,7 @@ def main():
                 tool_error_nm = pred_nm[..., 1] - b["target"][..., 1]
                 delta_losses = torch.stack([
                     tool_delta_loss(tool_error_nm, b["valid"], b["joints"], lag, args.loss_beta_nm)
-                    for lag in TOOL_DELTA_LAGS
+                    for lag in delta_lags
                 ])
                 loss = point_loss + args.tool_delta_loss_weight * delta_losses.mean()
             if state_logits is not None:
@@ -339,7 +383,7 @@ def main():
                 debug = step_diagnostics(model, b, records, codes, labels)
                 if delta_losses is not None:
                     debug["point_loss"] = point_loss.item()
-                    debug["tool_delta_loss_nm"] = dict(zip(TOOL_DELTA_LAGS, delta_losses.detach().tolist()))
+                    debug["tool_delta_loss_nm"] = dict(zip(delta_lags, delta_losses.detach().tolist()))
             grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
             lr_used = optimizer.param_groups[0]["lr"]
             optimizer.step()
@@ -365,21 +409,22 @@ def main():
                       train_loss=train_sum / seen, val=metrics)
         if args.task_labels:
             record["train_task_state_loss"] = state_sum / seen
-        if value < best:
-            best = value
-            tmp = out / "best.pt.tmp"
-            torch.save(dict(architecture=architecture, model_config=asdict(cfg), state_dict=model.state_dict(),
-                            input_feature_names=feature_names(cfg),
-                            input_torque_stats=input_torque_stats, normalization=normalization,
-                            train_scenes=settings["train_scenes"], val_scenes=settings["val_scenes"],
-                            output_names=list(OUTPUTS), loss_weights=OUTPUT_WEIGHTS.tolist(),
-                            tool_high_torque_weight=args.tool_high_torque_weight,
-                            tool_high_torque_nm=TOOL_HIGH_TORQUE_NM,
-                            sample_hz=train.sample_hz, epoch=epoch, updates=updates,
-                            reach_m=settings["reach_m"],
-                            loss_name=args.loss, loss_space="nm", loss_beta_nm=args.loss_beta_nm, val=metrics,
-                            **delta_settings, **task_settings), tmp)
-            tmp.replace(out / "best.pt")
+        improved = value < best
+        save_epoch = epoch % args.checkpoint_every == 0 or epoch == args.epochs
+        if improved or save_epoch:
+            # Keep a copy of the best weights while training mutates the live model.
+            state_dict = model.state_dict()
+            for name, tensor in state_dict.items():
+                state_dict[name] = tensor.to("cpu", copy=True)
+            checkpoint = dict(checkpoint_settings, state_dict=state_dict, epoch=epoch, updates=updates, val=metrics)
+            if improved:
+                best = value
+                pending_best = checkpoint
+            if save_epoch:
+                write_checkpoint(out / f"epoch_{epoch:04d}.pt", checkpoint)
+                if pending_best is not None:
+                    write_checkpoint(out / "best.pt", pending_best)
+                    pending_best = None
         with (out / "metrics.jsonl").open("a") as f:
             f.write(json.dumps(record) + "\n")
         print(f"epoch {epoch}: updates={updates} lr={lr_used:.3g} "

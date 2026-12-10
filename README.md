@@ -59,15 +59,17 @@ bash scripts/train_ur10e_val9.sh
 
 EVT 启动脚本使用 10 维输入，顺序为 `[axis(3), joint_pos(3), q, q_cmd_servo-q, qd, tau_rigid_nominal]`。history、当前帧和 context 使用相同的特征定义。两个 Python 训练入口均支持 `--q-command-field q_cmd_servo`，直接调用时默认用 `q_cmd`。添加 `--no-include-q` 可运行 9 维对照。
 
+EVT 启动脚本默认选择 `--fusion concat --history-encoder dual-rate-transformer`。任务输入和标签对齐到 100 Hz，短历史读取 81 帧，长历史每 5 帧直接取 1 帧并编码最近 81 帧。两路分别使用 2 层时间 Transformer。工具力矩差分以 1 帧和 10 帧计算。架构、在线接口和旧模型选项见 [模型说明](src/torque_estimation/README.md)。
+
 新 checkpoint 保存 `model_config.include_q`、`model_config.q_command_field` 和实际 `input_feature_names`。推理自动恢复这些设置。旧 checkpoint 缺少 `include_q` 时使用 9 维，缺少 `q_command_field` 时使用 `q_cmd-q`。切换指令字段时用现有数据重新训练并拟合输入归一化。手动构建 10 维模型时传入 `include_q=True`。详细结构见 [模型说明](src/torque_estimation/README.md)。
 
-启动脚本现在显式使用 `--fusion concat`。CNN-concat 结构位于 `src/torque_estimation/model_concat.py`，原 `model.py` 和 `shared_context.py` 保留相加模型实现。四路按 `[history, 当前帧, 重力, context]` 顺序拼接：history CNN 默认读取 81 帧、输出 48 维；当前帧用 `Linear(10,24)`；重力用 `Linear(3,8)`；context 保留现有 encoder 和窗口汇总、输出 48 维。拼接得到 128 维，进入关节间 Transformer（4 heads、2 层、FFN=256），最后使用 `LayerNorm(128) + Linear(128,2)`。
+CNN-concat 基线位于 `src/torque_estimation/model_concat.py`。它按 `[history, 当前帧, 重力, context]` 拼接得到 128 维，再进关节间 Transformer（4 heads、2 层、FFN=256）和双通道输出头。
 
-两个 Python 训练入口均支持 `--fusion add|concat`，直接调用时融合方式默认 `add`。用 `bash scripts/train_ur10e_val9.sh --fusion add` 可在相同训练设置下运行相加基线。Concat 同时改变融合方式与关节 Transformer 宽度，效果比较应同时考虑这两项变化。
+两个 Python 训练入口均支持 `--fusion add|concat`，直接调用时融合方式默认 `add`。用 `bash scripts/train_ur10e_val9.sh --fusion add --history-encoder cnn --output runs/torque/evt_add_baseline` 可运行相加基线。
 
 新 checkpoint 和 `config.json` 保存分支维度与独立结构标记：普通 concat 为 `torque_concat_v1`，shared-context concat 为 `scene_shared_context_concat_v1`。`model_loading.py` 统一按标记恢复模型，供推理和 context 分析脚本使用；旧 shared-context 标记和无结构标记的旧普通模型仍按原实现加载。新结构需重新训练，不能直接完整加载相加模型的权重。
 
-History Transformer 版本独立位于 `src/torque_estimation/model_transformer.py`。两个训练入口通过 `--fusion concat --history-encoder transformer` 选择它；不传 `--history-encoder` 时继续使用 CNN。它将每个关节的 `[81,10]` 窗口投影为 `[81,48]`，加入可学习的窗口内时间位置编码，经过时间 self-attention
+单历史 Transformer 位于 `src/torque_estimation/model_transformer.py`。两个 Python 训练入口通过 `--fusion concat --history-encoder transformer` 选择。它将每个关节的 `[81,10]` 窗口投影为 `[81,48]`，加入可学习的窗口内时间位置编码，再执行时间 self-attention。
 
 每个预测时刻默认读取 `[t-80,t]`。在 200 Hz 下首尾相隔 400 ms，覆盖 EVT 数据集配置的最长 350 ms 指令延迟。两个训练入口均可用 `--history-frames` 调整窗口，推理读取 checkpoint 中保存的长度。窗口内的 attention 可以双向读取已观测帧。默认每个训练 chunk 预测 64 帧，输入为 144 帧。Batch size 为 8 且每台机器人有 6 个关节时，共有 3072 个 history 窗口。`--history-window-batch-size 512` 限制每次时间 attention 的窗口数，训练反向传播仍保留各分批的计算图。可用 `--history-heads`、`--history-layers` 调整时间 encoder。
 
@@ -79,12 +81,11 @@ bash scripts/train_ur10e_val9.sh \
   --val-configs scene_0009 \
   --input-stats runs/torque/reference_stats/ur10e_100config_20261202_133846_exclude_scene_0009.json \
   --history-encoder transformer \
+  --output runs/torque/ur10e_val9_history_transformer \
   --device cuda
 ```
 
-启动脚本不带覆盖参数时，使用原来的 10 配置数据集：整组留出 `config_0009`，其余 9 组（包含 `config_0000`）用于训练；每组 100 个 episode。根据采集参数选择验证配置，`config_0009` 的 3 个超出其余配置范围的维度，偏离各自训练范围的幅度最大约 8%，比旧验证配置的外推幅度小；这不保证所有参数组合都能插值。
-
-启动脚本从头训练 20 个完整 epoch，`--steps-per-epoch 0` 表示每轮遍历全部训练 chunks；学习率由 `1e-4` 余弦降到 `1e-5`，batch size 为 8。Context 使用全部三种类型，full probability 为 0.5。Motor residual 和 tool external 的 loss 权重分别为 1 和 2，Smooth L1 β 为 1 Nm。归一化统计按新的训练集重新计算，排除整个 `config_0009`。旧模型已见过新验证配置，不用于初始化此次训练。
+启动脚本默认使用 `sim_data/evt_depth_ab_10x100_val9_plus_unloaded`，整组留出 `config_0009`。默认训练 10 个完整 epoch，batch size 为 16，学习率由 `1e-4` 余弦降到 `1e-5`。Context 使用独立的 `three_speed_28s` 标定，full probability 为 0.5。
 
 可向脚本追加参数覆盖设置，例如 `bash scripts/train_ur10e_val9.sh --epochs 10`。训练入口新增 `--val-configs config_0009`，支持指定多个 config/scene 名称，并一并排除其他数据目录中具有相同采集 seed 的配置；不能与 `--val-fraction`、`--val-robot-types` 同用。直接运行 Python 训练入口而未指定划分方式时，仍默认留出 `config_0000`，保留旧实验的复现方式。
 
@@ -95,7 +96,7 @@ bash scripts/train_ur10e_val9.sh \
 - 输入 `tau_rigid_nominal`：`(tau_nom - mean_in[type,j]) / std_in[type,j]`，不再除以 `tau_max`。当前所有配置都属于 `ur10e`，共用一套 6 个关节的统计量；不会按 `config_XXXX` 或 episode 单独拟合。默认从训练配置的独立 `three_speed_28s` calibration 汇总，验证配置不参与；context/history 共用且训练开始后固定。
 - 其余 9 维（关闭 `q` 时为 8 维）：保留位置除以臂展、速度除以 `qd_max` 的物理缩放，`q` 使用弧度值，再使用训练 episode 有效帧的逐通道共享 mean/std；标准差下限为 `1e-4`。已做 Z-score 的力矩通道不会再参与这一步标准化。
 - 输出：residual/tool 各一组共享 mean/std，汇总全部训练型号和真实关节，仅使用有效任务帧，排除 calibration/history 前缀、限位、自碰撞、phase 99 尾部等待和批次 padding。网络输出为 Z-score，`pred_nm = output_mean + output_scale * pred_z`。
-- **训练、验证及最优 checkpoint 选择均使用 Nm 空间 loss**。先反归一化预测，再与原始 Nm 标签计算每个有效关节帧上的 `L_motor + 2 × L_tool`，最后对有效关节帧取平均。每路默认使用 Smooth L1，`--loss-beta-nm` 默认 `1.0` Nm。输入/输出标准差下限分别由 `--input-std-floor-nm`、`--output-std-floor-nm` 控制，均默认 `1.0` Nm。日志使用 `val.loss_nm`，绘图也标为 Nm。
+- **训练、验证及最优 checkpoint 选择均使用 Nm 空间 loss**。先反归一化预测，再与原始 Nm 标签计算每个有效关节帧上的基础损失 `L_motor + L_tool`，最后对有效关节帧取平均。每路默认使用 Smooth L1，`--loss-beta-nm` 默认 `1.0` Nm。输入/输出标准差下限分别由 `--input-std-floor-nm`、`--output-std-floor-nm` 控制，均默认 `1.0` Nm。日志使用 `val.loss_nm`，绘图也标为 Nm。
 
 统计量和来源随 `config.json` / checkpoint 保存，推理直接恢复，不从待预测 episode 重新拟合。完整电机力矩为 `tau_nom + pred_residual_nm`。旧 checkpoint 缺少新版标记时仍按原 `tau_max` 方案还原，应用新方案需要重新训练。
 

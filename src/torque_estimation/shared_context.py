@@ -89,7 +89,8 @@ class SharedContextWindows(TorqueWindows):
         self.full_probability = full_probability
         self.crop_seconds = crop_seconds
         self.rng = random.Random(seed)
-        self.sample_hz = scenes[0].sample_hz
+        self.context_sample_hz = scenes[0].sample_hz
+        self.sample_hz = config.prediction_hz or self.context_sample_hz
         self.episodes = []
         self.windows = []
         self.contexts = []
@@ -125,8 +126,10 @@ class SharedContextWindows(TorqueWindows):
             self.approaches.extend([None] * len(bank_ids))
             if scene.contexts is not None:
                 self.context_types[folder] = dict(zip(names, bank_ids))
+                calibration_rate = scene.sample_hz if config.prediction_hz is not None else None
                 for donor, name in zip(bank_ids, names):
-                    features, _ = read_calibration(scene.contexts[name], scene.reach_m, config, torque_stats)
+                    features, _ = read_calibration(scene.contexts[name], scene.reach_m, config, torque_stats,
+                                                   sample_hz=calibration_rate)
                     self.contexts[donor] = torch.from_numpy(features)
             begin = len(self.windows)
             for file_index, filename in enumerate(scene.files):
@@ -140,15 +143,17 @@ class SharedContextWindows(TorqueWindows):
                     if not training:
                         self.approaches[bank_ids[slot]] = clean_approach(path, ep)
                     choices = [bank_ids[1 - slot]]
-                # Keep only the history needed by the first supervised target.
-                offset = ep.first - self.history + 1
-                ep.x = ep.x[offset:].clone()
-                ep.target = ep.target[offset:].clone()
-                ep.valid = ep.valid[offset:].clone()
-                ep.contact = ep.contact[offset:].clone()
-                if ep.state_targets is not None:
-                    ep.state_targets = ep.state_targets[offset:].clone()
-                ep.first = self.history - 1
+                ep.align_for_prediction(config, scene.sample_hz)
+                if config.prediction_hz is None:
+                    # Keep only the history needed by the first supervised target.
+                    offset = ep.first - self.history + 1
+                    ep.x = ep.x[offset:].clone()
+                    ep.target = ep.target[offset:].clone()
+                    ep.valid = ep.valid[offset:].clone()
+                    ep.contact = ep.contact[offset:].clone()
+                    if ep.state_targets is not None:
+                        ep.state_targets = ep.state_targets[offset:].clone()
+                    ep.first = self.history - 1
                 idx = len(self.episodes)
                 self.episodes.append(ep)
                 self.choices.append(choices if training else [choices[file_index % len(choices)]])
@@ -168,7 +173,7 @@ class SharedContextWindows(TorqueWindows):
         length = len(self.contexts[donor])
         start = 0
         if self.training and self.rng.random() >= self.full_probability:
-            lo, hi = (min(length, max(1, round(s * self.sample_hz))) for s in self.crop_seconds)
+            lo, hi = (min(length, max(1, round(s * self.context_sample_hz))) for s in self.crop_seconds)
             count = self.rng.randint(lo, hi)
             start = self.rng.randint(0, length - count)
             length = count

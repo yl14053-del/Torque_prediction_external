@@ -5,6 +5,8 @@ from collections import defaultdict
 import torch
 from torch import nn
 
+from .history import DualRateHistory
+
 
 def context_sources(dataset):
     labels = [None] * len(dataset.contexts)
@@ -24,11 +26,19 @@ def gradient_norm(parameters):
 
 @torch.no_grad()
 def step_diagnostics(model, batch, records, codes, labels):
-    x = model._prepare_input(batch["history"])
-    real = x.permute(0, 2, 1, 3)[batch["joints"]].reshape(-1, model.config.input_dim)
-    history = model.history(model._channels_first(x))
-    history = history.reshape(len(x), x.shape[2], model.config.width, -1)
-    current = model.current(x[:, -history.shape[-1]:])
+    inputs, joints = batch["history"], batch["joints"]
+    long_stats = {}
+    if isinstance(inputs, DualRateHistory):
+        x, (history, long) = model._history_features(inputs)
+        real = x[inputs.short_valid[:, :, None] & joints[:, None, :]]
+        long_stats = dict(long_history_grad_norm=gradient_norm(model.long_history.parameters()),
+                          long_history_norm=float(long.norm(dim=-1).permute(0, 2, 1)[joints].mean()))
+    else:
+        x = model._prepare_input(inputs)
+        real = x.permute(0, 2, 1, 3)[joints].reshape(-1, model.config.input_dim)
+        encoded = model.history(model._channels_first(x))
+        history = encoded.reshape(len(x), x.shape[2], model.config.width, -1).permute(0, 3, 1, 2)
+    current = model.current(x[:, -history.shape[1]:])
     sources = []
     for record, label in zip(records, labels):
         sources.append({**label, "frames": len(record),
@@ -39,10 +49,11 @@ def step_diagnostics(model, batch, records, codes, labels):
         context_grad_norm=gradient_norm(model.context_encoder.parameters()),
         history_grad_norm=gradient_norm(model.history.parameters()),
         window_score_grad_norm=gradient_norm(model.window_score.parameters()),
-        history_norm=float(history.norm(dim=2)[batch["joints"]].mean()),
-        current_norm=float(current.norm(dim=-1).permute(0, 2, 1)[batch["joints"]].mean()),
-        context_norm=float(codes.norm(dim=-1)[batch["joints"]].mean()),
+        history_norm=float(history.norm(dim=-1).permute(0, 2, 1)[joints].mean()),
+        current_norm=float(current.norm(dim=-1).permute(0, 2, 1)[joints].mean()),
+        context_norm=float(codes.norm(dim=-1)[joints].mean()),
         context_sources=sources,
+        **long_stats,
     )
 
 

@@ -55,13 +55,13 @@ class SharedTrainingTests(unittest.TestCase):
         torch.testing.assert_close(nm, model.denormalize_output(pred, rated * 100))
         torch.testing.assert_close(model.normalize_output(nm), pred)
         losses = per_output_loss(nm, target, "smooth_l1")
-        torch.testing.assert_close(losses, torch.tensor([0.125, 0.25]).expand_as(pred))
+        torch.testing.assert_close(losses, torch.tensor([0.125, 0.125]).expand_as(pred))
         losses.sum(-1).mean().backward()
-        torch.testing.assert_close(pred.grad, torch.tensor([0.5, 5.0]).expand_as(pred))
+        torch.testing.assert_close(pred.grad, torch.tensor([0.5, 2.5]).expand_as(pred))
         motor, tool = model.torques_nm(pred, torch.full((1, 1, 2), 2.0), rated)
         torch.testing.assert_close(motor, torch.full((1, 1, 2), 5.5))
         torch.testing.assert_close(tool, torch.full((1, 1, 2), -1.5))
-        expected = torch.tensor([0.5, 1.0]).expand_as(pred) * np.log1p(1.0)
+        expected = torch.full_like(pred, 0.5) * np.log1p(1.0)
         torch.testing.assert_close(per_output_loss(nm, target, "log1p", beta_nm=0.5), expected)
 
     def test_high_torque_weight_only_increases_tool_loss_at_or_above_threshold(self):
@@ -70,7 +70,11 @@ class SharedTrainingTests(unittest.TestCase):
         baseline = per_output_loss(pred, target, "smooth_l1")
         weighted = per_output_loss(pred, target, "smooth_l1", tool_high_torque_weight=2.0)
         torch.testing.assert_close(weighted[:, 0], baseline[:, 0])
-        torch.testing.assert_close(weighted[:, 1], torch.tensor([0.25, 0.5, 0.5]))
+        torch.testing.assert_close(weighted[:, 1], torch.tensor([0.125, 0.25, 0.25]))
+        previous = per_output_loss(pred, target, "smooth_l1", tool_high_torque_weight=2.0,
+                                   output_weights=torch.tensor([1.0, 2.0]))
+        torch.testing.assert_close(previous[:, 0], weighted[:, 0])
+        torch.testing.assert_close(previous[:, 1], 2 * weighted[:, 1])
 
     def test_tool_delta_loss_excludes_invalid_spans_and_padded_joints(self):
         error = torch.tensor([[[2., 100.], [6., 200.], [6., 300.], [100., 400.],
@@ -172,7 +176,7 @@ class SharedTrainingTests(unittest.TestCase):
             checkpoint = torch.load(output / "best.pt", map_location="cpu", weights_only=True)
             self.assertTrue(checkpoint["model_config"]["normalize_inputs"])
             self.assertEqual(checkpoint["model_config"]["history_frames"], 81)
-            self.assertEqual(checkpoint["loss_weights"], [1.0, 2.0])
+            self.assertEqual(checkpoint["loss_weights"], [1.0, 1.0])
             self.assertEqual(checkpoint["model_config"]["output_channels"], 2)
             self.assertEqual(checkpoint["state_dict"]["output.1.weight"].shape[0], 2)
             cfg = ModelConfig.from_checkpoint(checkpoint["model_config"])
@@ -288,7 +292,7 @@ class SharedTrainingTests(unittest.TestCase):
             baseline_ckpt = torch.load(baseline / "best.pt", map_location="cpu", weights_only=True)
             self.assertFalse(baseline_ckpt["model_config"]["include_q"])
             self.assertEqual(baseline_ckpt["model_config"]["history_frames"], 81)
-            self.assertEqual(baseline_ckpt["loss_weights"], [1.0, 2.0])
+            self.assertEqual(baseline_ckpt["loss_weights"], [1.0, 1.0])
             self.assertEqual(len(baseline_ckpt["input_feature_names"]), 9)
             torch.testing.assert_close(baseline_ckpt["state_dict"]["output_mean"], targets.mean(0))
             self.assertIn("loss_nm", baseline_ckpt["val"])
@@ -357,7 +361,7 @@ class SharedTrainingTests(unittest.TestCase):
                     self.assertEqual(concat_settings["architecture"], expected_architecture)
                     self.assertEqual(concat_settings["args"]["fusion"], "concat")
                     self.assertEqual(concat_settings["args"]["history_encoder"], history_encoder)
-                    self.assertEqual(concat_settings["loss_weights"], [1.0, 2.0])
+                    self.assertEqual(concat_settings["loss_weights"], [1.0, 1.0])
                     restored = model_from_checkpoint(concat_ckpt, require_shared=shared)
                     self.assertTrue(restored.config.include_q)
                     self.assertEqual(restored.config.q_command_field, "q_cmd_servo")

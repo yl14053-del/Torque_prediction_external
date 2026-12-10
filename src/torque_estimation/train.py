@@ -26,10 +26,11 @@ LOSS_SCALE = 1.0  # Smooth L1 beta / log1p scale in Nm; configurable with --loss
 TOOL_HIGH_TORQUE_NM = 15.0
 
 # Weights for motor residual and tool external torque, in that order.
-OUTPUT_WEIGHTS = torch.tensor([1.0, 2.0])
+OUTPUT_WEIGHTS = torch.tensor([1.0, 3.0])
 
 
-def per_output_loss(pred, target, name, beta_nm=LOSS_SCALE, *, tool_high_torque_weight=1.0):
+def per_output_loss(pred, target, name, beta_nm=LOSS_SCALE, *, tool_high_torque_weight=1.0,
+                    output_weights=OUTPUT_WEIGHTS):
     """Return weighted residual/tool losses for predictions and targets in physical Nm."""
     if pred.shape != target.shape or pred.shape[-1] != len(OUTPUTS):
         raise ValueError("expected matching residual/tool predictions and targets with two channels")
@@ -41,7 +42,7 @@ def per_output_loss(pred, target, name, beta_nm=LOSS_SCALE, *, tool_high_torque_
         raw = F.smooth_l1_loss(pred, target, reduction="none", beta=beta_nm)
     else:
         raise ValueError(f"unknown torque loss: {name}")
-    weights = OUTPUT_WEIGHTS.to(raw.device)
+    weights = output_weights.to(raw.device)
     if tool_high_torque_weight == 1.0:
         return raw * weights
     high_torque = target[..., 1].abs() >= TOOL_HIGH_TORQUE_NM
@@ -56,15 +57,16 @@ def add_input_feature_arguments(parser):
                         help="recorded command used for the position error (default for new runs: q_cmd)")
 
 
-def add_history_encoder_arguments(parser):
+def add_history_encoder_arguments(parser, *, dual_rate=False):
     parser.add_argument("--history-frames", type=int, default=ModelConfig.history_frames,
                         help="causal history frames including the current frame (default: %(default)s)")
-    parser.add_argument("--history-encoder", choices=("cnn", "transformer"), default="cnn",
-                        help="history encoder; transformer requires --fusion concat")
+    choices = ("cnn", "transformer", "dual-rate-transformer") if dual_rate else ("cnn", "transformer")
+    parser.add_argument("--history-encoder", choices=choices, default="cnn",
+                        help="history encoder; temporal Transformers require --fusion concat")
     parser.add_argument("--history-heads", type=int, default=4,
                         help="attention heads in the temporal history encoder")
-    parser.add_argument("--history-layers", type=int, default=1,
-                        help="Transformer layers in the temporal history encoder")
+    parser.add_argument("--history-layers", type=int,
+                        help="layers per temporal history encoder (default: 1, or 2 with dual-rate-transformer)")
     parser.add_argument("--history-window-batch-size", type=int, default=512,
                         help="maximum history windows per temporal attention call")
 
@@ -73,8 +75,11 @@ def history_encoder_settings(args, parser):
     if args.history_encoder == "cnn":
         return dict(history_frames=args.history_frames)
     if args.fusion != "concat":
-        parser.error("--history-encoder transformer requires --fusion concat")
-    return dict(history_frames=args.history_frames, history_heads=args.history_heads, history_layers=args.history_layers,
+        parser.error(f"--history-encoder {args.history_encoder} requires --fusion concat")
+    layers = args.history_layers
+    if layers is None:
+        layers = 2 if args.history_encoder == "dual-rate-transformer" else 1
+    return dict(history_frames=args.history_frames, history_heads=args.history_heads, history_layers=layers,
                 history_window_batch_size=args.history_window_batch_size)
 
 

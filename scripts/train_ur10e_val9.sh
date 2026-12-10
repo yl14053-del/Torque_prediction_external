@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# EVT 100x100 comparison with config_0009 held out.
+# EVT 100 Hz prediction with 100 Hz and 20 Hz histories, config_0009 held out.
 set -euo pipefail
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_root"
 
 training_args=(
   --data sim_data/evt_dataset_100/run_20261203_213202_124259
-  --output runs/torque/evt_label_val9_his_81_high2_delta05_cnn_servo_q
+  --output runs/torque/evt_dual_rate_100hz_20hz_val9
   --val-configs config_0009
   --fusion concat
-  --history-encoder cnn
-#  --task-labels runs/torque/evt_dataset_100_task_labels
+  --joint-layers 2
+  --history-encoder dual-rate-transformer
+  --history-layers 2
+  --history-heads 4
+  --history-window-batch-size 128
   --history-frames 81
   --include-q
   --q-command-field q_cmd_servo
   --normalize-inputs
-  --tool-delta-loss-weight 0.5
-  --tool-high-torque-weight 2
+  --tool-delta-loss-weight 1.0
+# --tool-high-torque-weight 2
   --context-type three_speed_28s
   --reference-context-type three_speed_28s
   --context-encoder dilated_cnn

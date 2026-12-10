@@ -163,7 +163,7 @@ class NormalizationTests(unittest.TestCase):
                               contact=torch.tensor([False, False])))
         metrics = evaluate(model, [collate_windows(items)], "cpu")
         self.assertEqual(metrics["all"]["joint_samples"], 3)
-        self.assertAlmostEqual(metrics["loss_nm"], 0.375)
+        self.assertAlmostEqual(metrics["loss_nm"], 0.25)
         self.assertEqual(metrics["all"]["mae_nm"], dict(motor=0.5, tool=0.5))
         self.assertEqual(metrics["tool_high_torque"], dict(threshold_nm=15.0, joint_samples=3, mae_nm=0.5))
 

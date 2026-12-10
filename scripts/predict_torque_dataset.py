@@ -27,6 +27,7 @@ from torque_estimation.data import (
     gravity_direction, is_evt_run, model_features, read_calibration, read_scenes, scene_torque_stats,
     task_masks,
 )
+from torque_estimation.history import batched_history_window, prediction_frame_indices
 from torque_estimation.model_loading import model_from_checkpoint
 from torque_estimation.task_states import predict_window, sidecar_path, task_state_outputs
 from torque_estimation.task_validation import evaluate_states, evaluate_torque_events, state_metrics, torque_event_metrics
@@ -144,38 +145,44 @@ def render_and_evaluate(trajectory, output, values, robot, context_frames=None, 
 @torch.inference_mode()
 def infer(model, checkpoint, trajectory, scene, device, chunk, code=None):
     cfg = model.config
+    rate = checkpoint["sample_hz"]
     with np.load(trajectory, allow_pickle=False) as data:
         times = data["time_s"]
-        first = prefix_end(data)
-        if first is None or first < cfg.history_frames - 1 or first >= len(times):
+        recording_rate = rate if cfg.prediction_hz is None else scene.sample_hz
+        frames = prediction_frame_indices(times, rate, recording_hz=recording_rate)
+        prefix = prefix_end(data)
+        if prefix is None:
             raise ValueError(f"{trajectory}: insufficient calibration or task frames")
-        if not np.allclose(np.diff(times), 1 / checkpoint["sample_hz"], rtol=0.002, atol=1e-6):
-            raise ValueError(f"{trajectory}: inconsistent sampling frequency")
+        first = int(np.searchsorted(frames, prefix))
+        if first < cfg.history_warmup or first >= len(frames):
+            raise ValueError(f"{trajectory}: insufficient calibration or task frames")
         if code is None:
+            if scene.sample_hz != checkpoint.get("context_sample_hz", rate):
+                raise ValueError(f"{trajectory}: calibration sample rate differs from checkpoint")
             for key in ("limit_active", "self_collision", "ext_tool_active", "ext_link_active", "cube_in_hand"):
-                if data[key][:first].any():
+                if data[key][:prefix].any():
                     raise ValueError(f"{trajectory}: calibration contains {key}")
         stats = scene_torque_stats(scene, cfg, checkpoint.get("input_torque_stats"))
         features = model_features(data, scene.reach_m, cfg, stats)
         if not np.isfinite(features).all():
             raise ValueError(f"{trajectory}: non-finite features")
-        history = torch.from_numpy(features).unsqueeze(0).to(device)
-        nominal = torch.as_tensor(data["tau_rigid_nominal"], device=device).unsqueeze(0)
+        history = torch.from_numpy(features[frames]).to(device)
+        nominal = torch.as_tensor(data["tau_rigid_nominal"][frames], device=device).unsqueeze(0)
         rated = torch.as_tensor(data["tau_max"], device=device)
         gravity = torch.as_tensor(gravity_direction(data), device=device).unsqueeze(0)
     if code is None:
-        code = model.encode_context(history[:, :first])
+        code = model.encode_context(torch.from_numpy(features[:prefix]).unsqueeze(0).to(device))
     outputs = []
     probabilities = []
-    for start in range(first, len(times), chunk):
-        end = min(start + chunk, len(times))
-        pred, logits = predict_window(model, history[:, start - cfg.history_frames + 1:end], code, gravity)
+    for start in range(first, len(frames), chunk):
+        end = min(start + chunk, len(frames))
+        pred, logits = predict_window(model, batched_history_window(history, start, end, cfg), code, gravity)
         decoded = model.torques_nm(pred, nominal[:, start:end], rated)
         outputs.append(torch.stack(decoded, dim=-1)[0].cpu())
         if logits is not None:
             probabilities.append(logits[0].sigmoid().cpu())
     names = ("tau_motor", "tau_ext_tool") if cfg.output_channels == 2 else ("tau_motor", "tau_ext", "tau_ext_tool")
-    result = dict(frame_index=np.arange(first, len(times)), time_s=times[first:],
+    result = dict(frame_index=frames[first:], time_s=times[frames[first:]],
                   **{k: v.numpy() for k, v in zip(names, torch.cat(outputs).unbind(-1))})
     if probabilities:
         result.update(task_state_outputs(torch.cat(probabilities).numpy()))
@@ -241,7 +248,9 @@ def main():
         if unknown:
             parser.error(f"unknown configurations: {', '.join(sorted(unknown))}")
         scenes = [scene for scene in scenes if scene.directory.name in args.configs]
-    if any(s.sample_hz != checkpoint["sample_hz"] for s in scenes):
+    rate = checkpoint["sample_hz"]
+    allowed_rates = (rate,) if model.config.prediction_hz is None else (rate, 2 * rate)
+    if any(s.sample_hz not in allowed_rates for s in scenes):
         parser.error("collector rate does not match checkpoint")
     tasks = [(scene, scene.directory / name) for scene in scenes for name in sorted(scene.files)]
     missing = [str(path) for _, path in tasks if not path.is_file()]
@@ -279,6 +288,9 @@ def main():
                         contact="box contact, link contact or nonzero tool torque",
                         force="flange-frame damped inverse of J.T from predicted tool torque; "
                               "Jacobian from recorded EVT geometry; damping=0.02")
+    if model.config.prediction_hz is not None:
+        manifest.update(sample_hz=rate, context_sample_hz=checkpoint["context_sample_hz"],
+                        long_history_hz=model.config.long_history_hz)
     if event_rate is not None:
         manifest.update(task_state_names=checkpoint.get("task_state_names", []),
                         takeoff_labels={str(path): sha256(path) for path in takeoff_labels.values()})
@@ -321,7 +333,8 @@ def main():
             if evt and context_path != scene.contexts["three_speed_28s"]:
                 context_path = scene.contexts["three_speed_28s"]
                 stats = scene_torque_stats(scene, model.config, checkpoint.get("input_torque_stats"))
-                features, _ = read_calibration(context_path, scene.reach_m, model.config, stats)
+                features, _ = read_calibration(context_path, scene.reach_m, model.config, stats,
+                                               sample_hz=checkpoint.get("context_sample_hz"))
                 context_frames = len(features)
                 with torch.inference_mode():
                     code = model.encode_context(torch.from_numpy(features)[None].to(args.device))

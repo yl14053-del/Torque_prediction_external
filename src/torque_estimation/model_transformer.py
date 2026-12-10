@@ -54,7 +54,7 @@ class HistoryTransformerEncoder(nn.Module):
         ])
         self.output_norm = nn.LayerNorm(config.width)
 
-    def forward(self, x: Tensor) -> Tensor:
+    def forward(self, x: Tensor, valid: Tensor | None = None) -> Tensor:
         if x.ndim != 3 or x.shape[1] != self.input_dim or x.shape[0] < 1:
             raise ValueError(f"history encoder expects [batch*joints,{self.input_dim},time]")
         if x.shape[2] < self.history_frames:
@@ -63,15 +63,32 @@ class HistoryTransformerEncoder(nn.Module):
         t = x.shape[2] - self.history_frames + 1
         # A view: avoid copying all overlapping windows of a long episode.
         windows = x.unfold(2, self.history_frames, 1).permute(0, 2, 3, 1)
+        if valid is not None:
+            if (valid.ndim != 2 or valid.shape[1] != x.shape[2] or not len(valid)
+                    or valid.dtype != torch.bool or n % len(valid)):
+                raise ValueError("expected a boolean history mask [batch,time]")
+            joints = n // len(valid)
+            masks = valid.unfold(1, self.history_frames, 1)
         encoded = []
         for start in range(0, n * t, self.window_batch_size):
             indices = torch.arange(start, min(start + self.window_batch_size, n * t), device=x.device)
             batch = windows[indices // t, indices % t]
+            padding = None
+            if valid is not None:
+                observed = masks[indices // (joints * t), indices % t]
+                batch = batch.masked_fill(~observed[..., None], 0)
+                padding = ~observed
+                # An entirely missing window can occur in a padded batch tail.
+                # Leave one finite key for attention and discard its output below.
+                padding[:, -1] &= observed.any(dim=1)
             tokens = self.input_projection(batch)
             tokens = tokens + self.position.to(dtype=tokens.dtype)
             for block in self.blocks:
-                tokens = block(tokens)
-            encoded.append(self.output_norm(tokens[:, -1]))
+                tokens = block(tokens, src_key_padding_mask=padding)
+            code = self.output_norm(tokens[:, -1])
+            if valid is not None:
+                code = code.masked_fill(~observed[:, -1, None], 0)
+            encoded.append(code)
         # Sub-batching bounds attention temporaries, especially for full-episode
         # inference. Training still retains each sub-batch's backward graph.
         return torch.cat(encoded).reshape(n, t, self.width).transpose(1, 2).contiguous()

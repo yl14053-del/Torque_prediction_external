@@ -100,17 +100,27 @@ class _ConcatFusion:
             output = output.masked_fill(~joint_mask[:, None, :, None], 0)
         return output
 
-    def _joint_features(self, history: Tensor, context_code: Tensor, gravity: Tensor,
-                        joint_mask: Tensor | None = None) -> Tensor:
+    def _history_features(self, history):
         x = self._prepare_input(history)
+        recent = self.history(self._channels_first(x))
+        return x, (self._time_codes(recent, x),)
+
+    def _time_codes(self, encoded, x):
+        b, _, j, _ = x.shape
+        return encoded.reshape(b, j, self.config.width, -1).permute(0, 3, 1, 2)
+
+    def _joint_features(self, history, context_code: Tensor, gravity: Tensor,
+                        joint_mask: Tensor | None = None) -> Tensor:
+        x, history_codes = self._history_features(history)
+        return self._fuse(x, history_codes, context_code, gravity, joint_mask)
+
+    def _fuse(self, x, history_codes, context_code, gravity, joint_mask=None):
         b, _, j, _ = x.shape
         if context_code.shape != (b, j, self.config.width):
             raise ValueError("context_code must have shape [batch,joints,width]")
         if gravity.shape != (b, 3):
             raise ValueError("gravity must have shape [batch,3]")
-        recent = self.history(self._channels_first(x))
-        t = recent.size(-1)
-        history_code = recent.reshape(b, j, self.config.width, t).permute(0, 3, 1, 2)
+        t = history_codes[0].size(1)
         current_code = self.current(x[:, -t:])
         if self.q_error_projection is not None:
             error = x[..., self.q_error_index]
@@ -119,7 +129,7 @@ class _ConcatFusion:
             current_code = current_code + self.q_error_projection(deltas)
         gravity_code = self.gravity(gravity)[:, None, None].expand(b, t, j, -1)
         context_code = context_code[:, None].expand(b, t, j, -1)
-        hidden = torch.cat((history_code, current_code, gravity_code, context_code), dim=-1)
+        hidden = torch.cat((*history_codes, current_code, gravity_code, context_code), dim=-1)
         hidden = hidden.reshape(b * t, j, self.config.d_model)
         padding = None
         if joint_mask is not None:

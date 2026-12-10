@@ -134,6 +134,7 @@ def train_arm(checkpoint, dataset, args, arm):
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, collate_fn=collate_shared,
                         generator=torch.Generator().manual_seed(args.seed))
     bank = [record.to(device) for record in dataset.contexts]
+    output_weights = torch.tensor(checkpoint.get("loss_weights", (1.0, 2.0)), device=device)
     if args.steps > len(loader):
         raise ValueError(f"requested {args.steps} steps from {len(loader)} available batches")
     for step, batch in enumerate(islice(loader, args.steps), start=1):
@@ -148,7 +149,8 @@ def train_arm(checkpoint, dataset, args, arm):
         target = batch["target"]
         beta = checkpoint["loss_beta_nm"]
         loss = per_output_loss(torque[mask], target[mask], checkpoint["loss_name"], beta,
-                               tool_high_torque_weight=checkpoint["tool_high_torque_weight"]).sum(-1).mean()
+                               tool_high_torque_weight=checkpoint["tool_high_torque_weight"],
+                               output_weights=output_weights).sum(-1).mean()
         delta_weight = checkpoint.get("tool_delta_loss_weight", 0.0)
         if delta_weight:
             error = torque[..., 1] - target[..., 1]

@@ -11,6 +11,38 @@ from .task import Task
 from .pose_task import PoseTask
 
 
+class UnloadedReplay:
+    """Replay saved arm and base commands through the original delayed servo."""
+
+    command_fields = ("q_cmd", "qd_cmd", "base_cmd", "base_velocity_cmd")
+
+    def __init__(self, recording, q_start):
+        self.stride = round(1/(C.DT*C.SAMPLE_HZ))
+        self.q_start = np.asarray(q_start, dtype=float)
+        self.phases = recording["task_phase"]
+        times = recording["time_s"]
+        shapes = [(len(times), width) for width in (6, 6, 3, 3)]
+        self.commands = tuple(recording[name] for name in self.command_fields)
+        if (self.q_start.shape != (6,) or not np.isfinite(self.q_start).all()
+                or self.phases.shape != times.shape or self.phases.ndim != 1 or len(times) < 2
+                or not np.array_equal(times, (np.arange(len(times))*self.stride*C.DT).astype(times.dtype))
+                or any(cmd.shape != shape or not np.isfinite(cmd).all()
+                       for cmd, shape in zip(self.commands, shapes))):
+            raise ValueError("unloaded replay requires a complete recording on the original sample grid")
+        self.phase = int(self.phases[0])
+        self.lifted = self.dropped = self.finished = False
+        boundaries = np.flatnonzero(np.r_[True, np.diff(self.phases) != 0])
+        self.events = [{"time_s": float(i*self.stride*C.DT), "phase": int(self.phases[i]),
+                        "event": C.PHASES[self.phases[i]]} for i in boundaries]
+
+    def update(self, step):
+        frame = step//self.stride
+        self.finished = step > (len(self.phases)-1)*self.stride
+        frame = min(frame, len(self.phases)-1)
+        self.phase = int(self.phases[frame])
+        return (*[command[frame] for command in self.commands], False)
+
+
 def reject_self_contacts(m, d, owner, time_s):
     for contact in d.contact:
         if contact.dist >= -C.RUNTIME_SELF_PENETRATION_TOL:
@@ -23,18 +55,34 @@ def reject_self_contacts(m, d, owner, time_s):
 
 
 def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kind="multisine",
-              render=False, render_speed=1., probe=None):
+              render=False, render_speed=1., probe=None, unloaded_replay=None):
     started = time.monotonic()
     m, indices = build_scene(episodes, robots)
-    nm, ni = nominal_model()
-    checker = CollisionChecker(m, indices)
-    from .context import ContextTask
-    tasks = [(ContextTask if context_only and context_kind == "three_speed" else PoseTask if ep.layout else Task)
-             (ep, IK(nm, ni), checker, r, context_s, context_only)
-             for ep, r in zip(episodes, indices)]
-    for task, robot in zip(tasks, robots):
-        task.command_latency = robot.delay_steps*C.DT
+    if unloaded_replay is None:
+        nm, ni = nominal_model()
+        checker = CollisionChecker(m, indices)
+        from .context import ContextTask
+        tasks = [(ContextTask if context_only and context_kind == "three_speed" else PoseTask if ep.layout else Task)
+                 (ep, IK(nm, ni), checker, r, context_s, context_only)
+                 for ep, r in zip(episodes, indices)]
+        for task, robot in zip(tasks, robots):
+            task.command_latency = robot.delay_steps*C.DT
+    else:
+        if len(indices) != 1 or context_only or context_s:
+            raise ValueError("unloaded replay requires exactly one task without an embedded context")
+        if round(1/(robots[0].command_hz*C.DT)) % unloaded_replay.stride:
+            raise ValueError("recording rate does not capture every command update")
+        tasks = [unloaded_replay]
+        checker = None
+        # Keep an inert placeholder for the box fields in the existing file format.
+        box = indices[0].box
+        geoms = m.geom_bodyid == box
+        m.geom_contype[geoms] = 0
+        m.geom_conaffinity[geoms] = 0
+        m.body_gravcomp[box] = 1
     d = mujoco.MjData(m)
+    if unloaded_replay is not None:
+        d.qpos[indices[0].box_q+2] += 5
     for task, r in zip(tasks, indices):
         d.qpos[r.qa] = task.q_start
     mujoco.mj_forward(m, d)
@@ -64,27 +112,31 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
             # frictional servo follows it. Reject actual robot self-penetration
             # on every 1ms step, including settling and failed-grasp recovery.
             reject_self_contacts(m, d, labels.owner, k*C.DT)
-            checker.snapshot = q.copy()
+            if checker is not None:
+                checker.snapshot = q.copy()
             latest, delayed, enabled = [], [], []
             for i, (r, task, servo, cup) in enumerate(zip(indices, tasks, servos, suction)):
-                contacts = pad_contacts(m, d, r)
-                contact = any(r.box in m.geom_bodyid[d.contact[c].geom] for c in contacts)
-                task.source_contact = any(r.box in m.geom_bodyid[c.geom] and
-                                          any(int(b) in source_bodies[i] for b in m.geom_bodyid[c.geom])
-                                          for c in d.contact)
-                # Actual box bottom for tipped boxes, not simply centre minus half height.
-                Rbox = d.xmat[r.box].reshape(3, 3)
-                bottom = d.xpos[r.box, 2]-np.abs(Rbox[2])@(np.asarray(episodes[i].size)/2)
-                Rt = d.site_xmat[r.tcp].reshape(3, 3)
-                # IK uses the unloaded pad pose. Keep actual spring extension in the
-                # carried-box offset, rather than shifting the box through the flange.
-                virtual_tcp = d.site_xpos[r.tcp]-Rt[:, 2]*q[r.pad_q]
-                task.actual_box = (virtual_tcp.copy(), Rt.copy(), d.xpos[r.box].copy(), Rbox.copy())
-                task.actual_active = cup.force > 0 and contact
-                if not task.finished:
-                    reference = task.update(contact, bottom, cup.force > 0 and contact)
+                if unloaded_replay is not None:
+                    reference = task.update(k)
                 else:
-                    reference = (task.q, np.zeros(6), getattr(task, "base_hold", np.zeros(3)), np.zeros(3), False)
+                    contacts = pad_contacts(m, d, r)
+                    contact = any(r.box in m.geom_bodyid[d.contact[c].geom] for c in contacts)
+                    task.source_contact = any(r.box in m.geom_bodyid[c.geom] and
+                                              any(int(b) in source_bodies[i] for b in m.geom_bodyid[c.geom])
+                                              for c in d.contact)
+                    # Actual box bottom for tipped boxes, not simply centre minus half height.
+                    Rbox = d.xmat[r.box].reshape(3, 3)
+                    bottom = d.xpos[r.box, 2]-np.abs(Rbox[2])@(np.asarray(episodes[i].size)/2)
+                    Rt = d.site_xmat[r.tcp].reshape(3, 3)
+                    # IK uses the unloaded pad pose. Keep actual spring extension in the
+                    # carried-box offset, rather than shifting the box through the flange.
+                    virtual_tcp = d.site_xpos[r.tcp]-Rt[:, 2]*q[r.pad_q]
+                    task.actual_box = (virtual_tcp.copy(), Rt.copy(), d.xpos[r.box].copy(), Rbox.copy())
+                    task.actual_active = cup.force > 0 and contact
+                    if not task.finished:
+                        reference = task.update(contact, bottom, cup.force > 0 and contact)
+                    else:
+                        reference = (task.q, np.zeros(6), getattr(task, "base_hold", np.zeros(3)), np.zeros(3), False)
                 issued, srv = servo.step(m, d, r, reference[:4])
                 cup.step(m, d, r, reference[4])
                 latest.append(issued)
@@ -97,11 +149,12 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
             if (not np.isfinite(d.qpos).all() or not np.isfinite(d.qacc).all()
                     or np.max(np.abs(d.qacc)) > 1e7 or abs(d.time-steps_done*C.DT) > 1e-6):
                 raise FloatingPointError(f"unstable simulation at step {k}")
-            if context_only:
+            if context_only or unloaded_replay is not None:
                 for c in d.contact:
                     b1, b2 = m.geom_bodyid[c.geom]
                     if labels.owner[b1] != labels.owner[b2]:
-                        raise ValueError(f"external contact during unloaded context at step {k}")
+                        kind = "replay" if unloaded_replay is not None else "context"
+                        raise ValueError(f"external contact during unloaded {kind} at step {k}")
             if k % stride == 0:
                 records = labels.compute(d, q, v)
                 for i, (r, task, record) in enumerate(zip(indices, tasks, records)):
@@ -188,13 +241,14 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
             Rbox = np.empty(9)
             mujoco.mju_quat2Mat(Rbox, data["box_quat_world"][-1].astype(float))
             box_half_height = np.abs(Rbox.reshape(3, 3)[2])@(np.asarray(ep.size)/2)
-        placed = (np.linalg.norm(pos[:2]-task.target) < .1 and
+        placed = (unloaded_replay is None and np.linalg.norm(pos[:2]-task.target) < .1 and
                   abs(pos[2]-(target_height+box_half_height)) < .03 and not task.dropped and task.lifted)
         metadata.append({"episode": ep.to_dict(), "robot_config": robots[i].to_dict(), "events": task.events,
                          "q_start": task.q_start.tolist(), "complete": task.finished and not stopped,
                          "context": getattr(task, "context", None),
                          "lifted": task.lifted, "dropped": task.dropped, "slipped": slipped[i], "placed": bool(placed),
-                         "result": ("context" if context_only else "grasp_failed" if not task.lifted
+                         "result": ("unloaded" if unloaded_replay is not None else "context" if context_only
+                                    else "grasp_failed" if not task.lifted
                                     else "dropped" if task.dropped else "placed" if placed else "placement_failed"),
                          "stats": {"frames": len(data["time_s"]),
                                    "max_closure_err_Nm": float(np.max(np.abs(data["closure_err"]))),

@@ -8,6 +8,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset, default_collate
 
+from .history import DualRateHistory, history_window, prediction_frame_indices
 from .model import ModelConfig
 from .normalization import robot_type, validate_torque_stats
 
@@ -216,6 +217,20 @@ class Episode:
     first: int
     state_targets: torch.Tensor | None = None
     state_available: torch.Tensor | None = None
+    time_s: np.ndarray | None = None
+
+    def align_for_prediction(self, config, recording_hz):
+        if config.prediction_hz is None:
+            return
+        frames = prediction_frame_indices(self.time_s, config.prediction_hz, recording_hz=recording_hz)
+        self.first = int(np.searchsorted(frames, self.first))
+        if self.first >= len(frames):
+            raise ValueError("no task targets on the prediction time grid")
+        for name in ("x", "target", "valid", "contact", "state_targets"):
+            data = getattr(self, name)
+            if data is not None and len(data) != len(frames):
+                setattr(self, name, data[frames])
+        self.time_s = None
 
 
 def gravity_direction(data) -> np.ndarray:
@@ -243,8 +258,11 @@ def task_masks(data, phase, first: int, tool=None):
 
 
 def read_calibration(path: Path, reach: float | None, cfg: ModelConfig,
-                     torque_stats: dict | None = None) -> tuple[np.ndarray, np.ndarray | None]:
+                     torque_stats: dict | None = None, *, sample_hz: int | None = None
+                     ) -> tuple[np.ndarray, np.ndarray | None]:
     with np.load(path, allow_pickle=False) as data:
+        if sample_hz is not None:
+            prediction_frame_indices(data["time_s"], sample_hz, recording_hz=sample_hz)
         evt = "context_round" in data
         flags = (("contact_tool_box", "contact_link") if evt
                  else ("ext_tool_active", "ext_link_active", "cube_in_hand"))
@@ -289,7 +307,7 @@ def read_episode(path: Path, reach: float | None, cfg: ModelConfig, *, sample_ow
         tool = d["tau_ext_tool"]
         evt = "contact_tool_box" in d
         valid, contact = task_masks(d, phase, first, tool)
-        if first < max(cfg.history_frames - 1, cfg.context_samples if sample_own_context and context_path is None else 0):
+        if first < max(cfg.history_warmup, cfg.context_samples if sample_own_context and context_path is None else 0):
             raise ValueError(f"{path}: too few phase-0 calibration frames ({first})")
         if contact[:first].any() or not valid[:first].all():
             raise ValueError(f"{path}: calibration contains contacts or joint limits")
@@ -314,10 +332,11 @@ def read_episode(path: Path, reach: float | None, cfg: ModelConfig, *, sample_ow
             from .task_states import read_task_states
 
             state_targets, state_available = read_task_states(path, task_labels, d["time_s"])
+        time_s = d["time_s"] if cfg.prediction_hz is not None else None
     if not (np.isfinite(x).all() and np.isfinite(y).all() and np.isfinite(gravity).all()):
         raise ValueError(f"{path}: non-finite training data")
     return Episode(torch.from_numpy(x), ctx, *(torch.from_numpy(a) for a in (gravity, y, rated, valid, contact)),
-                   first, state_targets, state_available)
+                   first, state_targets, state_available, time_s)
 
 
 class TorqueWindows(Dataset):
@@ -334,6 +353,7 @@ class TorqueWindows(Dataset):
                 context_path = scene.contexts[context_type] if scene.contexts is not None else None
                 ep = read_episode(scene.directory / filename, scene.reach_m, config, context_path=context_path,
                                   torque_stats=torque_stats)
+                ep.align_for_prediction(config, scene.sample_hz)
                 idx = len(self.episodes)
                 self.episodes.append(ep)
                 self.windows.extend((idx, start) for start in range(ep.first, len(ep.x), chunk))
@@ -345,12 +365,13 @@ class TorqueWindows(Dataset):
         idx, start = self.windows[index]
         ep = self.episodes[idx]
         end = start + self.chunk
-        history = ep.x[start - self.history + 1:end]
+        history = history_window(ep.x, start, end, self.config)
         target, valid, contact = ep.target[start:end], ep.valid[start:end], ep.contact[start:end]
         # Include the trajectory tail; padded targets have no loss or metric weight.
         extra = end - len(ep.x)
         if extra > 0:
-            history = torch.cat((history, history[-1:].expand(extra, -1, -1)))
+            if not isinstance(history, DualRateHistory):
+                history = torch.cat((history, history[-1:].expand(extra, -1, -1)))
             target = torch.cat((target, target.new_zeros(extra, *target.shape[1:])))
             valid = torch.cat((valid, valid.new_zeros(extra)))
             contact = torch.cat((contact, contact.new_zeros(extra)))
@@ -406,7 +427,12 @@ def collate_windows(items):
             pad = n - count
             for name in ("history", "context", "target"):
                 if name in item:
-                    item[name] = torch.nn.functional.pad(item[name], (0, 0, 0, pad))
+                    value = item[name]
+                    if isinstance(value, DualRateHistory):
+                        item[name] = value._replace(short=torch.nn.functional.pad(value.short, (0, 0, 0, pad)),
+                                                    long=torch.nn.functional.pad(value.long, (0, 0, 0, pad)))
+                    else:
+                        item[name] = torch.nn.functional.pad(value, (0, 0, 0, pad))
             item["rated"] = torch.nn.functional.pad(item["rated"], (0, pad))
     batch = default_collate(items)
     batch["joints"] = torch.arange(n)[None] < torch.tensor(counts)[:, None]

@@ -1,6 +1,7 @@
 """Causal joint torque estimator. Joint axes and anchors use base coordinates."""
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 import torch
 from torch import Tensor, nn
@@ -8,6 +9,7 @@ from torch import Tensor, nn
 
 @dataclass(frozen=True)
 class ModelConfig:
+    prediction_hz: ClassVar[int | None] = None  # None uses the native recording rate.
     history_frames: int = 81
     context_samples: int = 128
     width: int = 48
@@ -44,6 +46,10 @@ class ModelConfig:
     @property
     def input_dim(self) -> int:
         return 10 if self.include_q else 9
+
+    @property
+    def history_warmup(self) -> int:
+        return self.history_frames - 1
 
     @property
     def q_error_feature_name(self) -> str:

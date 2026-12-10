@@ -2,7 +2,10 @@
   "compatible": {
     "ac728b26aa844de0a20331b2e97963034f0ccb0e00fa36ab63eaf18a58ae87b9": [
       "87211db91d709a6d6608f60e35e5bb6ef073a9d22089a4a42f3cc217ae267de4"
+    ],
+    "14aadaecf1622b56f5e9553b5fef792906f04512a92c7a21e1ba831452c40a52": [
+      "c05856f325bfa5fb588da595f8722ab41591764e816f7be3c1e309cb2fe3a5e0"
     ]
   },
-  "verification": "Render-only suction overlays and Ctrl+C cleanup. Both original user contexts (3s/28s) and an original two-robot episode replayed exactly, every NPZ array. Physics model unchanged."
+  "verification": "For the render-only change, both original contexts and a two-robot episode replayed exactly. For the optional unloaded replay, the original config_0009 episode_00016 and three_speed_28s replayed exactly, every NPZ array, with MuJoCo 4.0.1."
 }

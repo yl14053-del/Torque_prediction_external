@@ -110,6 +110,22 @@ run_.../
 
 `summary.json` 统计每配置完成数量、缺口、顶吸/正面数量、高度区间、拒绝次数、提起/掉落/放置数量和闭合误差。`complete=true` 表示目标数量及 context 均已齐全。
 
+## 给已有训练集补采空载任务
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+conda run --no-capture-output -n mujoco python -u scripts/collect_evt_unloaded.py \
+  --source sim_data/evt_depth_ab_10x100_val9 \
+  --output sim_data/evt_depth_ab_10x100_val9_plus_unloaded \
+  --val-config config_0009 --per-grasp 10 --workers 10
+```
+
+每个训练配置分别从顶吸和侧吸成功轨迹中取指令，优先覆盖各源台高度区间。空载仿真保留机器人参数、台面和支撑，关闭吸附，移开箱子，并用原伺服重新执行已记录的关节和底盘指令。所有力矩由仿真重新计算。有机器人对环境接触的回放拒收。原数据通过链接保留在新训练目录，验证配置完整保留。中断后可用同一命令继续。
+
+新记录用 `robot.result=unloaded` 和 `robot.payload_mass_kg=0` 标记，`source_episode` 指向配对的带箱记录。原任务参数用于重建布局，箱子几何作为工作区外的无碰撞占位保留，以兼容现有 NPZ 字段。训练时可直接把新目录传给 `--data`。
+
+用 `python scripts/collect_evt_unloaded.py --replay RECORD.npz` 可重新模拟一条空载记录并逐数组核对。
+
 ## 数据与验证
 
 仿真步长 1ms，以 200Hz 记录同一积分前状态和受力，浮点数组存 float32。任务保留稳定段，`task_start_frame` 指向首个任务帧。主要输入为 `q, qd, q_cmd, qd_cmd`，另存实际延迟后命令、底盘状态、箱体位姿和吸附状态。

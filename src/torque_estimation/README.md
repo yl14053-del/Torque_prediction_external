@@ -1,8 +1,38 @@
-# Torque Estimation：三版模型与使用方案
+# Torque Estimation 模型与使用方案
 
-本目录保留三版可独立训练、加载的模型。三版都包含**关节间 Transformer**；第三版额外将 history 的时序 CNN 替换为**时间 Transformer encoder**。
+EVT 启动脚本采用双时间轴模型。本目录也保留三种单历史分支基线，供训练和加载已有 checkpoint。
 
 本文的结构和维度以当前训练入口默认的 10 维输入为准；加载已有模型时，以 checkpoint 中的 `architecture` 和 `model_config` 为准。下方命令均从项目根目录执行。
+
+## EVT 双时间轴模型
+
+| 分支 | 输入 | 每关节输出 |
+| --- | --- | --- |
+| 短历史 | 81 帧 @ 100 Hz，跨度 0.8 s | 48 维 |
+| 长历史 | 81 帧 @ 20 Hz，跨度 4 s | 48 维 |
+| 当前帧 | 最新 100 Hz 观测 | 24 维 |
+| 重力 | 基座坐标系重力方向 | 8 维 |
+| 标定 Context | 空载标定段 | 48 维 |
+
+两条时间 Transformer 各用 2 层、4 heads、FFN 96，独立学习位置编码和权重。五路拼接为 176 维，由 2 层关节间 Transformer 融合，使用 4 heads 和 FFN 352。训练监督工具外力矩和电机残差。
+
+200 Hz 任务录制的输入、标签和有效标记使用相同的原始帧索引对齐到 100 Hz。20 Hz 历史直接读取 100 Hz 网格的第 0、5、10 帧等，每五个预测时刻共用一个长分支特征。网格从轨迹开始计数，任务前的可用观测参与历史，起步缺帧用 attention mask 处理。差分监督使用 1 和 10 帧，覆盖 10 和 100 ms，默认权重为 2。
+
+[EVT 启动脚本](../../scripts/train_ur10e_val9.sh) 使用 `--fusion concat --history-encoder dual-rate-transformer`。Checkpoint 记录预测频率 `sample_hz=100` 和长分支频率 `model_config.long_history_hz=20`。空载标定按训练录制的原频率编码，当前 EVT 数据为 `context_sample_hz=200`，窗口 128 帧、步长 64 帧。推理使用对应频率的标定数据。
+
+离线单条和批量推理输出 100 Hz 的 `time_s`，`frame_index` 保留原始录制的索引。在线调用在每个 episode 的第一帧从相位零开始，复用缓存的标定向量。以推理模型为例：
+
+```python
+model.eval()
+with torch.inference_mode():
+    context_code = model.encode_context(calibration_features[None])
+stream = model.stream(context_code, gravity[None])
+
+# 每收到一帧 100 Hz 特征就调用一次，输入形状 [6, 10]。
+tool_nm = stream.step(frame_features)  # [6]，N·m
+```
+
+`calibration_features` 和 `frame_features` 采用 checkpoint 的特征定义和名义力矩参考统计，见 `model_features()`。需要开始新轨迹时调用 `stream.reset()`。
 
 ## 1. 三版差异一览
 
@@ -66,11 +96,11 @@ EVT 启动脚本使用 `--q-command-field q_cmd_servo`，取延迟队列输出�
 1. motor residual：`tau_motor - tau_rigid_nominal`。
 2. tool external torque：`tau_ext_tool`。
 
-训练和验证在 N·m 空间计算每个有效关节帧的损失 `L_motor + 2 × L_tool`，再对有效关节帧取平均。每路默认使用 Smooth L1，最优 checkpoint 按这个加权验证损失选择。
+训练和验证在 N·m 空间计算每个有效关节帧的基础损失 `L_motor + L_tool`，再对有效关节帧取平均。每路默认使用 Smooth L1，最优 checkpoint 按这个验证损失选择。
 
-大力矩对照实验可在训练命令中添加 `--tool-high-torque-weight 2`。它让真实 `|tau_ext_tool| ≥ 15 N·m` 的关节样本使用 4 倍工具外力矩损失系数，其余关节样本使用 2 倍。默认参数为 `1`，所有样本均使用原来的系数。验证和 checkpoint 选择统一使用 `L_motor + 2 × L_tool`。日志中的 `val.tool_high_torque` 记录大力矩样本数量及外力矩 MAE。
+大力矩对照实验可在训练命令中添加 `--tool-high-torque-weight 2`。它让真实 `|tau_ext_tool| ≥ 15 N·m` 的关节样本使用 2 倍工具外力矩损失系数，其余关节样本使用基础系数 1。该参数默认为 `1`。验证和 checkpoint 选择使用 `L_motor + L_tool`。日志中的 `val.tool_high_torque` 记录大力矩样本数量及外力矩 MAE。
 
-在 shared-context 训练入口加 `--tool-delta-loss-weight 0.5` 可启用工具外力矩差分监督。间隔为 2 帧和 20 帧（200 Hz 下为 10 ms 和 100 ms），分别对同块内连续有效帧的预测变化量与真值变化量计算 Smooth L1，再取两项平均乘 0.5，加入逐点 loss。`--chunk` 需要大于 20，差分项默认关闭。`debug.jsonl` 的训练步记录包含逐点 loss 和两个尺度的差分 loss，checkpoint 仍按 `val.loss_nm` 选择。
+单历史 shared-context 基线可加 `--tool-delta-loss-weight 0.5` 启用工具外力矩差分监督。间隔为 2 帧和 20 帧（200 Hz 下为 10 ms 和 100 ms），分别对同块内连续有效帧的预测变化量与真值变化量计算 Smooth L1，再取两项平均乘 0.5，加入逐点 loss。`--chunk` 需要大于 20，单历史训练默认关闭差分项。`debug.jsonl` 记录逐点 loss 和两个尺度的差分 loss，checkpoint 按 `val.loss_nm` 选择。
 
 默认训练使用输入归一化和输出 Z-score。网络直接返回的数值不是 N·m，应调用模型实例的 `model.torques_nm(pred, nominal, rated)`，使用 checkpoint 的统计量还原：
 
@@ -192,7 +222,7 @@ shared context 的实现见 [shared_context.py](shared_context.py)：接收 `[B,
 
 两个 Python 入口 [train_torque_estimator.py](../../scripts/train_torque_estimator.py) 和 [train_torque_shared_context.py](../../scripts/train_torque_shared_context.py) 都支持三版选择，直接调用时默认 `--fusion add --history-encoder cnn`。
 
-启动脚本 [train_ur10e_val9.sh](../../scripts/train_ur10e_val9.sh) 则显式设置 `--fusion concat`，默认启动第二版。追加参数可以覆盖脚本的默认设置。`--history-encoder transformer` 必须配合 `--fusion concat`，不支持 `add + transformer`。
+启动脚本默认启动双时间轴版本。下方单历史分支基线通过追加 `--history-encoder cnn` 或 `--history-encoder transformer` 选择，时间 Transformer 需配合 `--fusion concat`。
 
 下面三条命令是**可选的三个独立实验**。在 GPU 空闲时选择需要的一条执行。
 
@@ -211,6 +241,7 @@ bash scripts/train_ur10e_val9.sh \
   --input-stats runs/torque/reference_stats/ur10e_100config_20261202_133846_exclude_scene_0009.json \
   --fusion add \
   --history-encoder cnn \
+  --output runs/torque/ur10e_val9_add \
   --device cuda
 ```
 
@@ -223,6 +254,7 @@ bash scripts/train_ur10e_val9.sh \
   --input-stats runs/torque/reference_stats/ur10e_100config_20261202_133846_exclude_scene_0009.json \
   --fusion concat \
   --history-encoder cnn \
+  --output runs/torque/ur10e_val9_cnn_concat \
   --device cuda
 ```
 
@@ -238,6 +270,7 @@ bash scripts/train_ur10e_val9.sh \
   --history-heads 4 \
   --history-layers 1 \
   --history-window-batch-size 512 \
+  --output runs/torque/ur10e_val9_history_transformer \
   --device cuda
 ```
 
@@ -245,7 +278,7 @@ bash scripts/train_ur10e_val9.sh \
 
 指定的输入统计文件来自排除 `scene_0009` 后的 99 个配置的标定前缀。更换数据划分时，需要使用与新训练集合一致、未包含验证配置的统计文件。
 
-不指定 `--output` 时，每次训练自动创建新的 `runs/torque/shared_context_时间戳` 目录；指定输出目录时，该目录必须尚不存在。检查 `config.json` 的 `architecture` 确认实际版本。
+EVT 启动脚本有固定的输出目录，运行对照实验时用 `--output` 指定一个新目录。直接运行 shared-context Python 入口且省略 `--output` 时，会创建带时间戳的 `runs/torque/shared_context_*` 目录。`config.json` 的 `architecture` 记录实际版本。
 
 ### 比较方法
 
@@ -254,6 +287,8 @@ bash scripts/train_ur10e_val9.sh \
 第一版到第二版同时改变融合方式和关节 Transformer 的宽度，因此两者的结果不能单独归因于 concat。第二版到第三版保留其余结构，更适合评估 history encoder 的变化，但参数量和计算量仍有变化。
 
 模型选择使用验证集最优 `best.pt`，同时关注电机力矩、工具端外力矩，以及接触段/无接触段的 MAE。若某个外部数据集被反复用于选结构和调参，应将其视为验证集，另留测试集做最终评估。
+
+Shared-context 训练每 10 轮保存一个编号 checkpoint，例如 `epoch_0010.pt`。每个保存点也会写入截至该轮验证损失最低的 `best.pt`，如果最优轮次有更新。最后一轮即使未满间隔也会保存。可用 `--checkpoint-every` 调整间隔。
 
 ## 6. Checkpoint 加载与推理
 
@@ -266,6 +301,7 @@ bash scripts/train_ur10e_val9.sh \
 | 第一版 | `None` 或缺省 | `scene_shared_context_v1` |
 | 第二版 | `torque_concat_v1` | `scene_shared_context_concat_v1` |
 | 第三版 | `torque_concat_history_transformer_v1` | `scene_shared_context_concat_history_transformer_v1` |
+| EVT 双时间轴 | — | `scene_shared_context_dual_rate_history_transformer_v1` |
 
 加载器会恢复匹配的配置类和模型类，并严格加载权重。三版的参数结构不同，不能通过改文件名、改结构标记或使用 `strict=False` 当作等价转换。当前训练入口从头训练，没有实现跨版本权重迁移。
 
@@ -289,7 +325,7 @@ print(model.config)
 
 ### 单条轨迹
 
-[predict_torque.py](../../scripts/predict_torque.py) 自动识别三版 checkpoint，当前脚本在 CPU 上推理，没有 `--device` 参数。以下示例的输出文件必须尚不存在：
+[predict_torque.py](../../scripts/predict_torque.py) 按结构标记恢复 checkpoint，在 CPU 上推理。以下示例使用旧模型，输出文件必须尚不存在：
 
 ```bash
 conda run --no-capture-output -n neural_actuator \
@@ -304,7 +340,7 @@ NPZ 保存 `frame_index`、`time_s` 和还原到 N·m 的预测力矩；`--plot`
 
 ### 整个旧格式数据集
 
-[predict_torque_dataset.py](../../scripts/predict_torque_dataset.py) 支持三版的 **shared-context** checkpoint，遍历一个旧格式 collector run 的所有轨迹。每条轨迹使用自身干净的标定前缀。它支持 CUDA，建议等待训练结束或 GPU 空闲后再手动运行：
+[predict_torque_dataset.py](../../scripts/predict_torque_dataset.py) 支持 **shared-context** checkpoint。旧格式轨迹使用自身干净的标定前缀，EVT 轨迹使用对应配置的独立标定。下面是旧模型的 CUDA 示例：
 
 ```bash
 conda run --no-capture-output -n neural_actuator \

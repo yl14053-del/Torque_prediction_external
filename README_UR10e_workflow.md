@@ -118,7 +118,7 @@ pred_tau_motor = tau_rigid_nominal + pred_nm[..., 0]
 pred_tau_ext_tool = pred_nm[..., 1]
 ```
 
-当前训练默认使用 Nm 空间逐点 Smooth L1，`beta=1 N·m`，每个有效关节帧计算 `L_motor + 2 × L_tool` 后取平均。Motor 的完整力矩误差与残差误差在相同 nominal 下相等。法兰外力由预测工具力矩和目标轨迹 Jacobian 的阻尼逆解得到。
+当前训练默认使用 Nm 空间逐点 Smooth L1，`beta=1 N·m`，每个有效关节帧计算基础损失 `L_motor + L_tool` 后取平均。Motor 的完整力矩误差与残差误差在相同 nominal 下相等。法兰外力由预测工具力矩和目标轨迹 Jacobian 的阻尼逆解得到。
 
 四路 `[history, current, gravity, context]` 拼接为 128 维，然后经过关节间 Transformer 和双通道输出层。History 的两种实现：
 
