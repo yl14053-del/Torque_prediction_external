@@ -20,14 +20,14 @@ from torque_estimation.train import evaluate, resolve_training_torque_stats
 
 
 class NormalizationTests(unittest.TestCase):
-    def test_evt_v4_uses_only_phase_zero_for_calibration_and_ignores_settle_targets(self):
+    def test_sculptor_v4_uses_only_phase_zero_for_calibration_and_ignores_settle_targets(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)
-            (run / "parameters.json").write_text(json.dumps({
-                "format_version": 4, "robot": "sculptor_EVT; planar guided chassis",
+            manifest = {
+                "format_version": 4,
                 "config_ids": ["config_0000"], "settings": {"SAMPLE_HZ": 200},
                 "contexts": {"three_speed_28s": 28.0},
-            }))
+            }
             folder = run / "config_0000"
             folder.mkdir()
             (folder / "robot_config.json").write_text(json.dumps({"seed": 123}))
@@ -48,8 +48,12 @@ class NormalizationTests(unittest.TestCase):
                      tau_motor=nominal + 1, tau_ext_tool=np.array([[0], [0], [0], [4], [0]], dtype=np.float32),
                      gravity_dir_base=np.tile([0, 0, -1], (5, 1)))
 
-            scene, = read_scenes(run, None, normalize_inputs=True)
-            self.assertEqual((scene.robot_type, scene.sample_hz, scene.seed), ("sculptor_EVT", 200, 123))
+            for robot in ("sculptor_EVT", "sculptor_DVT"):
+                with self.subTest(robot=robot):
+                    manifest["robot"] = f"{robot}; planar guided chassis"
+                    (run / "parameters.json").write_text(json.dumps(manifest))
+                    scene, = read_scenes(run, None, normalize_inputs=True)
+                    self.assertEqual((scene.robot_type, scene.sample_hz, scene.seed), (robot, 200, 123))
             cfg = ModelConfig(history_frames=2)
             reference = scene.contexts["three_speed_28s"]
             features, anchors = read_calibration(reference, scene.reach_m, cfg)

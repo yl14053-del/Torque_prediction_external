@@ -1,0 +1,96 @@
+{
+  "sphere_sha256": "68831014879375446619db171ed4fad6c73e51758a8706fb5b6bdf1ef71547a6",
+  "proof_sources": {
+    "prove_cover.cc": "57f04308905b41694307442cc96e5bf92693e8ea422d88d6a3e27243dfa70a86",
+    "sphere_cover.cc": "7803613cf7ce5785fb2551cbe687ddffe289b6b7f807e06dfd3ceff62885d0a3",
+    "cover_io.h": "29eb7eed9b1dc9094f87e9e162f7126ba4601b508d1c9c01ab589166720335b6",
+    "sphere_cover.h": "21d31ebc7e64918eccaef3920ed002d93ebca64dcd83a78d87f846c7a84351b2"
+  },
+  "complete_cad_surfaces": {
+    "cam_chest_link": {
+      "triangles": 6780,
+      "proof_cells": 6780,
+      "sha256": "cb33bcc94d24414cabb516d871656c606b4e46dc3bf00a3fcfef4440b1ecdc5d"
+    },
+    "cam_suction_bottom_link": {
+      "triangles": 5944,
+      "proof_cells": 12954,
+      "sha256": "f6dd04b98a85519055a271e184cac0e8511469ecd4a13804de7833c17a877f05"
+    },
+    "cam_suction_top_link": {
+      "triangles": 5994,
+      "proof_cells": 9862,
+      "sha256": "185136183581f484422924d5df850783b866b8d92b5548df20acef4bae0b04f2"
+    },
+    "flange_Link": {
+      "triangles": 6110,
+      "proof_cells": 41898,
+      "sha256": "945835c0c863eccc24de427b6fcd93c5cfeb4203bd25dd684b91fe9523faa24e"
+    },
+    "left_rear_radar": {
+      "triangles": 5216,
+      "proof_cells": 5218,
+      "sha256": "3193ae2e91083c77ada2bfffd10c940f1df69dae1b51d1b117814797f234d8a9"
+    },
+    "right_front_radar": {
+      "triangles": 5216,
+      "proof_cells": 5218,
+      "sha256": "0d244184c0be03af417b90a21f3427457289989a51a4e8a56f7125886f57a215"
+    },
+    "shoulder_Link": {
+      "triangles": 3992,
+      "proof_cells": 4440,
+      "sha256": "8f6e5ea387d5ae253c842eafd220f3959884fad817affad568c25573b76c7c53"
+    },
+    "suction_cup_Link": {
+      "triangles": 52380,
+      "proof_cells": 53124,
+      "sha256": "ebab6067c2cc861af874c32c8c61a0cdbd08ca1615bb2a32f0685496c39cee9e"
+    },
+    "wheel_bl_p_Link": {
+      "triangles": 218,
+      "proof_cells": 218,
+      "sha256": "828cce6bbd097f3f609f4e820cdfb4a93a0c6c42bc5783fe27f00f0f02c71ca1"
+    },
+    "wheel_bl_y_Link": {
+      "triangles": 1402,
+      "proof_cells": 1550,
+      "sha256": "6f0ae3af7c95d6866a64dd030c5223272c83a6f9be0e6c07b40d8a5d71354fd6"
+    },
+    "wheel_br_p_Link": {
+      "triangles": 218,
+      "proof_cells": 218,
+      "sha256": "6c1dd92fc4b8efdcc01eb200b248971f3f4756e61c307315ee443a2c2ac1b867"
+    },
+    "wheel_br_y_Link": {
+      "triangles": 1402,
+      "proof_cells": 1550,
+      "sha256": "978501f1577e6e451ffb2b6297b52bb7430fa0b0c6e706d9cf69588bbfd9db1c"
+    },
+    "wheel_fl_p_Link": {
+      "triangles": 218,
+      "proof_cells": 218,
+      "sha256": "828cce6bbd097f3f609f4e820cdfb4a93a0c6c42bc5783fe27f00f0f02c71ca1"
+    },
+    "wheel_fl_y_Link": {
+      "triangles": 1402,
+      "proof_cells": 1550,
+      "sha256": "0a12dd47f01166ded0cb8751bca52541d2da89aa46e84c249e4a373105908288"
+    },
+    "wheel_fr_p_Link": {
+      "triangles": 218,
+      "proof_cells": 218,
+      "sha256": "c7b797480ae71193e720fed05118f4a67a818338f05e1bc42d006d6cc92cfd63"
+    },
+    "wheel_fr_y_Link": {
+      "triangles": 1402,
+      "proof_cells": 1550,
+      "sha256": "75ec93347598569ad7a892263ac922eeb481f7f1d8a9d79aac3f5a9b2e8a7a78"
+    },
+    "wrist_Link": {
+      "triangles": 7270,
+      "proof_cells": 9034,
+      "sha256": "d993eea1610b32b095e13b66c169d00354e082ad806a01923d52b9a589248a3c"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Six-axis IK chain derived from sculptor_description/model/urdf/sculptor.urdf. -->
+<robot name="sculptor_elfin_kinematic_chain">
+  <link name="base_link" />
+  <joint name="elfin_joint1" type="revolute">
+    <origin xyz="0 0 0.58999999999999997" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="shoulder_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="4.0" />
+  </joint>
+  <link name="shoulder_link" />
+  <joint name="elfin_joint2" type="revolute">
+    <origin xyz="0.16 0 0.41" rpy="0 0 0" />
+    <parent link="shoulder_link" />
+    <child link="upper_arm_link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.0" upper="2.0944" effort="0" velocity="3.996" />
+  </joint>
+  <link name="upper_arm_link" />
+  <joint name="elfin_joint3" type="revolute">
+    <origin xyz="0 0 0.78" rpy="0 0 0" />
+    <parent link="upper_arm_link" />
+    <child link="elbow_link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.05" upper="2.8274" effort="0" velocity="3.996" />
+  </joint>
+  <link name="elbow_link" />
+  <joint name="elfin_joint4" type="revolute">
+    <origin xyz="-0.15 0 0.78" rpy="0 0 0" />
+    <parent link="elbow_link" />
+    <child link="lower_arm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="3.996" />
+  </joint>
+  <link name="lower_arm_link" />
+  <joint name="elfin_joint5" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="lower_arm_link" />
+    <child link="wrist_link" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.658" upper="1.6" effort="0" velocity="3.996" />
+  </joint>
+  <link name="wrist_link" />
+  <joint name="elfin_joint6" type="revolute">
+    <origin xyz="0 0 0.2353" rpy="0 0 0" />
+    <parent link="wrist_link" />
+    <child link="flange_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.8" upper="2.05" effort="0" velocity="3.996" />
+  </joint>
+  <link name="flange_link" />
+</robot>

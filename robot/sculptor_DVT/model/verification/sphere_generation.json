@@ -1,0 +1,190 @@
+{
+  "shoulder_link": {
+    "count": 10,
+    "min_radius_m": 0.037193943789763796,
+    "max_radius_m": 0.19594147364137246,
+    "policy": "new camera clearance; retained CAD surface re-proved including residual patches",
+    "prior_to_pruning": 10,
+    "maximum": 24,
+    "radius_cap_m": 0.2
+  },
+  "wrist_link": {
+    "count": 140,
+    "min_radius_m": 0.002323574898016374,
+    "max_radius_m": 0.055,
+    "policy": "inherited centers constrained by new full J6 sweep; residual raw CAD patches re-covered",
+    "prior_to_pruning": 141,
+    "maximum": 160,
+    "radius_cap_m": 0.055
+  },
+  "cam_chest_link": {
+    "count": 1,
+    "min_radius_m": 0.02406221770968206,
+    "max_radius_m": 0.02406221770968206,
+    "policy": "original ball centers; full CAD surface verified",
+    "largest_radius_increase_m": 0.0,
+    "maximum": 1,
+    "radius_cap_m": 0.025
+  },
+  "wheel_fl_y_link": {
+    "count": 4,
+    "min_radius_m": 0.07908259199600269,
+    "max_radius_m": 0.09297985406627297,
+    "policy": "axis-invariant full CAD surface cover",
+    "maximum": 4,
+    "radius_cap_m": 0.095
+  },
+  "wheel_bl_y_link": {
+    "count": 4,
+    "min_radius_m": 0.07908259199600269,
+    "max_radius_m": 0.09297985406627297,
+    "policy": "axis-invariant full CAD surface cover",
+    "maximum": 4,
+    "radius_cap_m": 0.095
+  },
+  "wheel_br_y_link": {
+    "count": 4,
+    "min_radius_m": 0.07908258898749418,
+    "max_radius_m": 0.09297985406627297,
+    "policy": "axis-invariant full CAD surface cover",
+    "maximum": 4,
+    "radius_cap_m": 0.095
+  },
+  "wheel_fr_y_link": {
+    "count": 4,
+    "min_radius_m": 0.07908258653219757,
+    "max_radius_m": 0.09297985406627297,
+    "policy": "axis-invariant full CAD surface cover",
+    "maximum": 4,
+    "radius_cap_m": 0.095
+  },
+  "base_link": {
+    "count": 102,
+    "min_radius_m": 0.027162237837326495,
+    "max_radius_m": 0.215,
+    "policy": "10 inherited chassis balls; two front upper regions locally re-covered on CAD; both radar housings complete",
+    "front_replacement_balls": 80,
+    "radar_balls_before_pruning": 16,
+    "radar_balls": 12,
+    "maximum": 122,
+    "radius_cap_m": 0.235
+  },
+  "cam_suction_bottom_link": {
+    "count": 29,
+    "min_radius_m": 0.010023439611369929,
+    "max_radius_m": 0.021491101479708754,
+    "policy": "bounded spatial partition; complete raw CAD triangle surface",
+    "target": 8,
+    "maximum": 64,
+    "radius_cap_m": 0.022,
+    "prior_to_pruning": 29
+  },
+  "cam_suction_top_link": {
+    "count": 27,
+    "min_radius_m": 0.011418440326270584,
+    "max_radius_m": 0.02145614866061997,
+    "policy": "bounded spatial partition; complete raw CAD triangle surface",
+    "target": 8,
+    "maximum": 64,
+    "radius_cap_m": 0.022,
+    "prior_to_pruning": 27
+  },
+  "solenoid_valve_link": {
+    "count": 69,
+    "min_radius_m": 0.0017777695676090327,
+    "max_radius_m": 0.030459558788577788,
+    "policy": "bounded spatial partition; complete raw CAD triangle surface",
+    "target": 12,
+    "maximum": 96,
+    "radius_cap_m": 0.031,
+    "prior_to_pruning": 71
+  },
+  "suction_cup_link": {
+    "count": 153,
+    "min_radius_m": 0.014630162992247302,
+    "max_radius_m": 0.04688344260113385,
+    "policy": "bounded spatial partition; complete raw CAD triangle surface",
+    "target": 24,
+    "maximum": 220,
+    "radius_cap_m": 0.047,
+    "prior_to_pruning": 209
+  },
+  "flange_link": {
+    "count": 163,
+    "min_radius_m": 0.028761091392953738,
+    "max_radius_m": 0.04591408521609304,
+    "policy": "bounded spatial partition; complete raw CAD triangle surface",
+    "target": 107,
+    "maximum": 192,
+    "radius_cap_m": 0.046,
+    "prior_to_pruning": 163
+  },
+  "mast_link": {
+    "count": 23,
+    "min_radius_m": 0.021,
+    "max_radius_m": 0.06,
+    "policy": "partial shaft and camera head; three internal lidar balls",
+    "maximum": 24,
+    "radius_cap_m": 0.06
+  },
+  "upper_arm_link": {
+    "count": 6,
+    "min_radius_m": 0.1,
+    "max_radius_m": 0.1,
+    "policy": "inherited partial CAD cover",
+    "maximum": 6,
+    "radius_cap_m": 0.1
+  },
+  "elbow_link": {
+    "count": 3,
+    "min_radius_m": 0.09,
+    "max_radius_m": 0.09,
+    "policy": "inherited partial CAD cover",
+    "maximum": 3,
+    "radius_cap_m": 0.09
+  },
+  "lower_arm_link": {
+    "count": 104,
+    "min_radius_m": 0.011,
+    "max_radius_m": 0.06,
+    "policy": "inherited partial CAD cover",
+    "maximum": 104,
+    "radius_cap_m": 0.06
+  },
+  "cam_chassis_front_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "cam_mast_left_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "cam_mast_right_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "cam_mast_side_left_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "cam_mast_side_right_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "cam_mast_rear_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "mast_lidar_link": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "right_front_radar": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  },
+  "left_rear_radar": {
+    "count": 0,
+    "policy": "frame only or merged into parent collision group"
+  }
+}

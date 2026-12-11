@@ -1,0 +1,14 @@
+# 文件名称：sculptor_joint_names.yaml
+# 作者：李佳欣
+# 创建时间：2026-07-28 20:38:17 CST
+# 功能说明：列出底盘和机械臂的可控关节；感知桅杆是固定安装。
+controller_joint_names:
+  - base_x_joint
+  - base_y_joint
+  - base_theta_joint
+  - elfin_joint1
+  - elfin_joint2
+  - elfin_joint3
+  - elfin_joint4
+  - elfin_joint5
+  - elfin_joint6

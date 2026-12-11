@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+  文件名称：sculptor.srdf
+  作者：李佳欣
+  创建时间：2026-07-28 21:01:00 CST
+  功能说明：定义 Sculptor MoveIt 语义模型、机械臂规划组和默认关节姿态。
+
+  Sculptor MoveIt 语义模型。
+  第一版只声明六轴机械臂，不把底盘虚拟关节、感知转轴或吸盘加入 IK group。
+-->
+<robot name="sculptor">
+  <group name="sculptor_arm">
+    <chain base_link="base_link" tip_link="flange_link"/>
+  </group>
+
+  <group_state name="home" group="sculptor_arm">
+    <joint name="elfin_joint1" value="0.0"/>
+    <joint name="elfin_joint2" value="0.0"/>
+    <joint name="elfin_joint3" value="0.0"/>
+    <joint name="elfin_joint4" value="0.0"/>
+    <joint name="elfin_joint5" value="0.0"/>
+    <joint name="elfin_joint6" value="0.0"/>
+  </group_state>
+
+  <group_state name="vr_ready" group="sculptor_arm">
+    <joint name="elfin_joint1" value="0.0"/>
+    <joint name="elfin_joint2" value="-0.698132"/>
+    <joint name="elfin_joint3" value="2.617994"/>
+    <joint name="elfin_joint4" value="0.0"/>
+    <joint name="elfin_joint5" value="0.349066"/>
+    <joint name="elfin_joint6" value="0.0"/>
+  </group_state>
+
+  <group_state name="ik_smoke_seed" group="sculptor_arm">
+    <joint name="elfin_joint1" value="0.20"/>
+    <joint name="elfin_joint2" value="0.45"/>
+    <joint name="elfin_joint3" value="0.35"/>
+    <joint name="elfin_joint4" value="0.25"/>
+    <joint name="elfin_joint5" value="-0.35"/>
+    <joint name="elfin_joint6" value="0.30"/>
+  </group_state>
+</robot>

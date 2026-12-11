@@ -2,8 +2,9 @@
 """Infer collector trajectories using their own clean calibration.
 
 Writes per-trajectory NPZ/PNG/JSON, config/trajectory CSVs and a summary JSON.
-The checkpoint's input/output statistics stay fixed. Re-running an identical
-invocation resumes completed trajectories without replacing their outputs.
+Output statistics stay fixed. EVT checkpoints can use DVT's unloaded
+calibrations for the per-joint nominal-torque input statistics. Re-running
+an identical invocation resumes completed trajectories.
 """
 
 import argparse
@@ -24,11 +25,12 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from torque_estimation.data import (
-    gravity_direction, is_evt_run, model_features, read_calibration, read_scenes, scene_torque_stats,
-    task_masks,
+    gravity_direction, is_evt_run, is_suction_run, model_features, read_calibration, read_scenes,
+    scene_torque_stats, task_masks,
 )
 from torque_estimation.history import batched_history_window, prediction_frame_indices
 from torque_estimation.model_loading import model_from_checkpoint
+from torque_estimation.normalization import reference_torque_stats
 from torque_estimation.task_states import predict_window, sidecar_path, task_state_outputs
 from torque_estimation.task_validation import evaluate_states, evaluate_torque_events, state_metrics, torque_event_metrics
 from plot_torque_prediction import plot_prediction, predict_flange_wrench
@@ -233,16 +235,24 @@ def main():
         parser.error("dataset must contain exactly one collector run")
     run = roots[0].resolve()
     parameters = json.loads((run / "parameters.json").read_text())
-    evt = is_evt_run(parameters)
-    if parameters.get("format_version") != 1 and not evt:
-        parser.error("this batch command expects legacy v1 or Sculptor EVT v4 trajectories")
-    if args.takeoff_labels and not evt:
+    suction = is_suction_run(parameters)
+    if parameters.get("format_version") != 1 and not suction:
+        parser.error("this batch command expects legacy v1 or Sculptor EVT/DVT v4 trajectories")
+    if args.takeoff_labels and not is_evt_run(parameters):
         parser.error("platform takeoff evaluation requires an EVT run")
     # Training can replace best.pt while inference is running.
     checkpoint_data = args.checkpoint.read_bytes()
     checkpoint = torch.load(io.BytesIO(checkpoint_data), map_location="cpu", weights_only=True)
     model = model_from_checkpoint(checkpoint, require_shared=True).eval().to(args.device)
     scenes = read_scenes(run, None, normalize_inputs=model.config.normalize_inputs)
+    registry = checkpoint.get("input_torque_stats") or {}
+    dvt_reference = None
+    if (scenes[0].robot_type == "sculptor_DVT" and "sculptor_DVT" not in registry
+            and model.config.normalize_inputs and model.config.input_torque_normalization == "reference_zscore"):
+        references = sorted({scene.contexts["three_speed_28s"] for scene in scenes})
+        stats = reference_torque_stats(references)
+        checkpoint["input_torque_stats"] = {**registry, "sculptor_DVT": stats}
+        dvt_reference = dict(stats, sha256={str(path): sha256(path) for path in references})
     if args.configs:
         unknown = set(args.configs) - {scene.directory.name for scene in scenes}
         if unknown:
@@ -282,12 +292,17 @@ def main():
                     force="flange-frame damped inverse of J.T from predicted tool torque; damping=0.02",
                     plot="all post-calibration frames, including idle padding; MAE uses metric_mask",
                     script_sha256={p.name: sha256(p) for p in (Path(__file__), ROOT / "scripts/plot_torque_prediction.py")})
-    if evt:
+    if suction:
+        robot_name = scenes[0].robot_type.removeprefix("sculptor_")
         manifest.update(context="phase 0 of each configuration's standalone three_speed_28s recording",
                         metric_mask="valid task frames before task_finished; excludes phase 99, limits and self collision",
                         contact="box contact, link contact or nonzero tool torque",
                         force="flange-frame damped inverse of J.T from predicted tool torque; "
-                              "Jacobian from recorded EVT geometry; damping=0.02")
+                              f"Jacobian from recorded {robot_name} geometry; damping=0.02")
+    if dvt_reference is not None:
+        manifest.update(normalization="DVT nominal-torque input statistics from standalone unloaded calibrations; "
+                                      "checkpoint feature scaling and output statistics",
+                        dvt_input_torque_stats=dvt_reference)
     if model.config.prediction_hz is not None:
         manifest.update(sample_hz=rate, context_sample_hz=checkpoint["context_sample_hz"],
                         long_history_hz=model.config.long_history_hz)
@@ -323,14 +338,14 @@ def main():
     code = None
     context_path = None
     context_frames = None
-    robot = None if evt else parameters["config"]["robot"]
+    robot = None if suction else parameters["config"]["robot"]
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context("spawn")) as pool:
         for scene, trajectory in tasks:
             output = args.output / scene.directory.name / trajectory.name
             if all(output.with_suffix(suffix).is_file() for suffix in (".npz", ".png", ".json")):
                 report(json.loads(output.with_suffix(".json").read_text()))
                 continue
-            if evt and context_path != scene.contexts["three_speed_28s"]:
+            if suction and context_path != scene.contexts["three_speed_28s"]:
                 context_path = scene.contexts["three_speed_28s"]
                 stats = scene_torque_stats(scene, model.config, checkpoint.get("input_torque_stats"))
                 features, _ = read_calibration(context_path, scene.reach_m, model.config, stats,

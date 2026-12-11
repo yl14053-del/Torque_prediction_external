@@ -124,22 +124,28 @@ def is_evt_run(manifest: dict) -> bool:
             and str(manifest.get("robot", "")).partition(";")[0] == "sculptor_EVT")
 
 
+def is_suction_run(manifest: dict) -> bool:
+    return (manifest.get("format_version") == 4
+            and str(manifest.get("robot", "")).partition(";")[0] in ("sculptor_EVT", "sculptor_DVT"))
+
+
 def collector_robot(manifest: dict) -> dict:
-    if is_evt_run(manifest):
-        return {"model_type": "sculptor_EVT", "reach_m": EVT_POSITION_SCALE_M}
+    if is_suction_run(manifest):
+        # Both Sculptor arms share the position scale used by the EVT checkpoint.
+        return {"model_type": manifest["robot"].partition(";")[0], "reach_m": EVT_POSITION_SCALE_M}
     return manifest["config"]["robot"]
 
 
 def read_scenes(run: Path, reach_override: float | None, *, normalize_inputs: bool = False) -> list[Scene]:
     manifest = json.loads((run / "parameters.json").read_text())
     version = manifest.get("format_version")
-    evt = is_evt_run(manifest)
+    suction = is_suction_run(manifest)
     robot = collector_robot(manifest)
-    sample_hz = manifest["settings"]["SAMPLE_HZ"] if evt else manifest["config"]["sim"]["sample_hz"]
+    sample_hz = manifest["settings"]["SAMPLE_HZ"] if suction else manifest["config"]["sim"]["sample_hz"]
     reach = arm_reach(robot, reach_override) if normalize_inputs else None
     model_type = robot_type(robot)
     scenes = []
-    if version == 2 or evt:
+    if version == 2 or suction:
         for config_id in manifest["config_ids"]:
             folder = run / config_id
             robot_config = json.loads((folder / "robot_config.json").read_text())

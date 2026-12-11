@@ -8,3 +8,4 @@ dist/
 MUJOCO_LOG.TXT
 /sim_data/
 /runs/
+/real_data/

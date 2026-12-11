@@ -1,0 +1,411 @@
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 138
+    Name: Displays
+    Property Tree Widget:
+      Expanded: ~
+      Splitter Ratio: 0.5
+    Tree Height: 268
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 0.25
+      Class: rviz_default_plugins/Grid
+      Color: 160; 160; 160
+      Enabled: true
+      Line Style:
+        Line Width: 0.029999999329447746
+        Value: Lines
+      Name: Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 24
+      Reference Frame: odom
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Filter (blacklist): ""
+      Filter (whitelist): ""
+      Frame Timeout: 15
+      Frames:
+        All Enabled: true
+        base_link:
+          Value: true
+        base_x_link:
+          Value: true
+        base_y_link:
+          Value: true
+        dpvr_left_controller:
+          Value: true
+        dpvr_right_controller:
+          Value: true
+        dpvr_tracking:
+          Value: true
+        elbow_link:
+          Value: true
+        flange_link:
+          Value: true
+        lower_arm_link:
+          Value: true
+        mast_link:
+          Value: true
+        mast_lidar_link:
+          Value: true
+        odom:
+          Value: true
+        cam_chassis_front_link:
+          Value: true
+        cam_chest_link:
+          Value: true
+        cam_mast_left_link:
+          Value: true
+        cam_mast_rear_link:
+          Value: true
+        cam_mast_right_link:
+          Value: true
+        cam_mast_side_left_link:
+          Value: true
+        cam_mast_side_right_link:
+          Value: true
+        cam_suction_bottom_link:
+          Value: true
+        cam_suction_top_link:
+          Value: true
+        suction_cup_link:
+          Value: true
+        shoulder_link:
+          Value: true
+        solenoid_valve_link:
+          Value: true
+        upper_arm_link:
+          Value: true
+        wheel_bl_p_link:
+          Value: true
+        wheel_bl_y_link:
+          Value: true
+        wheel_br_p_link:
+          Value: true
+        wheel_br_y_link:
+          Value: true
+        wheel_fl_p_link:
+          Value: true
+        wheel_fl_y_link:
+          Value: true
+        wheel_fr_p_link:
+          Value: true
+        wheel_fr_y_link:
+          Value: true
+        wrist_link:
+          Value: true
+      Marker Scale: 0.1599999964237213
+      Name: TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: false
+      Tree:
+        odom:
+          base_x_link:
+            base_y_link:
+              base_link:
+                shoulder_link:
+                  upper_arm_link:
+                    elbow_link:
+                      lower_arm_link:
+                        wrist_link:
+                          flange_link:
+                            solenoid_valve_link: {}
+                            suction_cup_link: {}
+                            cam_suction_bottom_link: {}
+                            cam_suction_top_link: {}
+                  mast_link:
+                    cam_mast_left_link: {}
+                    mast_lidar_link: {}
+                    cam_mast_right_link: {}
+                    cam_mast_side_left_link: {}
+                    cam_mast_side_right_link: {}
+                    cam_mast_rear_link: {}
+                  cam_chest_link: {}
+                wheel_fl_y_link:
+                  wheel_fl_p_link: {}
+                wheel_bl_y_link:
+                  wheel_bl_p_link: {}
+                wheel_br_y_link:
+                  wheel_br_p_link: {}
+                wheel_fr_y_link:
+                  wheel_fr_p_link: {}
+                cam_chassis_front_link: {}
+          dpvr_tracking:
+            dpvr_left_controller: {}
+            dpvr_right_controller: {}
+      Update Interval: 0
+      Value: true
+    - Alpha: 1
+      Class: rviz_default_plugins/RobotModel
+      Collision Enabled: false
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /sculptor/robot_description
+      Enabled: true
+      Links:
+        All Links Enabled: true
+        Expand Joint Details: false
+        Expand Link Details: false
+        Expand Tree: false
+        Link Tree Style: Links in Alphabetic Order
+        base_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        base_x_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        base_y_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        elbow_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        flange_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        lower_arm_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        mast_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        mast_lidar_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        odom:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        cam_chassis_front_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_chest_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_mast_left_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_mast_rear_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_mast_right_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_mast_side_left_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_mast_side_right_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_suction_bottom_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        cam_suction_top_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        suction_cup_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        shoulder_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        solenoid_valve_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        upper_arm_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_bl_p_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_bl_y_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_br_p_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_br_y_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_fl_p_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_fl_y_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_fr_p_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wheel_fr_y_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        wrist_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+      Mass Properties:
+        Inertia: false
+        Mass: false
+      Name: Sculptor
+      TF Prefix: ""
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Collision Geometry
+      Namespaces:
+        base_box: true
+        blocked_preview_conveyor_box: true
+        conveyor_box: true
+        current_boxes: true
+        current_capsules: true
+        workspace_box: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /sculptor/collision/markers
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: DPVR Controllers
+      Namespaces:
+        vr_left_axes: true
+        vr_left_body: true
+        vr_right_axes: true
+        vr_right_body: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /sculptor/vr/markers
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 248; 249; 250
+    Fixed Frame: odom
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 3.2415339946746826
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.6499999761581421
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 0.7349997162818909
+      Target Frame: odom
+      Value: Orbit (rviz_default_plugins)
+      Yaw: 1.9750018119812012
+    Saved: ~
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 1782
+  Hide Left Dock: false
+  Hide Right Dock: false
+  QMainWindow State: 000000ff00000000fd0000000100000000000001f400000786fc0200000002fb000000100044006900730070006c0061007900730000000070000007860000018600fffffffb0000000a0056006900650077007300000004c2000003340000013800ffffff000007630000069d00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730000000000ffffffff0000000000000000
+  Views:
+    collapsed: false
+  Width: 1891
+  X: 164
+  Y: 64

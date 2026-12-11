@@ -11,7 +11,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from torque_estimation.data import (
-    arm_reach, collector_robot, gravity_direction, is_evt_run, model_features, read_calibration, sample_context,
+    arm_reach, collector_robot, gravity_direction, is_suction_run, model_features, read_calibration, sample_context,
     task_masks,
 )
 from torque_estimation.history import batched_history_window, prediction_frame_indices
@@ -63,9 +63,9 @@ def main():
     trajectory = args.trajectory.resolve()
     run = next((p for p in trajectory.parents if (p / "parameters.json").is_file()), None)
     manifest = json.loads((run / "parameters.json").read_text()) if run is not None else None
-    evt = manifest is not None and is_evt_run(manifest)
+    suction = manifest is not None and is_suction_run(manifest)
     context_file = args.context_file
-    if evt and context_file is None:
+    if suction and context_file is None:
         context_file = trajectory.parent.parent / "contexts/three_speed_28s.npz"
     reach = None
     torque_stats = None
@@ -129,7 +129,7 @@ def main():
         rated = torch.as_tensor(data["tau_max"], dtype=torch.float32)
         nominal = torch.as_tensor(data["tau_rigid_nominal"][frames], dtype=torch.float32)[None]
         gravity = torch.from_numpy(gravity_direction(data))[None]
-        if evt:
+        if suction:
             valid, contact = task_masks(data, data["task_phase"], int(frames[first]))
             masks = dict(valid_mask=valid[frames[first:]], contact_mask=contact[frames[first:]])
     if context_file:
@@ -173,7 +173,7 @@ def main():
     if probabilities:
         values.update(task_state_outputs(torch.cat(probabilities).numpy()))
     frame = frames[first:]
-    if evt:
+    if suction:
         with np.load(args.trajectory, allow_pickle=False) as data:
             wrench, sigma_min = predict_flange_wrench(data, frame, values["tau_ext_tool"])
         values.update(wrench_tool_flange=wrench, jacobian_scaled_sigma_min=sigma_min)

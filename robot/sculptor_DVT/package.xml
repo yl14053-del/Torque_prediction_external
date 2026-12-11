@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!--
+  文件名称：package.xml
+  作者：李佳欣
+  创建时间：2026-07-28 20:58:00 CST
+  功能说明：声明 Sculptor 机器人模型描述包的元信息和 ament_cmake 构建类型。
+-->
+<package format="3">
+  <name>sculptor_description</name>
+  <version>0.1.0</version>
+  <description>Sculptor 单臂小车机器人模型描述包。</description>
+
+  <maintainer email="jiaxin.li@seen-e.com">Sculptor Team</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

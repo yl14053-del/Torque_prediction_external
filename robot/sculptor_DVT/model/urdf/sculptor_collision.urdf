@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DVT 1208 collision bodies; front and chest camera frames aligned to runtime. -->
+<robot name="sculptor_dvt_1208_collision">
+  <link name="base_link">
+    <collision name="base_link">
+      <origin xyz="0 0 0.074999999999999997" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/base_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_1">
+      <origin xyz="0.51365241408348083 0.27965366840362549 0.55565929114818569" rpy="3.1415926535897913 -1.5402846860450818 -1.2753138663421459" />
+      <geometry>
+        <cylinder radius="1e-06" length="5.9611150246344665e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_2">
+      <origin xyz="0.51407188177108765 0.27837778627872467 0.55561338067054744" rpy="-5.5511151231257827e-15 -1.5320706029275182 -1.2249217669576498" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.465253442001857e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_3">
+      <origin xyz="0.51420927047729492 0.27800324559211731 0.55559743642807002" rpy="-4.4408920985006262e-16 -1.5296263304943836 -1.2091895892557307" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4639027322724272e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_4">
+      <origin xyz="0.51422354578971863 0.27796557545661926 0.55559576749801631" rpy="3.1415926535897922 -1.5281328266303755 -1.2036224929766766" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.0765252129693935e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_5">
+      <origin xyz="0.51429775357246399 0.27777312695980072 0.55558696091175075" rpy="2.2204460492503131e-16 -1.5266681306478371 -1.1988930443247074" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.1230200524118926e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_6">
+      <origin xyz="0.51428058743476868 0.27781711518764496 0.55558900237083431" rpy="3.1415926535897918 -1.5266055046678704 -1.1943956489632961" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.1607848675179122e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_7">
+      <origin xyz="0.51423561573028564 0.27793368697166443 0.5555943518877029" rpy="-2.7755575615628914e-15 -1.528468106624397 -1.199278471648185" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.467005195486103e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_8">
+      <origin xyz="0.51423114538192749 0.27794517576694489 0.55559487342834468" rpy="-1.3322676295501878e-15 -1.5303383526546623 -1.2208046951934652" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.507205626504384e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_9">
+      <origin xyz="0.51385992765426636 0.2789970189332962 0.55563710331916805" rpy="5.5511151231257827e-16 -1.5371380130516701 -1.2511161628147369" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.190175783324938e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_10">
+      <origin xyz="0.51360976696014404 0.27979516983032227 0.55566370189189906" rpy="3.141592653589786 -1.5413869308810053 -1.2785622297141457" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.941169339946564e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_11">
+      <origin xyz="0.51360809803009033 0.27980051934719086 0.55566389560699458" rpy="-3.9968028886505635e-15 -1.5419970841205195 -1.283593358119238" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4859355212008726e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_12">
+      <origin xyz="0.51361089944839478 0.27979141473770142 0.55566358268260951" rpy="3.1415926535897927 -1.541181431130854 -1.2784192871780262" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.725960877672427e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_13">
+      <origin xyz="0.51357826590538025 0.27990038692951202 0.55566696524620052" rpy="-3.1415926535897918 -1.5428209438630196 -1.2858574712028674" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.68995457136267e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_14">
+      <origin xyz="0.51359641551971436 0.2798394113779068 0.55566510260105129" rpy="3.1415926535897913 -1.5408666928430221 -1.2842718162475562" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4917374540982242e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_15">
+      <origin xyz="0.51356816291809082 0.27993479371070862 0.5556679785251617" rpy="-1.5543122344752192e-15 -1.5420301812283232 -1.2839329772722168" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4887926424240633e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_16">
+      <origin xyz="0.51356714963912964 0.27993816137313843 0.55566809773445125" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="1.6915877972827757e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_17">
+      <origin xyz="0.51356589794158936 0.27994245290756226 0.5556682169437408" rpy="3.1415926535897918 -1.5420301812283232 -1.2839329772722166" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4887926424240633e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_18">
+      <origin xyz="0.51356351375579834 0.27995052933692932 0.5556684702634811" rpy="-3.219646771412954e-15 -1.5415023953840539 -1.283857573864124" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.173751400124446e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_19">
+      <origin xyz="0.51367902755737305 0.27956677973270416 0.55565650463104244" rpy="2.55351295663786e-15 -1.539696578017276 -1.2707725703159807" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.302247034102068e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_20">
+      <origin xyz="0.51367902755737305 0.27956677973270416 0.55565650463104244" rpy="2.55351295663786e-15 -1.539696578017276 -1.2707725703159807" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.302247034102068e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_21">
+      <origin xyz="0.51367652416229248 0.27957496047019958 0.55565675795078273" rpy="-2.9976021664879227e-15 -1.5407083355655977 -1.2726514401576319" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4786375433430857e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_22">
+      <origin xyz="0.51367652416229248 0.27957496047019958 0.55565675795078273" rpy="-2.9976021664879227e-15 -1.5407083355655977 -1.2726514401576319" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4786375433430857e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_23">
+      <origin xyz="0.51369559764862061 0.27951304614543915 0.55565474629402156" rpy="-5.1070259132757201e-15 -1.5394695618159202 -1.2722973952087122" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.475881787913456e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_24">
+      <origin xyz="0.51369470357894897 0.27951577305793762 0.55565486550331111" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="1.7156387469090904e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_25">
+      <origin xyz="0.51370948553085327 0.27946805953979492 0.55565328598022456" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="1.953998281449427e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_26">
+      <origin xyz="0.51370733976364136 0.2794748991727829 0.55565349459648128" rpy="-3.1415926535897909 -1.5394422393991734 -1.2669759376796086" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4737267161912294e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_27">
+      <origin xyz="0.51370733976364136 0.2794748991727829 0.55565349459648128" rpy="-3.1415926535897909 -1.5394422393991734 -1.2669759376796086" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4737267161912294e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_28">
+      <origin xyz="0.51362216472625732 0.27975356578826904 0.55566243529319759" rpy="-3.1415926535897922 -1.5402638527286849 -1.276414138419355" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.3449705648888082e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_29">
+      <origin xyz="0.51362687349319458 0.27973794937133789 0.55566194355487819" rpy="-3.1415926535897905 -1.5408044490854482 -1.2786498772539572" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.486571912555075e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_30">
+      <origin xyz="0.51355546712875366 0.27997784316539764 0.55566928982734676" rpy="3.1415926535897931 -1.5415706899985069 -1.2842980729402731" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.8974113376664986e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_31">
+      <origin xyz="0.51355546712875366 0.27997784316539764 0.55566928982734676" rpy="3.1415926535897931 -1.5415706899985069 -1.2842980729402731" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.8974113376664986e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_32">
+      <origin xyz="0.51356112957000732 0.27995862066745758 0.5556687086820602" rpy="3.1415926535897896 -1.5407978210732105 -1.283593358119238" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.486023124068917e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_33">
+      <origin xyz="0.51356112957000732 0.27995862066745758 0.5556687086820602" rpy="3.1415926535897896 -1.5407978210732105 -1.283593358119238" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.486023124068917e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_34">
+      <origin xyz="0.51356703042984009 0.27993862330913544 0.55566809773445125" rpy="3.1415926535897922 -1.541768629368081 -1.2837719733050781" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.2878557272354604e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_35">
+      <origin xyz="0.51356703042984009 0.27993862330913544 0.55566809773445125" rpy="3.1415926535897922 -1.541768629368081 -1.2837719733050781" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.2878557272354604e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_36">
+      <origin xyz="0.51368826627731323 0.2795366644859314 0.55565552115440364" rpy="3.1415926535897931 -1.5394782671952281 -1.2673364153550748" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4765692198678405e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_37">
+      <origin xyz="0.51368826627731323 0.2795366644859314 0.55565552115440364" rpy="3.1415926535897931 -1.5394782671952281 -1.2673364153550748" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4765692198678405e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_38">
+      <origin xyz="0.51369333267211914 0.27952033281326294 0.55565498471260066" rpy="3.1415926535897913 -1.539505586259085 -1.2726514401576328" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4787289904409247e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_39">
+      <origin xyz="0.51407188177108765 0.27837778627872467 0.55561338067054744" rpy="-5.5511151231257827e-15 -1.5320706029275182 -1.2249217669576498" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.465253442001857e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_40">
+      <origin xyz="0.51428455114364624 0.2778070867061615 0.5555885255336761" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="1.699923204813004e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_41">
+      <origin xyz="0.51428627967834473 0.27780255675315857 0.55558833181858058" rpy="1.6653345369377348e-15 -1.5288357426941561 -1.19934402822342" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.2044077555539296e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_42">
+      <origin xyz="0.51423543691635132 0.27793341875076294 0.55559436678886409" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="1.921113929421746e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_43">
+      <origin xyz="0.51423114538192749 0.27794517576694489 0.55559487342834468" rpy="-1.3322676295501878e-15 -1.5303383526546623 -1.2208046951934652" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.507205626504384e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_44">
+      <origin xyz="0.5140690803527832 0.27838563919067383 0.55561370849609371" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="1.1492212531576246e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_45">
+      <origin xyz="0.51406297087669373 0.27840261161327362 0.55561439394950862" rpy="-3.1415926535897922 -1.5326559544034748 -1.2286814770328469" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.753558436405162e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_46">
+      <origin xyz="0.51385462284088135 0.27901268005371094 0.5556376993656158" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="7.838429661133109e-06" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_47">
+      <origin xyz="0.51381117105484009 0.27914641797542572 0.55564240813255306" rpy="-3.1415926535897887 -1.5367074881262404 -1.2528651202611849" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.199234702346137e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_48">
+      <origin xyz="0.51370877027511597 0.27947035431861877 0.55565334558486934" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="7.601640763097357e-06" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_49">
+      <origin xyz="0.51371395587921143 0.27945378422737122 0.55565280914306636" rpy="-3.1415926535897918 -1.5389306221942158 -1.2673172108074415" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.9952987349284902e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_50">
+      <origin xyz="0.51371359825134277 0.27945493161678314 0.55565283894538875" rpy="2.7755575615628914e-15 -1.5394565479885298 -1.2674164089554187" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.23573325999978e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_51">
+      <origin xyz="0.51371359825134277 0.27945493161678314 0.55565283894538875" rpy="-3.1415926535897905 -1.5394565479885298 -1.2674164089554185" />
+      <geometry>
+        <cylinder radius="1e-06" length="3.23573325999978e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_52">
+      <origin xyz="0.51360338926315308 0.27981618046760559 0.55566437244415279" rpy="-2.9976021664879227e-15 -1.5405296557260606 -1.2737813488588134" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.3655402504892307e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_1_53">
+      <origin xyz="0.51360338926315308 0.27981618046760559 0.55566437244415279" rpy="3.1415926535897922 -1.5405296557260606 -1.2737813488588152" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.3655402504892307e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_54">
+      <origin xyz="0.51358938217163086 0.27986326813697815 0.55566583275794978" rpy="-1.5543122344752192e-15 -1.5420301812283232 -1.2839329772722168" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4887926424240633e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_55">
+      <origin xyz="0.5135846734046936 0.27987898886203766 0.55566630959510799" rpy="1.1102230246251565e-15 -1.5407110496815988 -1.2756162730385796" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.3797864673895533e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_1_2_56">
+      <origin xyz="0.51357531547546387 0.27991044521331787 0.55566726326942439" rpy="3.3306690738754696e-16 -1.5423335074163513 -1.285066221827444" />
+      <geometry>
+        <cylinder radius="1e-06" length="4.190811563780342e-05" />
+      </geometry>
+    </collision>
+    <collision name="base_link_sliver_0_2_57">
+      <origin xyz="0.51356589794158936 0.27994245290756226 0.5556682169437408" rpy="-1.5543122344752192e-15 -1.5420301812283232 -1.2839329772722168" />
+      <geometry>
+        <cylinder radius="1e-06" length="2.4887926424240633e-05" />
+      </geometry>
+    </collision>
+    <collision name="right_front_radar">
+      <origin xyz="0.49299999999999999 -0.33500000000000002 0.151202" rpy="-3.1415853071795863 -2.2204460492503131e-16 -0.7854000000000001" />
+      <geometry>
+        <mesh filename="../meshes/right_front_radar.STL" />
+      </geometry>
+    </collision>
+    <collision name="left_rear_radar">
+      <origin xyz="-0.49299999999999999 0.33500000000000002 0.151202" rpy="-3.1415853071795863 2.2204460492503131e-16 2.3561999999999999" />
+      <geometry>
+        <mesh filename="../meshes/left_rear_radar.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="shoulder_link">
+    <collision name="shoulder_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/shoulder_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elfin_joint1" type="revolute">
+    <origin xyz="0 0 0.58999999999999997" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="shoulder_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="4.0" />
+  </joint>
+  <link name="upper_arm_link">
+    <collision name="upper_arm_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/upper_arm_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elfin_joint2" type="revolute">
+    <origin xyz="0.16 0 0.40999999999999998" rpy="0 0 0" />
+    <parent link="shoulder_link" />
+    <child link="upper_arm_link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.0" upper="2.0944" effort="0" velocity="3.996" />
+  </joint>
+  <link name="elbow_link">
+    <collision name="elbow_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/elbow_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elfin_joint3" type="revolute">
+    <origin xyz="0 0 0.78000000000000003" rpy="0 0 0" />
+    <parent link="upper_arm_link" />
+    <child link="elbow_link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.05" upper="2.8274" effort="0" velocity="3.996" />
+  </joint>
+  <link name="lower_arm_link">
+    <collision name="lower_arm_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/lower_arm_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elfin_joint4" type="revolute">
+    <origin xyz="-0.14999999999999999 0 0.78000000000000003" rpy="0 0 0" />
+    <parent link="elbow_link" />
+    <child link="lower_arm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="3.996" />
+  </joint>
+  <link name="wrist_link">
+    <collision name="wrist_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/wrist_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elfin_joint5" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="lower_arm_link" />
+    <child link="wrist_link" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.658" upper="1.6" effort="0" velocity="3.996" />
+  </joint>
+  <link name="flange_link">
+    <collision name="flange_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/flange_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elfin_joint6" type="revolute">
+    <origin xyz="0 0 0.23530000000000001" rpy="0 0 0" />
+    <parent link="wrist_link" />
+    <child link="flange_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.8" upper="2.05" effort="0" velocity="3.996" />
+  </joint>
+  <link name="solenoid_valve_link">
+    <collision name="solenoid_valve_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/solenoid_valve_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="solenoid_valve_joint" type="fixed">
+    <origin xyz="-0.058236378146345302 0.224065089961237 0.031196467337224899" rpy="-2.1684043449710089e-19 -6.0661453810562094e-05 0.0030852666657934609" />
+    <parent link="flange_link" />
+    <child link="solenoid_valve_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="suction_cup_link">
+    <collision name="suction_cup_Link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/suction_cup_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="suction_cup_joint" type="fixed">
+    <origin xyz="0 0 0.054699999999999999" rpy="0 0 0" />
+    <parent link="flange_link" />
+    <child link="suction_cup_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_suction_bottom_link">
+    <collision name="cam_suction_bottom_link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/cam_suction_bottom_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cam_suction_bottom_link" type="fixed">
+    <origin xyz="0.16661000000000001 0 0.041910000000000003" rpy="0 0 -1.5707999999999993" />
+    <parent link="flange_link" />
+    <child link="cam_suction_bottom_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_suction_top_link">
+    <collision name="cam_suction_top_link">
+      <origin xyz="0 0 0" rpy="0 0 3.1415926535897931" />
+      <geometry>
+        <mesh filename="../meshes/cam_suction_top_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cam_suction_top_link" type="fixed">
+    <origin xyz="-0.16642999999999999 0 0.041889999999999997" rpy="0 0 -1.5707926535897934" />
+    <parent link="flange_link" />
+    <child link="cam_suction_top_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_chest_link">
+    <collision name="cam_chest_link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/cam_chest_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cam_chest_link" type="fixed">
+    <origin xyz="0.215 0 0.18" rpy="-1.5708 0 -1.5708" />
+    <parent link="shoulder_link" />
+    <child link="cam_chest_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="mast_link">
+    <collision name="mast_link">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/mast_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="cam_mast_left_link">
+      <origin xyz="0.058948 0.050000000000000003 1.1405000000000001" rpy="-2.0943999999999998 0 -1.5708" />
+      <geometry>
+        <mesh filename="../meshes/cam_mast_left_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="cam_mast_right_link">
+      <origin xyz="0.058948 -0.050000000000000003 1.1405000000000001" rpy="-2.0943999999999998 0 -1.5708" />
+      <geometry>
+        <mesh filename="../meshes/cam_mast_right_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="cam_mast_side_left_link">
+      <origin xyz="0 0.059813999999999999 1.1399999999999999" rpy="-2.0943999999999994 0 0" />
+      <geometry>
+        <mesh filename="../meshes/cam_mast_side_left_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="cam_mast_side_right_link">
+      <origin xyz="0 -0.059813999999999999 1.1399999999999999" rpy="-2.0943999999999998 0 -3.1415853071795863" />
+      <geometry>
+        <mesh filename="../meshes/cam_mast_side_right_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="cam_mast_rear_link">
+      <origin xyz="-0.060679999999999998 0 1.1395" rpy="-2.0944000000000003 0 1.5707999999999998" />
+      <geometry>
+        <mesh filename="../meshes/cam_mast_rear_link.STL" />
+      </geometry>
+    </collision>
+    <collision name="mast_lidar_link">
+      <origin xyz="0 0 1.1115999999999999" rpy="3.1415853071795867 0 1.5708000000000002" />
+      <geometry>
+        <mesh filename="../meshes/mast_lidar_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="perception_neck_y" type="fixed">
+    <origin xyz="0 0.2205 0.29609999999999997" rpy="0 0 0" />
+    <parent link="shoulder_link" />
+    <child link="mast_link" />
+  </joint>
+  <link name="wheel_fl_y_link">
+    <collision name="wheel_fl_y_Link_all_angles">
+      <origin xyz="0 0 0.028543410822749138" />
+      <geometry>
+        <cylinder radius="0.09022095456802234" length="0.18103932416763496" />
+      </geometry>
+    </collision>
+    <collision name="wheel_fl_p_Link_all_angles">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.07908259199600269" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_fl_y" type="fixed">
+    <origin xyz="0.34000000000000002 0.25600000000000001 0.074999999999999997" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="wheel_fl_y_link" />
+  </joint>
+  <link name="wheel_bl_y_link">
+    <collision name="wheel_bl_y_Link_all_angles">
+      <origin xyz="0 0 0.028543410822749138" />
+      <geometry>
+        <cylinder radius="0.09022095456802234" length="0.18103932416763496" />
+      </geometry>
+    </collision>
+    <collision name="wheel_bl_p_Link_all_angles">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.07908259199600269" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_bl_y" type="fixed">
+    <origin xyz="-0.34000000000000002 0.25600000000000001 0.074999999999999997" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="wheel_bl_y_link" />
+  </joint>
+  <link name="wheel_br_y_link">
+    <collision name="wheel_br_y_Link_all_angles">
+      <origin xyz="0 0 0.028543410822749138" />
+      <geometry>
+        <cylinder radius="0.09022095456802234" length="0.18103932416763496" />
+      </geometry>
+    </collision>
+    <collision name="wheel_br_p_Link_all_angles">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.07908258898749418" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_br_y" type="fixed">
+    <origin xyz="-0.34000000000000002 -0.25600000000000001 0.074999999999999997" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="wheel_br_y_link" />
+  </joint>
+  <link name="wheel_fr_y_link">
+    <collision name="wheel_fr_y_Link_all_angles">
+      <origin xyz="0 0 0.028543410822749138" />
+      <geometry>
+        <cylinder radius="0.09022095456802234" length="0.18103932416763496" />
+      </geometry>
+    </collision>
+    <collision name="wheel_fr_p_Link_all_angles">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <sphere radius="0.07908258653219757" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_fr_y" type="fixed">
+    <origin xyz="0.34000000000000002 -0.25600000000000001 0.074999999999999997" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="wheel_fr_y_link" />
+  </joint>
+  <link name="cam_chassis_front_link" />
+  <joint name="cam_chassis_front_joint" type="fixed">
+    <origin xyz="0.57499999999999996 0 0.48199999999999998" rpy="-1.5707963267948966 0 -1.5707963267948966" />
+    <parent link="base_link" />
+    <child link="cam_chassis_front_link" />
+  </joint>
+  <link name="cam_mast_left_link" />
+  <joint name="cam_mast_left_link" type="fixed">
+    <origin xyz="0.058948 0.05 1.1405" rpy="-2.0944 0 -1.5708" />
+    <parent link="mast_link" />
+    <child link="cam_mast_left_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_mast_right_link" />
+  <joint name="cam_mast_right_link" type="fixed">
+    <origin xyz="0.058948 -0.05 1.1405" rpy="-2.0944 0 -1.5708" />
+    <parent link="mast_link" />
+    <child link="cam_mast_right_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_mast_side_left_link" />
+  <joint name="cam_mast_side_left_link" type="fixed">
+    <origin xyz="0 0.059814 1.14" rpy="-2.0944 0 0" />
+    <parent link="mast_link" />
+    <child link="cam_mast_side_left_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_mast_side_right_link" />
+  <joint name="cam_mast_side_right_link" type="fixed">
+    <origin xyz="0 -0.059814 1.14" rpy="-2.0944 0 3.1416" />
+    <parent link="mast_link" />
+    <child link="cam_mast_side_right_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="cam_mast_rear_link" />
+  <joint name="cam_mast_rear_link" type="fixed">
+    <origin xyz="-0.06068 0 1.1395" rpy="-2.0944 0 1.5708" />
+    <parent link="mast_link" />
+    <child link="cam_mast_rear_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="mast_lidar_link" />
+  <joint name="mast_lidar_link_joint" type="fixed">
+    <origin xyz="0 0 1.1116" rpy="-3.1416 0 1.5708" />
+    <parent link="mast_link" />
+    <child link="mast_lidar_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="right_front_radar" />
+  <joint name="right_front_radar_joint" type="fixed">
+    <origin xyz="0.49299999999999999 -0.33500000000000002 0.151202" rpy="-3.1415853071795863 -2.2204460492503131e-16 -0.7854000000000001" />
+    <parent link="base_link" />
+    <child link="right_front_radar" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="left_rear_radar" />
+  <joint name="left_rear_radar_joint" type="fixed">
+    <origin xyz="-0.49299999999999999 0.33500000000000002 0.151202" rpy="-3.1415853071795863 2.2204460492503131e-16 2.3561999999999999" />
+    <parent link="base_link" />
+    <child link="left_rear_radar" />
+    <axis xyz="0 0 0" />
+  </joint>
+</robot>

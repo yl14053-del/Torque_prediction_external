@@ -1,0 +1,89 @@
+{
+  "model_id": "sculptor-dvt-1208-spheres-1-next-ground",
+  "urdf_path": "urdf/sculptor_spheres.urdf",
+  "base_link_name": "base_link",
+  "arm_joint_names": [
+    "elfin_joint1",
+    "elfin_joint2",
+    "elfin_joint3",
+    "elfin_joint4",
+    "elfin_joint5",
+    "elfin_joint6"
+  ],
+  "allowed_self_collision_pairs": [
+    [
+      "base_link",
+      "shoulder_link"
+    ],
+    [
+      "base_link",
+      "wheel_bl_y_link"
+    ],
+    [
+      "base_link",
+      "wheel_br_y_link"
+    ],
+    [
+      "base_link",
+      "wheel_fl_y_link"
+    ],
+    [
+      "base_link",
+      "wheel_fr_y_link"
+    ],
+    [
+      "shoulder_link",
+      "upper_arm_link"
+    ],
+    [
+      "shoulder_link",
+      "mast_link"
+    ],
+    [
+      "shoulder_link",
+      "cam_chest_link"
+    ],
+    [
+      "upper_arm_link",
+      "elbow_link"
+    ],
+    [
+      "elbow_link",
+      "lower_arm_link"
+    ],
+    [
+      "lower_arm_link",
+      "wrist_link"
+    ],
+    [
+      "wrist_link",
+      "flange_link"
+    ],
+    [
+      "flange_link",
+      "solenoid_valve_link"
+    ],
+    [
+      "flange_link",
+      "cam_suction_bottom_link"
+    ],
+    [
+      "flange_link",
+      "cam_suction_top_link"
+    ],
+    [
+      "flange_link",
+      "suction_cup_link"
+    ],
+    [
+      "solenoid_valve_link",
+      "suction_cup_link"
+    ]
+  ],
+  "allowed_ground_contact_links": [
+    "wheel_bl_y_link",
+    "wheel_br_y_link",
+    "wheel_fl_y_link",
+    "wheel_fr_y_link"
+  ]
+}

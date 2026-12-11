@@ -1,0 +1,89 @@
+[
+  {
+    "name": "holdout_1907",
+    "batch": "holdout",
+    "q": [
+      0.9334546215599366,
+      2.022127475426841,
+      1.7151535205179582,
+      1.487940846087294,
+      -0.9496718636897407,
+      1.6792336234583016
+    ],
+    "within_release_limits": true,
+    "raw": null,
+    "mesh": {
+      "cause": "self_collision",
+      "link": "wrist_link",
+      "other": "wheel_fl_y_link"
+    },
+    "raw_cad_at_zero_wheels": {
+      "name": "holdout_1907",
+      "collision": false,
+      "gap_m": 0.021289297458743774
+    },
+    "raw_cad_with_runtime_wheel_envelopes": {
+      "name": "holdout_1907",
+      "collision": true,
+      "gap_m": 0
+    }
+  },
+  {
+    "name": "holdout_2338",
+    "batch": "holdout",
+    "q": [
+      2.759899106704793,
+      1.8631535091482245,
+      1.664114955798819,
+      -0.856186159064328,
+      -0.32500940843089654,
+      -0.2665406415735607
+    ],
+    "within_release_limits": true,
+    "raw": null,
+    "mesh": {
+      "cause": "self_collision",
+      "link": "flange_link",
+      "other": "wheel_bl_y_link"
+    },
+    "raw_cad_at_zero_wheels": {
+      "name": "holdout_2338",
+      "collision": false,
+      "gap_m": 0.012304282323657358
+    },
+    "raw_cad_with_runtime_wheel_envelopes": {
+      "name": "holdout_2338",
+      "collision": true,
+      "gap_m": 0
+    }
+  },
+  {
+    "name": "holdout_3976",
+    "batch": "holdout",
+    "q": [
+      0.9858634926530985,
+      2.020973383974428,
+      1.8217132306333113,
+      -1.6910339772549878,
+      -0.33657591630127515,
+      -1.0977036484875045
+    ],
+    "within_release_limits": true,
+    "raw": null,
+    "mesh": {
+      "cause": "self_collision",
+      "link": "lower_arm_link",
+      "other": "wheel_fl_y_link"
+    },
+    "raw_cad_at_zero_wheels": {
+      "name": "holdout_3976",
+      "collision": false,
+      "gap_m": 0.018968595642599412
+    },
+    "raw_cad_with_runtime_wheel_envelopes": {
+      "name": "holdout_3976",
+      "collision": true,
+      "gap_m": 0
+    }
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "cad_version": "T261208-D",
+  "cad_urdf_sha256": "948f8a5bcc4d69dff853b0d10f9203d8fcb2fc8d35edbbcf5395c378d7e3fe6c",
+  "baseline_commit": "f2916fb7072226034e01c418e3ddb3338da9c747",
+  "source_urdf_sha256": "ad87563b3cd43c22cb34819e860749cd3f4a39fe0662c4f88987186a407e4e12",
+  "runtime_urdf_sha256": "a5ad90dcbe8beadbab83094d0d4be1fd365a51c8313e3c785e60680d357dc37f",
+  "ik_urdf_sha256": "5294fcdc1a1011cfc46f8a6a2a63ca1f3c1c42c7021b8b4e65c4ed89376e2e04",
+  "ground_offset_m": 0.075,
+  "derived_changes": [
+    "T261208-D arm axes and mounting poses, arm position limits intersected with DVT 1124.",
+    "Valve split from flange by component, combined inertia remains on flange.",
+    "Upper suction camera local Z half-turn compensated in geometry and inertia.",
+    "Ground base_link; fixed mast; planar odom joints in runtime only.",
+    "Collision camera frames aligned to the same ground runtime model."
+  ]
+}

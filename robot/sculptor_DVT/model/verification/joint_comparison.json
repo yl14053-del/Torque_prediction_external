@@ -1,0 +1,1664 @@
+{
+  "shoulder_link": {
+    "cad": {
+      "joint": "shoulder_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0 0 0.515",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "elfin_joint1",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0 0 0.515",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-6.2832",
+        "upper": "6.2832",
+        "effort": "0",
+        "velocity": "4.0"
+      }
+    },
+    "derived": {
+      "joint": "elfin_joint1",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0 0 0.515",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "4.0"
+      }
+    }
+  },
+  "upper_arm_link": {
+    "cad": {
+      "joint": "upper_arm_p",
+      "type": "revolute",
+      "parent": "shoulder_Link",
+      "origin": {
+        "xyz": "0.16 0 0.41",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-1",
+        "upper": "2.15",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "elfin_joint2",
+      "type": "revolute",
+      "parent": "shoulder_link",
+      "origin": {
+        "xyz": "0.16 0 0.41",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-1.3963",
+        "upper": "2.0944",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    },
+    "derived": {
+      "joint": "elfin_joint2",
+      "type": "revolute",
+      "parent": "shoulder_link",
+      "origin": {
+        "xyz": "0.16 0 0.41",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-1.0",
+        "upper": "2.0944",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    }
+  },
+  "elbow_link": {
+    "cad": {
+      "joint": "elbow_p",
+      "type": "revolute",
+      "parent": "upper_arm_Link",
+      "origin": {
+        "xyz": "0 0 0.78",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-1.05",
+        "upper": "2.83",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "elfin_joint3",
+      "type": "revolute",
+      "parent": "upper_arm_link",
+      "origin": {
+        "xyz": "0 0 0.779997490819394",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-1.5708",
+        "upper": "2.8274",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    },
+    "derived": {
+      "joint": "elfin_joint3",
+      "type": "revolute",
+      "parent": "upper_arm_link",
+      "origin": {
+        "xyz": "0 0 0.78",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-1.05",
+        "upper": "2.8274",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    }
+  },
+  "lower_arm_link": {
+    "cad": {
+      "joint": "lower_arm_y",
+      "type": "revolute",
+      "parent": "elbow_Link",
+      "origin": {
+        "xyz": "-0.15 0 0.78",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "elfin_joint4",
+      "type": "revolute",
+      "parent": "elbow_link",
+      "origin": {
+        "xyz": "-0.150000000126898 0 0.780002034048234",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.1852",
+        "upper": "3.1852",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    },
+    "derived": {
+      "joint": "elfin_joint4",
+      "type": "revolute",
+      "parent": "elbow_link",
+      "origin": {
+        "xyz": "-0.15 0 0.78",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    }
+  },
+  "wrist_link": {
+    "cad": {
+      "joint": "wrist_p",
+      "type": "revolute",
+      "parent": "lower_arm_Link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-2.26",
+        "upper": "1.6",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "elfin_joint5",
+      "type": "revolute",
+      "parent": "lower_arm_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-1.658",
+        "upper": "1.658",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    },
+    "derived": {
+      "joint": "elfin_joint5",
+      "type": "revolute",
+      "parent": "lower_arm_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-1.658",
+        "upper": "1.6",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    }
+  },
+  "flange_link": {
+    "cad": {
+      "joint": "flange_y",
+      "type": "revolute",
+      "parent": "wrist_Link",
+      "origin": {
+        "xyz": "0 0 0.2353",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-1.8",
+        "upper": "2.05",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "elfin_joint6",
+      "type": "revolute",
+      "parent": "wrist_link",
+      "origin": {
+        "xyz": "-1.28481329993452E-05 0 0.235299801487054",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "-6.0662E-05 0 1"
+      },
+      "limit": {
+        "lower": "-3.141592653589793",
+        "upper": "3.141592653589793",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    },
+    "derived": {
+      "joint": "elfin_joint6",
+      "type": "revolute",
+      "parent": "wrist_link",
+      "origin": {
+        "xyz": "0 0 0.2353",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-1.8",
+        "upper": "2.05",
+        "effort": "0",
+        "velocity": "3.996"
+      }
+    }
+  },
+  "suction_cup_link": {
+    "cad": {
+      "joint": "suction_cup_Link",
+      "type": "fixed",
+      "parent": "flange_Link",
+      "origin": {
+        "xyz": "0 0 0.0547",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "suction_cup_joint",
+      "type": "fixed",
+      "parent": "flange_link",
+      "origin": {
+        "xyz": "0 0 0.0546999998993565",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "suction_cup_joint",
+      "type": "fixed",
+      "parent": "flange_link",
+      "origin": {
+        "xyz": "0 0 0.0547",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_suction_bottom_link": {
+    "cad": {
+      "joint": "cam_suction_bottom_link",
+      "type": "fixed",
+      "parent": "flange_Link",
+      "origin": {
+        "xyz": "0.16661 0 0.04191",
+        "rpy": "0 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_suction_bottom_link",
+      "type": "fixed",
+      "parent": "flange_link",
+      "origin": {
+        "xyz": "0.166613514788594 -6.28636848026086E-05 0.0419101471436059",
+        "rpy": "6.06617425259443E-05 0 -1.57079632679767"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_suction_bottom_link",
+      "type": "fixed",
+      "parent": "flange_link",
+      "origin": {
+        "xyz": "0.16661 0 0.04191",
+        "rpy": "0 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_suction_top_link": {
+    "cad": {
+      "joint": "cam_suction_top_link",
+      "type": "fixed",
+      "parent": "flange_Link",
+      "origin": {
+        "xyz": "-0.16643 0 0.04189",
+        "rpy": "0 0 1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_suction_top_link",
+      "type": "fixed",
+      "parent": "flange_link",
+      "origin": {
+        "xyz": "-0.16642648443644401 -7.3330592856056596e-05 0.041889944356897399",
+        "rpy": "6.0661742526058049e-05 0 -1.570796326794893"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_suction_top_link",
+      "type": "fixed",
+      "parent": "flange_link",
+      "origin": {
+        "xyz": "-0.16642999999999999 0 0.041889999999999997",
+        "rpy": "0 0 -1.5707926535897934"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "mast_link": {
+    "cad": {
+      "joint": "perception_neck_y",
+      "type": "revolute",
+      "parent": "shoulder_Link",
+      "origin": {
+        "xyz": "0 0.2205 0.2961",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "perception_neck_y",
+      "type": "revolute",
+      "parent": "shoulder_link",
+      "origin": {
+        "xyz": "0 0.2205 0.2961",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "perception_neck_y",
+      "type": "revolute",
+      "parent": "shoulder_link",
+      "origin": {
+        "xyz": "0 0.2205 0.2961",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "cam_mast_left_link": {
+    "cad": {
+      "joint": "cam_mast_left_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0.058948 0.05 1.1405",
+        "rpy": "-2.0944 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_mast_left_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0.0625115544876393 0.0499999885291813 1.16710464514097",
+        "rpy": "-2.09439514665232 0.000391558545069494 -1.57102257674064"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_mast_left_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0.058948 0.05 1.1405",
+        "rpy": "-2.0944 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_mast_right_link": {
+    "cad": {
+      "joint": "cam_mast_right_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0.058948 -0.05 1.1405",
+        "rpy": "-2.0944 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_mast_right_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0.0625115361375523 -0.0500000114707245 1.16710464514097",
+        "rpy": "-2.09439517566116 -0.000503793262288564 -1.57050564509146"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_mast_right_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0.058948 -0.05 1.1405",
+        "rpy": "-2.0944 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_mast_side_left_link": {
+    "cad": {
+      "joint": "cam_mast_side_left_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 0.059814 1.14",
+        "rpy": "-2.0944 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_mast_side_left_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 0.0658787004538507 1.1709341237197",
+        "rpy": "-2.09439527057983 0.000763292476120915 -0.000440870717271485"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_mast_side_left_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 0.059814 1.14",
+        "rpy": "-2.0944 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_mast_side_right_link": {
+    "cad": {
+      "joint": "cam_mast_side_right_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 -0.059814 1.14",
+        "rpy": "-2.0944 0 3.1416"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_mast_side_right_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 -0.0658775773223091 1.1709347721599",
+        "rpy": "-2.09439527057983 0.000763292476088285 3.14115178287254"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_mast_side_right_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 -0.059814 1.14",
+        "rpy": "-2.0944 0 3.1416"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_mast_rear_link": {
+    "cad": {
+      "joint": "cam_mast_rear_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "-0.06068 0 1.1395",
+        "rpy": "-2.0944 0 1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_mast_rear_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "-0.0635872379224983 0 1.16696518274996",
+        "rpy": "-2.0943951023932 0 1.57079618916925"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_mast_rear_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "-0.06068 0 1.1395",
+        "rpy": "-2.0944 0 1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "mast_lidar_link": {
+    "cad": {
+      "joint": "mast_lidar_link",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 0 1.1116",
+        "rpy": "-3.1416 0 1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "mast_lidar_link_joint",
+      "type": "fixed",
+      "parent": "mast_link",
+      "origin": {
+        "xyz": "0 0 1.1116",
+        "rpy": "-3.1416 0 1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "cam_chest_link": {
+    "cad": {
+      "joint": "cam_chest_link",
+      "type": "fixed",
+      "parent": "shoulder_Link",
+      "origin": {
+        "xyz": "0.215 0 0.18",
+        "rpy": "-1.5708 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "cam_chest_link",
+      "type": "fixed",
+      "parent": "shoulder_link",
+      "origin": {
+        "xyz": "0.215 0 0.180001969869743",
+        "rpy": "-1.5707963267949 0 -1.5707963267949"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "cam_chest_link",
+      "type": "fixed",
+      "parent": "shoulder_link",
+      "origin": {
+        "xyz": "0.215 0 0.18",
+        "rpy": "-1.5708 0 -1.5708"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "wheel_fl_y_link": {
+    "cad": {
+      "joint": "wheel_fl_y_Link",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.34 0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_fl_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.34 0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_fl_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.34 0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_fl_p_link": {
+    "cad": {
+      "joint": "wheel_fl_p_Link",
+      "type": "revolute",
+      "parent": "wheel_fl_y_Link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_fl_p",
+      "type": "revolute",
+      "parent": "wheel_fl_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "0",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_fl_p",
+      "type": "revolute",
+      "parent": "wheel_fl_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "0",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_bl_y_link": {
+    "cad": {
+      "joint": "wheel_bl_y_Link",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.34 0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_bl_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.34 0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_bl_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.34 0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_bl_p_link": {
+    "cad": {
+      "joint": "wheel_bl_p_Link",
+      "type": "revolute",
+      "parent": "wheel_bl_y_Link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_bl_p",
+      "type": "revolute",
+      "parent": "wheel_bl_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_bl_p",
+      "type": "revolute",
+      "parent": "wheel_bl_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_br_y_link": {
+    "cad": {
+      "joint": "wheel_br_y_Link",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.34 -0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_br_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.339999999999998 -0.256000000000001 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_br_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.34 -0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_br_p_link": {
+    "cad": {
+      "joint": "wheel_br_p_Link",
+      "type": "revolute",
+      "parent": "wheel_br_y_Link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_br_p",
+      "type": "revolute",
+      "parent": "wheel_br_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_br_p",
+      "type": "revolute",
+      "parent": "wheel_br_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_fr_y_link": {
+    "cad": {
+      "joint": "wheel_fr_y_Link",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.34 -0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_fr_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.340000000000001 -0.255999999999999 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_fr_y",
+      "type": "revolute",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.34 -0.256 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 0 -1"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "wheel_fr_p_link": {
+    "cad": {
+      "joint": "wheel_fr_p_Link",
+      "type": "revolute",
+      "parent": "wheel_fr_y_Link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "previous_release": {
+      "joint": "wheel_fr_p",
+      "type": "revolute",
+      "parent": "wheel_fr_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    },
+    "derived": {
+      "joint": "wheel_fr_p",
+      "type": "revolute",
+      "parent": "wheel_fr_y_link",
+      "origin": {
+        "xyz": "0 0 0",
+        "rpy": "0 0 0"
+      },
+      "axis": {
+        "xyz": "0 -1 0"
+      },
+      "limit": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "0",
+        "velocity": "0"
+      }
+    }
+  },
+  "right_front_radar": {
+    "cad": {
+      "joint": "right front radar_link",
+      "type": "fixed",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.493 -0.335 0.076202",
+        "rpy": "3.1416 0 -0.7854"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "right_front_radar_joint",
+      "type": "fixed",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.493 -0.335 0.076202",
+        "rpy": "3.1416 0 -0.7854"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "right_front_radar_joint",
+      "type": "fixed",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "0.493 -0.335 0.076202",
+        "rpy": "3.1416 0 -0.7854"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "left_rear_radar": {
+    "cad": {
+      "joint": "left_rear_radar_link",
+      "type": "fixed",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.493 0.335 0.076202",
+        "rpy": "3.1416 0 2.3562"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "previous_release": {
+      "joint": "left_rear_radar_joint",
+      "type": "fixed",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.493 0.335 0.076202",
+        "rpy": "3.1416 0 2.3562"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    },
+    "derived": {
+      "joint": "left_rear_radar_joint",
+      "type": "fixed",
+      "parent": "base_link",
+      "origin": {
+        "xyz": "-0.493 0.335 0.076202",
+        "rpy": "3.1416 0 2.3562"
+      },
+      "axis": {
+        "xyz": "0 0 0"
+      },
+      "limit": null
+    }
+  },
+  "solenoid_valve_link": {
+    "source": "two connected components of flange_Link",
+    "derived_origin": {
+      "xyz": "-0.0582363781463453 0.224065089961237 0.0311964673372249",
+      "rpy": "0 -6.06614538105409E-05 0.00308526666579346"
+    },
+    "flange_triangle_indices": [
+      1542,
+      1543,
+      1544,
+      1545,
+      1546,
+      1547,
+      1548,
+      1549,
+      1550,
+      1551,
+      1552,
+      1553,
+      1554,
+      1555,
+      1556,
+      1557,
+      1558,
+      1559,
+      1560,
+      1561,
+      1562,
+      1563,
+      1564,
+      1565,
+      1566,
+      1567,
+      1568,
+      1569,
+      1570,
+      1571,
+      1572,
+      1573,
+      1574,
+      1575,
+      1576,
+      1577,
+      1578,
+      1579,
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595,
+      1596,
+      1597,
+      1598,
+      1599,
+      1600,
+      1601,
+      1602,
+      1603,
+      1604,
+      1605,
+      1606,
+      1607,
+      1608,
+      1609,
+      1610,
+      1611,
+      1612,
+      1613,
+      1614,
+      1615,
+      1616,
+      1617,
+      1618,
+      1619,
+      1620,
+      1621,
+      1622,
+      1623,
+      1624,
+      1625,
+      1626,
+      1627,
+      1628,
+      1629,
+      1630,
+      1631,
+      1632,
+      1633,
+      1634,
+      1635,
+      1636,
+      1637,
+      1638,
+      1639,
+      1640,
+      1641,
+      1642,
+      1643,
+      1644,
+      1645,
+      1646,
+      1647,
+      1648,
+      1649,
+      1650,
+      1651,
+      1652,
+      1653,
+      1654,
+      1655,
+      1656,
+      1657,
+      1658,
+      1659,
+      1660,
+      1661,
+      1662,
+      1663,
+      1664,
+      1665,
+      1666,
+      1667,
+      1668,
+      1669,
+      1670,
+      1671,
+      1672,
+      1673,
+      1674,
+      1675,
+      1676,
+      1677,
+      1678,
+      1679,
+      1680,
+      1681,
+      1682,
+      1683,
+      1684,
+      1685,
+      1686,
+      1687,
+      1688,
+      1689,
+      1690,
+      1691,
+      1692,
+      1693,
+      1694,
+      1695,
+      1696,
+      1697,
+      1698,
+      1699,
+      1700,
+      1701,
+      1702,
+      1703,
+      1704,
+      1705,
+      1706,
+      1707,
+      1708,
+      1709,
+      1710,
+      1711,
+      1712,
+      1713,
+      1714,
+      1715,
+      1716,
+      1717,
+      1718,
+      1719,
+      1720,
+      1721,
+      1722,
+      1723,
+      1724,
+      1725,
+      1726,
+      1727,
+      1728,
+      1729,
+      1730,
+      1731,
+      1732,
+      1733,
+      1734,
+      1735,
+      1736,
+      1737,
+      1738,
+      1739,
+      1740,
+      1741,
+      1742,
+      1743,
+      1744,
+      1745,
+      1746,
+      1747,
+      1748,
+      1749,
+      1750,
+      1751,
+      1752,
+      1753,
+      1754,
+      1755,
+      1756,
+      1757,
+      1758,
+      1759,
+      1760,
+      1761,
+      1762,
+      1763,
+      1764,
+      1765,
+      1766,
+      1767,
+      1768,
+      1769,
+      1770,
+      1771,
+      1772,
+      1773,
+      1774,
+      1775,
+      1776,
+      1777,
+      1778,
+      1779,
+      1780,
+      1781,
+      1782,
+      1783,
+      1784,
+      1785,
+      1786,
+      1787,
+      1788,
+      1789,
+      1790,
+      1791,
+      1792,
+      1793,
+      1794,
+      1795,
+      1796,
+      1797,
+      1798,
+      1799,
+      1800,
+      1801,
+      1802,
+      1803,
+      1804,
+      1805,
+      1806,
+      1807,
+      1808,
+      1809,
+      1810,
+      1811,
+      1812,
+      1813,
+      1814,
+      1815,
+      1816,
+      1817,
+      1818,
+      1819,
+      1820,
+      1821,
+      1822,
+      1823,
+      1824,
+      1825,
+      1826,
+      1827,
+      1828,
+      1829,
+      1830,
+      1831,
+      1832,
+      1833,
+      1834,
+      1835,
+      1836,
+      1837,
+      1838,
+      1839,
+      1840,
+      1841,
+      1842,
+      1843,
+      1844,
+      1845,
+      1846,
+      1847,
+      1848,
+      1849,
+      1850,
+      1851,
+      1852,
+      1853,
+      1854,
+      1855,
+      1856,
+      1857,
+      1858,
+      1859,
+      1860,
+      1861,
+      1862,
+      1863,
+      1864,
+      1865,
+      1866,
+      1867,
+      1868,
+      1869,
+      1870,
+      1871,
+      1872,
+      1873,
+      1874,
+      1875
+    ]
+  }
+}
