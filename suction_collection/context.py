@@ -14,11 +14,15 @@ def context_episode():
     return ep
 
 
+def context_home(ik):
+    return ik.solve(np.array([1.05, 0., 1.05]), down(), np.asarray(C.START_SEED))
+
+
 @lru_cache(maxsize=1)
 def reference():
     m, r = nominal_model()
     ik = IK(m, r)
-    home = ik.solve(np.array([1.05, 0., 1.05]), down(), np.asarray(C.START_SEED))
+    home = context_home(ik)
     a = np.array([.10, .08, -.08, .18, .15, .18])
     b = np.array([-.10, .04, .10, -.12, -.12, .14])
     points = np.array([home, home+a, home-a, home+b, home-b, home])
@@ -55,10 +59,14 @@ def reference():
 
 
 class ContextTask:
-    def __init__(self, ep, ik, checker, r, context_s, context_only):
+    def __init__(self, ep, ik, checker, r, context_s, context_only, *, kind="three_speed"):
         if not context_only or context_s != C.CONTEXT_SECONDS:
             raise ValueError("three-speed context is a separate 28-second record")
-        self.table, self.velocity, self.context = reference()
+        if kind == "dvt_three_speed":
+            from .dvt_trajectory import dvt_reference
+            self.table, self.velocity, self.context = dvt_reference()
+        else:
+            self.table, self.velocity, self.context = reference()
         self.q_start = self.table[0].copy()
         self.q, self.phase, self.k = self.q_start.copy(), -1, 0
         self.finished = self.lifted = self.dropped = False

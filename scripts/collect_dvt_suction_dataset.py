@@ -2,7 +2,8 @@
 """Collect v4 suction data with the Sculptor DVT 1208 simulation model."""
 
 from copy import deepcopy
-from functools import lru_cache
+from dataclasses import asdict
+from functools import lru_cache, partial
 import hashlib
 from pathlib import Path
 import sys
@@ -11,6 +12,9 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from suction_collection import cli, config, model, storage
+from suction_collection.dvt_control import RELATIVE_SPREAD, sample_dvt_robot
+from suction_collection.dvt_trajectory import TRAVEL_TIME_SCALE
+from suction_collection.params import PickPlaceTiming, SuctionTiming
 
 DESCRIPTION = ROOT / "robot/sculptor_DVT/model"
 RUNTIME_URDF = DESCRIPTION / "urdf/sculptor.urdf"
@@ -20,6 +24,10 @@ BODY_NAMES = {"flange_link": "flange_Link", "suction_cup_link": "suction_cup_Lin
 CUP_OFFSET_M = 0.0547
 CUP_LIP_Z_M = 0.0599
 CUP_PITCH_M = 0.0545
+SUCTION_TIMING = SuctionTiming(descent_s=.36, press_s=.25, settle_s=.045, ready_fraction=.95,
+                              ready_hold_s=.035, press_timeout_s=.80, approach_clearance_m=.02)
+PICK_PLACE_TIMING = PickPlaceTiming(lower_time_scale=.55, motion_settle_s=.08, carry_hold_s=.12,
+                                   place_hold_s=.14, release_s=.28, gap_adjustment_s=.50)
 
 _create_run = cli.create_run
 _worker_init = cli._worker_init
@@ -43,9 +51,8 @@ def dvt_xml():
         for mesh in link.findall("visual/geometry/mesh"):
             mesh.set("filename", str(mesh_path(mesh.get("filename"), RUNTIME_URDF)))
         if name == "suction_cup_link":
-            # The shared simulator adds its calibrated compliant pad under the flange.
-            for node in link.findall("visual"):
-                link.remove(node)
+            # Match the DVT model preview and distinguish the cups from the flange.
+            link.find("visual/material/color").set("rgba", "0.071 0.427 0.475 1")
         else:
             for node in collision_links.get(name, ()):
                 node = deepcopy(node)
@@ -86,7 +93,11 @@ def dvt_fingerprint():
 
 
 def create_dvt_run(args):
-    run = _create_run(args)
+    gain_spread = getattr(args, "gain_spread", None)
+    spread = dict(RELATIVE_SPREAD)
+    if gain_spread is not None:
+        spread.update(kpos=gain_spread, kv=gain_spread)
+    run = _create_run(args, config_sampler=partial(sample_dvt_robot, relative_spread=spread))
     path = run / "parameters.json"
     manifest = storage.read_json(path)
     manifest.update(
@@ -95,16 +106,49 @@ def create_dvt_run(args):
             "runtime_urdf": RUNTIME_URDF.relative_to(ROOT).as_posix(),
             "collision_urdf": COLLISION_URDF.relative_to(ROOT).as_posix(),
             "collision": "MuJoCo convex hulls of the DVT collision meshes and the supplied collision primitives",
-            "cup": "DVT 5 by 10 cup positions and lip plane with the shared compliant spherical pad proxy",
+            "cup": "Native DVT 5 by 10 visual array on the compliant pad with spherical contact proxies",
         },
-        simulation_limits="EVT collector control bounds and randomized servo assumptions; not DVT hardware ratings",
+        simulation_limits="Collector torque, velocity, acceleration and jerk bounds used in simulation",
+        controller={
+            "type": "position_velocity_pi",
+            "target": "Kff * qd_cmd + Kpos * (q_cmd - q_sim)",
+            "calibration": "DVT-03 unloaded, DVT_gap_ana results/kinematic/unit_ff.csv and results/delay.csv",
+            "commands": "100 Hz; per-axis delay with 1 kHz constant-acceleration extrapolation",
+            "relative_sampling_spread": spread,
+            "nominal_config_id": manifest["config_ids"][0],
+        },
+        context_kind="dvt_three_speed",
+        arm_travel_time_scale=TRAVEL_TIME_SCALE,
+        suction_timing=asdict(SUCTION_TIMING),
+        pick_place_timing=asdict(PICK_PLACE_TIMING),
+        blend_transfer=bool(getattr(args, "blend_transfer", False)),
+    )
+    if manifest["blend_transfer"] and manifest["layout"] == "flat":
+        manifest["blend_transfer_s"] = 1.25
+    elif manifest["blend_transfer"]:
+        manifest["transfer_policy"] = "continuous arm path and minimum feasible sampled chassis translation"
+        manifest["front_outward_lift"] = True
+    if (mass_floor := getattr(args, "min_payload_kg", None)) is not None:
+        manifest["min_payload_kg"] = mass_floor
+        manifest["settings"]["MASS_MIN"] = mass_floor
+    if (empty_count := getattr(args, "empty_episodes_per_config", None)):
+        manifest["empty_episodes_per_config"] = empty_count
+        manifest["retry_policy"] = ("require successful loaded placement; in blend mode require continuous transfer; "
+                                    "save rejected attempts for resume; pair distinct placements with unloaded replays")
+    for key in ("DELAY_S", "VISCOUS_RANGE", "COULOMB_RANGE", "INTEGRAL_LIMIT_FRAC"):
+        del manifest["settings"][key]
+    for key in list(manifest["settings"]):
+        if key.startswith(("GAIN_DESIGN_", "SERVO_")):
+            del manifest["settings"][key]
+    manifest["fields"]["q_cmd_servo / qd_cmd_servo"] = (
+        "Per-axis delayed arm position and velocity references extrapolated to the physics step"
     )
     storage.write_json(path, manifest)
     for config_id in manifest["config_ids"]:
         path = run / config_id / "robot_config.json"
         robot = storage.read_json(path)
-        robot["gain_design"] = ("min diagonal DVT M over fixed bounded poses, including armature; "
-                                "kp=I*wn^2, kd=2*zeta*wn*I, ki=kp*wn*integral_ratio")
+        robot["gain_design"] = "DVT-03 unloaded position outer loop and velocity PI calibration"
+        robot["effective_delay_s"] = max(robot["params"]["delay_s"])
         storage.write_json(path, robot)
     return run
 
@@ -118,6 +162,7 @@ def configure_dvt():
     config.CUP_LINK_Z = CUP_OFFSET_M
     config.CUP_CONTACT_Z = CUP_LIP_Z_M
     config.PAD_OFFSET = CUP_OFFSET_M + CUP_LIP_Z_M - config.PAD_RADIUS
+    config.CUP_VISUAL_IS_ARRAY = True
     config.PAD_POINTS = tuple((CUP_PITCH_M * (i - 2), CUP_PITCH_M * (j - 4.5))
                               for i in range(5) for j in range(10))
     config.CUP_GRID_X, config.CUP_GRID_Y = (tuple(sorted({point[i] for point in config.PAD_POINTS}))
@@ -135,7 +180,7 @@ def main(argv=None):
         args = ["--output", str(ROOT / "sim_data/dvt_suction_dataset"), *args]
     configure_dvt()
     cli._worker_init = init_dvt_worker
-    return cli.main(args)
+    return cli.main(args, allow_blend_transfer=True)
 
 
 if __name__ == "__main__":

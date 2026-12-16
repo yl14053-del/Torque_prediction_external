@@ -10,15 +10,17 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import mujoco
+import numpy as np
 from . import FORMAT_VERSION, config as C
-from .params import Episode, RobotConfig, child_seed, sample_episode, sample_robot
+from .params import Episode, PickPlaceTiming, SuctionTiming, load_robot_config, child_seed, sample_episode, sample_robot
 from .runner import run_scene
 from .context import context_episode
 from .pose_scene import sample_pose_episode
 from .storage import FIELD_NOTES, compatible_fingerprint, complete, compare_record, fingerprint, read_json, save_record, summary, write_json
+from .unloaded import collect_unloaded_config, replay_unloaded
 
 
-def create_run(args):
+def create_run(args, *, config_sampler=None):
     seed = 0 if args.seed is None else args.seed
     count = args.configs or 100
     now = datetime.now(ZoneInfo("Asia/Shanghai"))
@@ -46,8 +48,9 @@ def create_run(args):
         folder = run/cid
         for sub in ("contexts", "episodes", "attempts"):
             (folder/sub).mkdir(parents=True)
-        robot = sample_robot(child_seed(seed, 0, i))
-        write_json(folder/"robot_config.json", {"config_id": cid, "seed": child_seed(seed, 0, i),
+        config_seed = child_seed(seed, 0, i)
+        robot = sample_robot(config_seed) if config_sampler is None else config_sampler(config_seed, i)
+        write_json(folder/"robot_config.json", {"config_id": cid, "seed": config_seed,
                    "effective_delay_s": robot.delay_steps*C.DT, "params": robot.to_dict(),
                    "gain_design": "min diagonal EVT M over fixed bounded poses, including armature; kp=I*wn^2, kd=2*zeta*wn*I, ki=kp*wn*integral_ratio"})
     return run
@@ -66,7 +69,16 @@ def load_run(run, args=None):
             value = getattr(args, key)
             if value is not None and value != expected:
                 raise ValueError(f"--{key.replace('_', '-')} differs from saved run")
-    robots = [RobotConfig(**read_json(run/cid/"robot_config.json")["params"]) for cid in manifest["config_ids"]]
+        if getattr(args, "blend_transfer", False) and not manifest.get("blend_transfer", False):
+            raise ValueError("--blend-transfer differs from saved run")
+        dvt_checks = {"empty_episodes_per_config": manifest.get("empty_episodes_per_config", 0),
+                      "min_payload_kg": manifest.get("min_payload_kg", C.MASS_MIN),
+                      "gain_spread": manifest.get("controller", {}).get("relative_sampling_spread", {}).get("kpos")}
+        for key, expected in dvt_checks.items():
+            value = getattr(args, key, None)
+            if value is not None and value != expected:
+                raise ValueError(f"--{key.replace('_', '-')} differs from saved run")
+    robots = [load_robot_config(read_json(run/cid/"robot_config.json")["params"]) for cid in manifest["config_ids"]]
     return manifest, robots
 
 
@@ -78,17 +90,38 @@ def worker_run(run):
 
 def task_episode(manifest, config_index, episode_index, attempt):
     seed = child_seed(manifest["seed"], 1, config_index, episode_index, attempt)
+    mass_floor = manifest.get("min_payload_kg", C.MASS_MIN)
     if manifest["layout"] == "flat":
-        return sample_episode(seed, manifest["outcome"], manifest["motion"])
-    grasp = "top" if (episode_index+config_index) % 2 == 0 else "front"
-    height_bin = (episode_index//2+config_index) % 10
-    return sample_pose_episode(seed, manifest["outcome"], manifest["motion"], grasp=grasp,
-                               place_orientation=manifest["place_orientation"], height_bin=height_bin)
+        episode = sample_episode(seed, manifest["outcome"], manifest["motion"], min_mass_kg=mass_floor)
+    else:
+        grasp = "top" if (episode_index+config_index) % 2 == 0 else "front"
+        height_bin = (episode_index//2+config_index) % 10
+        episode = sample_pose_episode(seed, manifest["outcome"], manifest["motion"], grasp=grasp,
+                                      place_orientation=manifest["place_orientation"], height_bin=height_bin,
+                                      min_mass_kg=mass_floor)
+    if (speed_range := manifest.get("arm_travel_time_scale")) is not None:
+        rng = np.random.default_rng(child_seed(seed, 4))
+        episode.arm_travel_time_scale = float(rng.uniform(*speed_range))
+    if (timing := manifest.get("suction_timing")) is not None:
+        episode.suction_timing = SuctionTiming(**timing)
+    if (timing := manifest.get("pick_place_timing")) is not None:
+        episode.pick_place_timing = PickPlaceTiming(**timing)
+    episode.blend_transfer = manifest.get("blend_transfer", False)
+    episode.blend_transfer_s = manifest.get("blend_transfer_s")
+    if episode.layout is not None and episode.layout["grasp"] == "front" and manifest.get("front_outward_lift"):
+        episode.layout["front_outward_lift"] = True
+    return episode
 
 
 def pending_jobs(run, manifest, stage, count, render=False, render_speed=1., max_attempts=30):
     n = len(manifest["config_ids"])
     size = manifest["robots_per_scene"]
+    if stage == "unloaded":
+        for i, cid in enumerate(manifest["config_ids"]):
+            names = range(count, count+manifest["empty_episodes_per_config"])
+            if any(not complete(run/cid/"episodes"/f"episode_{index:05d}") for index in names):
+                yield (str(run), stage, f"{cid}/unloaded", 0, [i], render, render_speed, max_attempts)
+        return
     names = list(manifest["contexts"]) if stage == "contexts" else [f"episode_{i:05d}" for i in range(count)]
     for index, name in enumerate(names):
         for first in range(0, n, size):
@@ -104,6 +137,11 @@ def collect_job(job):
     started = time.monotonic()
     try:
         manifest, bank = worker_run(run_string)
+        if stage == "unloaded":
+            folder = run/manifest["config_ids"][slots[0]]
+            saved, stopped = collect_unloaded_config(folder, manifest, render=render, render_speed=render_speed)
+            return {"ok": not stopped, "record": name, "records": saved, "stopped": stopped,
+                    "wall_s": time.monotonic()-started}
         context = stage == "contexts"
         context_s = manifest["contexts"][name] if context else 0.
         journals = {}
@@ -123,6 +161,15 @@ def collect_job(job):
                 return False
             if not all(r["complete"] for r in meta["robots"]):
                 raise RuntimeError("scene returned an incomplete record")
+            if not context and manifest.get("empty_episodes_per_config"):
+                for robot in meta["robots"]:
+                    if robot["result"] != "placed" or not robot["lifted"]:
+                        raise ValueError(f"loaded placement required, got {robot['result']}")
+                    if manifest.get("blend_transfer") and not any(
+                        event["event"] == "continuous_transfer" for event in robot["events"]
+                    ):
+                        raise ValueError("continuous transfer unavailable for this placement")
+                    robot["payload_mass_kg"] = robot["episode"]["mass"]
             for slot, i in enumerate(indices):
                 cid = manifest["config_ids"][i]
                 save_record(run/cid/stage/name, arrays[slot], {
@@ -176,6 +223,13 @@ def replay(path, render=False, render_speed=1.):
     path = Path(path).resolve().with_suffix(".npz")
     record = read_json(path.with_suffix(".json"))
     manifest, bank = load_run(path.parents[2])
+    if record.get("collection_mode") == "unloaded_replay":
+        actual, meta = replay_unloaded(path.parent/record["source_episode"], render=render, render_speed=render_speed)
+        if meta["stopped_by_user"]:
+            raise ValueError("viewer closed before replay completed")
+        compare_record(path, actual)
+        print(f"Replay PASS: all arrays exactly match {path}", flush=True)
+        return
     robots = [bank[manifest["config_ids"].index(cid)] for cid in record["scene_config_ids"]]
     episodes = [Episode(**data) for data in record["scene_episodes"]]
     arrays, meta = run_scene(episodes, robots, context_s=record["context_s"], context_only=record["context_only"],
@@ -191,9 +245,13 @@ def _worker_init():
     worker_run.cache_clear()
 
 
-def _main(argv=None):
-    parser = argparse.ArgumentParser(description="EVT suction collection: 100 configs x 100 tasks, bounded scenes (v4)")
-    parser.add_argument("--stage", choices=["all", "contexts", "episodes", "replay"], default="all")
+def _main(argv=None, *, allow_blend_transfer=False):
+    robot_name = "DVT" if allow_blend_transfer else "EVT"
+    parser = argparse.ArgumentParser(description=f"{robot_name} suction collection with bounded scenes (v4)")
+    stages = ["all", "contexts", "episodes", "replay"]
+    if allow_blend_transfer:
+        stages.append("unloaded")
+    parser.add_argument("--stage", choices=stages, default="all")
     parser.add_argument("--run", type=Path, help="existing v4 run for resume/append")
     parser.add_argument("--output", type=Path, default=C.ROOT/"sim_data/suction_dataset")
     parser.add_argument("--configs", type=int, help="total independent configurations, default 100")
@@ -205,6 +263,13 @@ def _main(argv=None):
     parser.add_argument("--outcome", choices=["mixed", *C.MIXED_OUTCOMES])
     parser.add_argument("--motion", choices=["mixed", "arm", "base", "combined"])
     parser.add_argument("--layout", choices=["flat", "randomized"], help="default randomized")
+    if allow_blend_transfer:
+        parser.add_argument("--blend-transfer", action="store_true",
+                            help="continuous lift, travel and descent for DVT flat or randomized layouts")
+        parser.add_argument("--empty-episodes-per-config", type=int,
+                            help="matched zero-payload replays per configuration after successful loaded placements")
+        parser.add_argument("--gain-spread", type=float, help="relative uniform sampling spread for Kpos and Kv")
+        parser.add_argument("--min-payload-kg", type=float, help="minimum sampled payload mass in kg")
     parser.add_argument("--place-orientation", choices=["box_upright", "flange_down"], help="default flange_down")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--render-speed", type=float, default=1.)
@@ -226,8 +291,25 @@ def _main(argv=None):
             parser.error("--stage replay requires --replay RECORD")
         replay(args.replay, args.render, args.render_speed)
         return 0
-    if args.stage == "episodes" and args.run is None:
-        parser.error("--stage episodes requires --run RUN")
+    if args.stage in ("episodes", "unloaded") and args.run is None:
+        parser.error(f"--stage {args.stage} requires --run RUN")
+    if args.run is None and allow_blend_transfer:
+        if args.gain_spread is not None and not 0 <= args.gain_spread < 1:
+            parser.error("--gain-spread must be in [0, 1)")
+        cap = C.MASS_MAX if args.layout == "flat" else C.FRONT_MASS_MAX
+        if args.min_payload_kg is not None and not C.MASS_MIN <= args.min_payload_kg <= cap:
+            parser.error(f"--min-payload-kg must be between {C.MASS_MIN} and {cap}")
+        if args.empty_episodes_per_config is not None and not 0 <= args.empty_episodes_per_config <= (args.episodes_per_config or 100):
+            parser.error("--empty-episodes-per-config must be between zero and the number of loaded episodes")
+        if args.empty_episodes_per_config and args.robots_per_scene not in (None, 1):
+            parser.error("matched unloaded episodes require --robots-per-scene 1")
+        if args.empty_episodes_per_config and args.outcome == "forced_drop":
+            parser.error("matched unloaded episodes require successful source placements")
+    if args.run is None and getattr(args, "blend_transfer", False):
+        if args.layout == "flat" and args.motion != "arm":
+            parser.error("flat --blend-transfer requires --motion arm")
+        if args.layout != "flat" and args.outcome != "normal":
+            parser.error("randomized --blend-transfer requires --outcome normal")
     if args.run is None and args.layout == "flat":
         if args.place_orientation == "flange_down":
             parser.error("flange_down requires randomized layout")
@@ -240,14 +322,23 @@ def _main(argv=None):
             raise RuntimeError("another collector is writing this run") from None
         manifest, _ = load_run(run, args)
         count = args.episodes_per_config or manifest["episodes_per_config"]
+        empty_count = manifest.get("empty_episodes_per_config", 0)
+        if empty_count and count != manifest["episodes_per_config"]:
+            raise ValueError("cannot resize paired slots within a run; create another run for a different count")
+        if args.stage == "unloaded" and not empty_count:
+            raise ValueError("this run has no unloaded slots")
         if count < manifest["episodes_per_config"]:
             raise ValueError("cannot reduce the saved episode target; use a new run for a smaller collection")
         manifest["episodes_per_config"] = count
         write_json(run/"parameters.json", manifest)
         worker_run.cache_clear()
-        print(f"Run: {run}\n{len(manifest['config_ids'])} configs x {count} tasks; "
+        task_count = f"({count} loaded + {empty_count} unloaded)" if empty_count else str(count)
+        print(f"Run: {run}\n{len(manifest['config_ids'])} configs x {task_count} tasks; "
               f"at most {manifest['robots_per_scene']} robots/scene x {args.workers} worker(s)", flush=True)
-        stages = ("contexts", "episodes") if args.stage == "all" else (args.stage,)
+        if args.stage == "all":
+            stages = ("contexts", "episodes", "unloaded") if empty_count else ("contexts", "episodes")
+        else:
+            stages = (args.stage,)
         failed = False
         for stage in stages:
             if stage == "episodes":
@@ -274,7 +365,7 @@ def _main(argv=None):
                         stage_failed = failed = True
                         if result.get("traceback"):
                             print(result["traceback"], flush=True)
-                    if time.monotonic()-refreshed >= 10 or not result["ok"]:
+                    if time.monotonic()-refreshed >= (60 if empty_count else 10) or (not empty_count and not result["ok"]):
                         summary(run)
                         refreshed = time.monotonic()
                     if result.get("stopped"):
@@ -290,9 +381,9 @@ def _main(argv=None):
         return int(failed)
 
 
-def main(argv=None):
+def main(argv=None, *, allow_blend_transfer=False):
     try:
-        return _main(argv)
+        return _main(argv, allow_blend_transfer=allow_blend_transfer)
     except KeyboardInterrupt:
         print("\nStopped. Completed records and rejection attempts are preserved; resume with --run.", flush=True)
         return 130

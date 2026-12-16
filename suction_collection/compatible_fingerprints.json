@@ -4,8 +4,66 @@
       "87211db91d709a6d6608f60e35e5bb6ef073a9d22089a4a42f3cc217ae267de4"
     ],
     "14aadaecf1622b56f5e9553b5fef792906f04512a92c7a21e1ba831452c40a52": [
-      "c05856f325bfa5fb588da595f8722ab41591764e816f7be3c1e309cb2fe3a5e0"
+      "c05856f325bfa5fb588da595f8722ab41591764e816f7be3c1e309cb2fe3a5e0",
+      "408543a85c7f199c97d94d1bd9e1bc1f0f106c14a2aa3cf86673ac879fde3798",
+      "2c318785b5a2f52a518cb76aa535fffd939a9917adbc8d20ff4fca9917da150a",
+      "f8098102245d9a1e5dc0302fc8f8a57e8733e06a2ea199374b4dd50eb7d6982e",
+      "e1ebdf075390a9b2c0e7e2dd069a5447164bf50e719dc890cfa45cf4b2bc16aa",
+      "a3fc8dbfbac64cd2da5498beeb960a83c82dad3494da6951ace038597e2d4501",
+      "3c53fa1fccabb371dd624dda35b5d0a66b2aae32e85d4c5ac8051ea11364565c",
+      "55bde6b487acad16e8d65a55eb7114cae8ca8bf8d16912f5c60acf54ceceab0c",
+      "7fa2e382d0dc4e7a19840567c742b83372b3e3e5cf4181211e03e4086499a61c"
+    ],
+    "7b683b1db15c7f5f710c21394e3e0ee96394baa5038c2fc2283ecc596c0308cf": [
+      "d89399ce7cbd93d6f9d68dec3a5307692fee1f554456463d187177439ff1deb8",
+      "c41001a4a00a8e275903d290b4c83ab2da3dd566f5b99db4ecc5b43a79ed8900",
+      "60497a8fed57fbaf6ff04398700a9de236ca8338e0dec6419aee0d8c3dd44acb",
+      "07554b6538af240f6f42b331024a7c9aa500c7c5d927d73ef44f5e847cbf201a",
+      "6204a124e2356aa2961d1445142050ecfa5c831c49bcfd61905d8a318a8c78ca",
+      "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c",
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16",
+      "d212c4206571472b115aeb3eb0a9db2652823cdefb211da11eede04c57915c5f"
+    ],
+    "d89399ce7cbd93d6f9d68dec3a5307692fee1f554456463d187177439ff1deb8": [
+      "c41001a4a00a8e275903d290b4c83ab2da3dd566f5b99db4ecc5b43a79ed8900",
+      "60497a8fed57fbaf6ff04398700a9de236ca8338e0dec6419aee0d8c3dd44acb",
+      "07554b6538af240f6f42b331024a7c9aa500c7c5d927d73ef44f5e847cbf201a",
+      "6204a124e2356aa2961d1445142050ecfa5c831c49bcfd61905d8a318a8c78ca",
+      "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c",
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16",
+      "d212c4206571472b115aeb3eb0a9db2652823cdefb211da11eede04c57915c5f"
+    ],
+    "c41001a4a00a8e275903d290b4c83ab2da3dd566f5b99db4ecc5b43a79ed8900": [
+      "60497a8fed57fbaf6ff04398700a9de236ca8338e0dec6419aee0d8c3dd44acb",
+      "07554b6538af240f6f42b331024a7c9aa500c7c5d927d73ef44f5e847cbf201a",
+      "6204a124e2356aa2961d1445142050ecfa5c831c49bcfd61905d8a318a8c78ca",
+      "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c",
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16"
+    ],
+    "60497a8fed57fbaf6ff04398700a9de236ca8338e0dec6419aee0d8c3dd44acb": [
+      "07554b6538af240f6f42b331024a7c9aa500c7c5d927d73ef44f5e847cbf201a",
+      "6204a124e2356aa2961d1445142050ecfa5c831c49bcfd61905d8a318a8c78ca",
+      "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c",
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16"
+    ],
+    "07554b6538af240f6f42b331024a7c9aa500c7c5d927d73ef44f5e847cbf201a": [
+      "6204a124e2356aa2961d1445142050ecfa5c831c49bcfd61905d8a318a8c78ca",
+      "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c",
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16"
+    ],
+    "6204a124e2356aa2961d1445142050ecfa5c831c49bcfd61905d8a318a8c78ca": [
+      "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c",
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16"
+    ],
+    "ac7bfefa8a49e032d77184943d25250f09b53470687ba51a95dc4299824f670c": [
+      "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16"
+    ],
+    "c60fc9dc9ccbd1f5d5d77f7bf3026522e472c371debc7c36dfa6e1ed12febb16": [
+      "d212c4206571472b115aeb3eb0a9db2652823cdefb211da11eede04c57915c5f"
+    ],
+    "bc4b0891f553fd7452e379fe92bc062178a54505a4dce5f2a6f745d1b00bbf3e": [
+      "d212c4206571472b115aeb3eb0a9db2652823cdefb211da11eede04c57915c5f"
     ]
   },
-  "verification": "For the render-only change, both original contexts and a two-robot episode replayed exactly. For the optional unloaded replay, the original config_0009 episode_00016 and three_speed_28s replayed exactly, every NPZ array, with MuJoCo 4.0.1."
+  "verification": "For the render-only change, both original contexts and a two-robot episode replayed exactly. For the optional unloaded replay, the original EVT config_0009 episode_00016 and three_speed_28s replayed exactly. The same EVT pair and the original DVT config_0000 episode_00000 and three_speed_28s replayed exactly after the DVT velocity-control, suction-timing and visual changes in MuJoCo 4.0.1. The velocity-servo two-robot context also replayed exactly after the suction-timing and visual changes. Both fast-suction episodes replayed exactly after adding the native DVT cup visual. With the faster pick-and-place profile, the original EVT pair, original DVT episode, two-robot DVT context, and preceding fast-suction top-grasp episode each replayed exactly. After adding opt-in continuous transfer, those records and both preceding flat DVT episodes replayed exactly. After lowering the nominal duration for new continuous-transfer runs, both previous continuous-transfer episodes replayed exactly, as did the sampled EVT pair and staged DVT episodes. After adding paired bulk collection, the original EVT pair and a preceding three-second DVT record replayed exactly. Both new zero-payload smoke-test files replayed exactly as well. After adding randomized DVT continuous transfer and the outward lift candidates, the legacy EVT episode, both legacy randomized DVT episodes, a flat loaded episode and a flat unloaded replay, and an original randomized fast-pilot fixed-base side grasp replayed with exact arrays."
 }

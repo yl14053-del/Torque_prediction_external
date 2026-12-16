@@ -63,11 +63,11 @@ def assembly_bottom_offset(size, R):
 
 
 def sample_pose_episode(seed, outcome="mixed", motion="mixed", grasp="auto", place_orientation="flange_down",
-                        height_bin=None, height_bins=10):
+                        height_bin=None, height_bins=10, *, min_mass_kg=C.MASS_MIN):
     rng = np.random.default_rng(child_seed(seed, 3))
     if grasp == "auto":
         grasp = str(rng.choice(["top", "front"]))
-    ep = sample_episode(seed, outcome, motion, grasp=grasp)
+    ep = sample_episode(seed, outcome, motion, grasp=grasp, min_mass_kg=min_mass_kg)
     lo, hi = C.SOURCE_BOTTOM_RANGE[grasp]
     if height_bin is not None:
         if not 0 <= height_bin < height_bins:

@@ -54,12 +54,33 @@ python -m pip install -r requirements.txt
 从项目根目录执行，新实验写入 `runs/torque`：
 
 ```bash
-bash scripts/train_ur10e_val9.sh
+bash scripts/train_ur10e_val9.sh --output runs/torque/my_run
 ```
 
-EVT 启动脚本使用 10 维输入，顺序为 `[axis(3), joint_pos(3), q, q_cmd_servo-q, qd, tau_rigid_nominal]`。history、当前帧和 context 使用相同的特征定义。两个 Python 训练入口均支持 `--q-command-field q_cmd_servo`，直接调用时默认用 `q_cmd`。添加 `--no-include-q` 可运行 9 维对照。
+### 训练中断后继续
 
-EVT 启动脚本默认选择 `--fusion concat --history-encoder dual-rate-transformer`。任务输入和标签对齐到 100 Hz，短历史读取 81 帧，长历史每 5 帧直接取 1 帧并编码最近 81 帧。两路分别使用 2 层时间 Transformer。工具力矩差分以 1 帧和 10 帧计算。架构、在线接口和旧模型选项见 [模型说明](src/torque_estimation/README.md)。
+启动脚本在第 1 次优化器更新、之后每 2,000 次更新和每轮结束时写入 `latest.pt`。用 `--checkpoint-steps` 调整步数间隔。每轮验证后保存 `epoch_XXXX.pt`，验证 loss 创新低时立即更新 `best.pt`。所有权重都先同步临时文件，再原子替换。
+
+如果目录里有 `latest.pt`，在项目根目录使用 `--resume`。它会沿用原参数、模型和归一化统计，恢复 AdamW、学习率调度器、采样顺序、随机裁剪和轮内进度。保留原目录中的 `config.json`、日志及最佳权重，使用相同的数据与运行环境。程序会回退日志中超出断点的部分，并从下一批数据继续。训练中的目录会加锁，避免重复启动。
+
+```bash
+bash scripts/train_ur10e_val9.sh --resume runs/torque/my_run
+```
+
+恢复时可以追加 `--threads 8` 调整 PyTorch 的 CPU 线程数。这一设置随下一份 `latest.pt` 保存，其余训练参数沿用断点。
+
+旧实验只有 `epoch_XXXX.pt` 或 `best.pt` 时，用 `--init-checkpoint` 加载权重和归一化统计，另选新目录。优化器和学习率调度器会重新初始化，`--epochs` 表示还要训练多少轮。例如已完成 1 轮，计划总共训练 30 轮，可以执行
+
+```bash
+bash scripts/train_ur10e_val9.sh --init-checkpoint runs/torque/my_run/epoch_0001.pt \
+  --output runs/torque/my_run_from_ep1 --epochs 29 --seed 43
+```
+
+### 训练设置
+
+启动脚本使用 10 维输入，顺序为 `[axis(3), joint_pos(3), q, q_cmd_servo-q, qd, tau_rigid_nominal]`。history、当前帧和 context 使用相同的特征定义。两个 Python 训练入口均支持 `--q-command-field q_cmd_servo`，直接调用时默认用 `q_cmd`。添加 `--no-include-q` 可运行 9 维对照。
+
+启动脚本默认选择 `--fusion concat --history-encoder dual-rate-transformer`。任务输入和标签对齐到 100 Hz，短历史读取 81 帧，长历史每 5 帧直接取 1 帧并编码最近 81 帧。两路分别使用 2 层时间 Transformer。工具力矩差分以 1 帧和 10 帧计算。架构、在线接口和旧模型选项见 [模型说明](src/torque_estimation/README.md)。
 
 新 checkpoint 保存 `model_config.include_q`、`model_config.q_command_field` 和实际 `input_feature_names`。推理自动恢复这些设置。旧 checkpoint 缺少 `include_q` 时使用 9 维，缺少 `q_command_field` 时使用 `q_cmd-q`。切换指令字段时用现有数据重新训练并拟合输入归一化。手动构建 10 维模型时传入 `include_q=True`。详细结构见 [模型说明](src/torque_estimation/README.md)。
 
@@ -85,7 +106,7 @@ bash scripts/train_ur10e_val9.sh \
   --device cuda
 ```
 
-启动脚本默认使用 `sim_data/evt_depth_ab_10x100_val9_plus_unloaded`，整组留出 `config_0009`。默认训练 10 个完整 epoch，batch size 为 16，学习率由 `1e-4` 余弦降到 `1e-5`。Context 使用独立的 `three_speed_28s` 标定，full probability 为 0.5。
+启动脚本使用 `--data` 指定的数据集，整组留出 `config_0009`。默认训练 30 个完整 epoch，batch size 为 16，PyTorch CPU 线程数为 16，学习率由 `1e-4` 余弦降到 `1e-5`。Context 使用独立的 `three_speed_28s` 标定，full probability 为 0.5。
 
 可向脚本追加参数覆盖设置，例如 `bash scripts/train_ur10e_val9.sh --epochs 10`。训练入口新增 `--val-configs config_0009`，支持指定多个 config/scene 名称，并一并排除其他数据目录中具有相同采集 seed 的配置；不能与 `--val-fraction`、`--val-robot-types` 同用。直接运行 Python 训练入口而未指定划分方式时，仍默认留出 `config_0000`，保留旧实验的复现方式。
 
@@ -96,7 +117,7 @@ bash scripts/train_ur10e_val9.sh \
 - 输入 `tau_rigid_nominal`：`(tau_nom - mean_in[type,j]) / std_in[type,j]`，不再除以 `tau_max`。当前所有配置都属于 `ur10e`，共用一套 6 个关节的统计量；不会按 `config_XXXX` 或 episode 单独拟合。默认从训练配置的独立 `three_speed_28s` calibration 汇总，验证配置不参与；context/history 共用且训练开始后固定。
 - 其余 9 维（关闭 `q` 时为 8 维）：保留位置除以臂展、速度除以 `qd_max` 的物理缩放，`q` 使用弧度值，再使用训练 episode 有效帧的逐通道共享 mean/std；标准差下限为 `1e-4`。已做 Z-score 的力矩通道不会再参与这一步标准化。
 - 输出：residual/tool 各一组共享 mean/std，汇总全部训练型号和真实关节，仅使用有效任务帧，排除 calibration/history 前缀、限位、自碰撞、phase 99 尾部等待和批次 padding。网络输出为 Z-score，`pred_nm = output_mean + output_scale * pred_z`。
-- **训练、验证及最优 checkpoint 选择均使用 Nm 空间 loss**。先反归一化预测，再与原始 Nm 标签计算每个有效关节帧上的基础损失 `L_motor + L_tool`，最后对有效关节帧取平均。每路默认使用 Smooth L1，`--loss-beta-nm` 默认 `1.0` Nm。输入/输出标准差下限分别由 `--input-std-floor-nm`、`--output-std-floor-nm` 控制，均默认 `1.0` Nm。日志使用 `val.loss_nm`，绘图也标为 Nm。
+- **训练、验证及最优 checkpoint 选择均使用 Nm 空间 loss**。先反归一化预测，再与原始 Nm 标签计算每个有效关节帧上的基础损失 `L_motor + 3 × L_tool`，最后对有效关节帧取平均。每路默认使用 Smooth L1，`--loss-beta-nm` 默认 `1.0` Nm。输入/输出标准差下限分别由 `--input-std-floor-nm`、`--output-std-floor-nm` 控制，均默认 `1.0` Nm。启动脚本还在训练时加入工具力矩差分损失，按验证指标 `val.loss_nm` 选择最佳权重。
 
 统计量和来源随 `config.json` / checkpoint 保存，推理直接恢复，不从待预测 episode 重新拟合。完整电机力矩为 `tau_nom + pred_residual_nm`。旧 checkpoint 缺少新版标记时仍按原 `tau_max` 方案还原，应用新方案需要重新训练。
 

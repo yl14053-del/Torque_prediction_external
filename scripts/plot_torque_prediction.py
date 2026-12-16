@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from functools import lru_cache
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 
 
 def aligned_frames(pred, source_time):
@@ -21,13 +23,25 @@ def aligned_frames(pred, source_time):
     return frame, time
 
 
+@lru_cache(maxsize=1)
+def tianji_flange():
+    from tianji_collection.model import build
+
+    model, index = build()
+    return model, index.flange
+
+
 def flange_jacobians(robot, poses):
     """Flange-origin geometric Jacobians, with both row blocks expressed in flange axes."""
     import mujoco
+    from torque_estimation.normalization import robot_type
 
-    model = mujoco.MjModel.from_xml_path(str(ROOT / robot["xml"]))
+    if robot_type(robot) == "tianji":
+        model, site = tianji_flange()
+    else:
+        model = mujoco.MjModel.from_xml_path(str(ROOT / robot["xml"]))
+        site = model.site(robot["ft_site"]).id
     data = mujoco.MjData(model)
-    site = model.site(robot["ft_site"]).id
     joints = [model.joint(name).id for name in robot["joints"]]
     qadr, dofs = model.jnt_qposadr[joints], model.jnt_dofadr[joints]
     jp, jr = np.empty((3, model.nv)), np.empty((3, model.nv))
@@ -136,7 +150,7 @@ def plot_prediction(trajectory: Path, prediction: Path, external_force: bool | N
                 raise ValueError("task state predictions must match the trajectory frames and label order")
             states = [(name, probability[:, i], decision[:, i], src[field][frame] if field in src else None)
                       for i, (name, field) in enumerate(zip(TASK_STATES, TASK_STATE_FIELDS))]
-        config = trajectory.parent.parent.name if evt else trajectory.parent.name
+        config = trajectory.parent.parent.name if trajectory.parent.name == "episodes" else trajectory.parent.name
 
     panels = [("tau_motor", "Motor torque")]
     if "tau_ext" in values:

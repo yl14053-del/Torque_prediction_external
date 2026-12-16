@@ -2,9 +2,12 @@
 """Train a shared-context torque estimator with normalized inputs and cosine learning rates."""
 
 import argparse
+import fcntl
 import json
 import math
+import os
 import sys
+from contextlib import ExitStack
 from dataclasses import asdict
 from datetime import datetime
 from itertools import islice
@@ -13,9 +16,12 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.nn import functional as F
-from torch.utils.data import DataLoader, Subset
+from torch.utils.data import BatchSampler, DataLoader, RandomSampler, Subset
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from torque_estimation.checkpoint import (
+    atomic_output, has_context_report, restore_logs, restore_training_state, training_state, write_checkpoint,
+)
 from torque_estimation.data import feature_names, read_scenes, split_scenes
 from torque_estimation.debug import context_diagnostics, context_sources, step_diagnostics
 from torque_estimation.model import ModelConfig
@@ -42,12 +48,6 @@ from torque_estimation.train import (
 
 
 TOOL_DELTA_LAGS = (2, 20)
-
-
-def write_checkpoint(path, checkpoint):
-    temporary = path.with_suffix(".pt.tmp")
-    torch.save(checkpoint, temporary)
-    temporary.replace(path)
 
 
 def tool_delta_loss(tool_error_nm, valid, joints, lag, beta_nm):
@@ -131,7 +131,10 @@ def compare_contexts(model, val, device, batch_args, loss_name, beta_nm=LOSS_SCA
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, nargs="+", required=True, help="collector run directories")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--data", type=Path, nargs="+", help="collector run directories")
+    source.add_argument("--resume", type=Path,
+                        help="resume in place from RUN_DIR or RUN_DIR/latest.pt, optionally overriding --threads")
     parser.add_argument("--fusion", choices=("add", "concat"), default="add",
                         help="original additive model, or 48+24+8+48 concat model")
     parser.add_argument("--joint-layers", type=int,
@@ -157,6 +160,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=45)
     parser.add_argument("--checkpoint-every", type=int, default=10,
                         help="save checkpoints every N epochs and at the final epoch (default: %(default)s)")
+    parser.add_argument("--checkpoint-steps", type=int, default=2000,
+                        help="refresh latest.pt every N updates, also after the first step and each epoch")
     parser.add_argument("--steps-per-epoch", type=int, default=1188,
                         help="maximum shuffled batches between validation passes; 0 traverses the full training set")
     parser.add_argument("--batch-size", type=int, default=8)
@@ -177,13 +182,46 @@ def main():
     parser.add_argument("--crop-seconds", type=float, nargs=2, default=(2.0, 8.0), metavar=("MIN", "MAX"))
     parser.add_argument("--device", default="auto")
     parser.add_argument("--threads", type=int, default=4)
-    args = parser.parse_args()
+    argv = sys.argv[1:]
+    args = parser.parse_args(argv)
+    with ExitStack() as stack:
+        checkpoint = None
+        if args.resume is not None:
+            resume_parser = argparse.ArgumentParser(prog=parser.prog, add_help=False)
+            resume_parser.add_argument("--resume", type=Path, required=True)
+            resume_parser.add_argument("--threads", type=int)
+            options = resume_parser.parse_args(argv)
+            path = options.resume / "latest.pt" if options.resume.is_dir() else options.resume
+            if path.name != "latest.pt" or not path.is_file():
+                parser.error("resume requires latest.pt. For weights only, use --init-checkpoint with a new --output")
+            lock_run(parser, stack, path.parent)
+            checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+            if "training_state" not in checkpoint:
+                parser.error("checkpoint has no optimizer state. Use --init-checkpoint with a new --output")
+            argv = checkpoint["training_state"]["argv"]
+            if options.threads is not None:
+                argv = [*argv, "--threads", str(options.threads)]
+            args = parser.parse_args(argv)
+            args.output = path.parent
+        train_run(parser, args, argv, stack, checkpoint)
+
+
+def lock_run(parser, stack, out):
+    lock = stack.enter_context((out / ".training.lock").open("a"))
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        parser.error("a trainer is already running in this output directory")
+
+
+def train_run(parser, args, argv, stack, resume):
+    state = resume["training_state"] if resume is not None else None
     history_settings = history_encoder_settings(args, parser)
-    input_torque_stats = training_torque_stats(args, parser)
+    input_torque_stats = training_torque_stats(args, parser) if resume is None else resume["input_torque_stats"]
     if min(args.epochs, args.batch_size, args.chunk, args.threads) < 1 or args.steps_per_epoch < 0:
         parser.error("epochs, batch size, chunk and threads must be positive; steps must be nonnegative")
-    if args.checkpoint_every < 1:
-        parser.error("--checkpoint-every must be positive")
+    if min(args.checkpoint_every, args.checkpoint_steps) < 1:
+        parser.error("--checkpoint-every and --checkpoint-steps must be positive")
     if args.joint_layers is not None and args.joint_layers < 1:
         parser.error("--joint-layers must be positive")
     if not (0 <= args.full_probability <= 1 and 0 < args.crop_seconds[0] <= args.crop_seconds[1] < math.inf
@@ -201,7 +239,12 @@ def main():
     torch.set_num_threads(args.threads)
     device = args.device if args.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
     out = args.output or Path("runs/torque") / datetime.now().strftime("shared_context_%Y%m%d_%H%M%S_%f")
-    if out.exists():
+    report_path = out / "context_comparison.json"
+    if (state is not None and state["complete"] and resume["epoch"] == args.epochs
+            and has_context_report(report_path)):
+        print(f"Training already finished at epoch {args.epochs} in {out}", flush=True)
+        return
+    if state is None and out.exists():
         parser.error(f"output directory already exists: {out}")
     config_type = ConcatModelConfig if args.fusion == "concat" else ModelConfig
     model_type = SharedContextTransformerConcat if args.fusion == "concat" else SharedContextTransformer
@@ -212,11 +255,12 @@ def main():
     if args.history_encoder == "dual-rate-transformer":
         config_type, model_type = DualRateConfig, SharedContextDualRateTransformer
         architecture = DUAL_RATE_ARCHITECTURE
-    initial = None
+    initial = resume
     model = None
     try:
-        if args.init_checkpoint:
+        if initial is None and args.init_checkpoint:
             initial = torch.load(args.init_checkpoint, map_location="cpu", weights_only=True)
+        if initial is not None:
             model = model_from_checkpoint(initial, require_shared=True)
             cfg, architecture = model.config, initial["architecture"]
             if args.history_encoder == "dual-rate-transformer" and architecture != DUAL_RATE_ARCHITECTURE:
@@ -268,10 +312,8 @@ def main():
     val = SharedContextWindows(val_scenes, cfg, args.chunk, args.seed, context_type=args.context_type,
                                input_torque_stats=input_torque_stats, task_labels=args.task_labels)
     batch_args = dict(batch_size=args.batch_size, collate_fn=collate_shared)
-    sampler_rng = None
-    if initial is not None or args.task_labels or args.joint_layers is not None:
-        sampler_rng = torch.Generator().manual_seed(args.seed)
-    train_loader = DataLoader(train, shuffle=True, generator=sampler_rng, **batch_args)
+    sampler_rng = torch.Generator().manual_seed(args.seed)
+    sampler = BatchSampler(RandomSampler(train, generator=sampler_rng), args.batch_size, drop_last=False)
     val_loader = DataLoader(val, **batch_args)
     train_bank = [x.to(device) for x in train.contexts]
     if initial is None:
@@ -292,12 +334,11 @@ def main():
         parameters = [dict(params=[p for name, p in model.named_parameters() if not name.startswith("task_state_head.")]),
                       dict(params=model.task_state_head.parameters(), lr=args.task_head_lr)]
     optimizer = torch.optim.AdamW(parameters, lr=args.lr)
-    batches_per_epoch = min(args.steps_per_epoch or len(train_loader), len(train_loader))
+    batches_per_epoch = min(args.steps_per_epoch or len(sampler), len(sampler))
     planned_updates = args.epochs * batches_per_epoch
     scheduler = None
     if args.lr_schedule == "cosine":
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, planned_updates, eta_min=args.min_lr)
-    out.mkdir(parents=True, exist_ok=False)
     delta_settings = dict(tool_delta_loss_weight=args.tool_delta_loss_weight, tool_delta_lag_frames=list(delta_lags))
     rates = dict(sample_hz=train.sample_hz)
     if dual_rate:
@@ -315,7 +356,19 @@ def main():
                     val_scenes=[str(s.directory.resolve()) for s in val_scenes],
                     context_donors={**train.donors, **val.donors}, args=vars(args),
                     train_chunks=len(train), val_chunks=len(val), **delta_settings, **task_settings)
-    (out / "config.json").write_text(json.dumps(settings, indent=2, default=str))
+    if state is None:
+        out.mkdir(parents=True, exist_ok=False)
+        lock_run(parser, stack, out)
+        with (out / "config.json").open("w") as stream:
+            json.dump(settings, stream, indent=2, default=str)
+            stream.flush()
+            os.fsync(stream.fileno())
+    else:
+        previous = json.loads((out / "config.json").read_text())
+        for key in ("train_scenes", "val_scenes", "train_chunks", "val_chunks", "train_batches_per_epoch",
+                    "planned_updates", "context_donors", "loss_weights"):
+            if settings[key] != previous[key]:
+                parser.error(f"cannot resume: {key} has changed")
     checkpoint_keys = (
         "architecture", "model_config", "input_feature_names", "input_torque_stats", "normalization",
         "train_scenes", "val_scenes", "reach_m", "output_names", "loss_weights", "loss_space", "loss_beta_nm",
@@ -329,21 +382,49 @@ def main():
         with (out / "debug.jsonl").open("a") as stream:
             stream.write(json.dumps(record, allow_nan=False) + "\n")
 
-    if args.debug_every:
+    if args.debug_every and state is None:
         log_debug(dict(event="initialization", input_normalization=normalization, feature_names=feature_names(cfg),
                        lr_schedule=args.lr_schedule, lr=args.lr, min_lr=args.min_lr,
                        planned_updates=planned_updates))
     print(f"{len(train)} train chunks, {len(val)} validation chunks -> {out}", flush=True)
-    print(f"{batches_per_epoch}/{len(train_loader)} training batches per epoch; "
+    print(f"{batches_per_epoch}/{len(sampler)} training batches per epoch; "
           f"lr={args.lr:g} -> {args.min_lr:g} ({args.lr_schedule})", flush=True)
-    best, updates = math.inf, 0
-    pending_best = None
-    for epoch in range(1, args.epochs + 1):
+    best, updates, start_epoch = math.inf, 0, 1
+    if state is not None:
+        restore_training_state(state, optimizer, scheduler, train, sampler_rng, device)
+        restore_logs(out, state["log_offsets"])
+        best, updates = state["best"], resume["updates"]
+        start_epoch = resume["epoch"] + int(state["complete"])
+        print(f"Restored latest.pt at update {updates}, next epoch {start_epoch}, CPU threads {args.threads}",
+              flush=True)
+
+    def save_latest(batch_index, metrics=None):
+        complete = metrics is not None
+        progress = training_state(
+            out, argv, optimizer, scheduler, train, sampler_rng.get_state() if complete else epoch_rng,
+            device, best=best, complete=complete, batch_index=batch_index, train_sum=train_sum,
+            state_sum=state_sum, seen=seen, lr_start=lr_start, lr_used=lr_used,
+        )
+        checkpoint = dict(checkpoint_settings, state_dict=model.state_dict(), epoch=epoch,
+                          updates=updates, val=metrics, training_state=progress)
+        write_checkpoint(out / "latest.pt", checkpoint)
+        print(f"Saved latest.pt at epoch {epoch}, batch {batch_index}, update {updates}", flush=True)
+
+    for epoch in range(start_epoch, args.epochs + 1):
         model.train()
+        offset = 0
         train_sum, state_sum, seen = 0.0, 0.0, 0
         lr_start = optimizer.param_groups[0]["lr"]
         lr_used = lr_start
-        for batch in islice(train_loader, batches_per_epoch):
+        if state is not None and epoch == start_epoch and not state["complete"]:
+            offset = state["batch_index"]
+            train_sum, state_sum, seen = state["train_sum"], state["state_sum"], state["seen"]
+            lr_start, lr_used = state["lr_start"], state["lr_used"]
+        # Replay only shuffled indices. Fetching skipped samples would advance train.rng twice.
+        epoch_rng = sampler_rng.get_state()
+        train_loader = DataLoader(train, batch_sampler=islice(sampler, offset, batches_per_epoch),
+                                  generator=sampler_rng, collate_fn=collate_shared)
+        for batch_index, batch in enumerate(train_loader, offset + 1):
             slices = batch.pop("context")
             records = [train_bank[i][start:start + n] for i, start, n in slices]
             b = {k: v.to(device) for k, v in batch.items()}
@@ -395,6 +476,8 @@ def main():
             if debug is not None:
                 log_debug(dict(event="train_step", epoch=epoch, update=updates, lr=lr_used,
                                loss=loss.item(), grad_norm_before_clip=float(grad_norm), **debug))
+            if updates == 1 or updates % args.checkpoint_steps == 0:
+                save_latest(batch_index)
         if not seen:
             raise ValueError("no valid training targets")
         model.eval()
@@ -412,19 +495,12 @@ def main():
         improved = value < best
         save_epoch = epoch % args.checkpoint_every == 0 or epoch == args.epochs
         if improved or save_epoch:
-            # Keep a copy of the best weights while training mutates the live model.
-            state_dict = model.state_dict()
-            for name, tensor in state_dict.items():
-                state_dict[name] = tensor.to("cpu", copy=True)
-            checkpoint = dict(checkpoint_settings, state_dict=state_dict, epoch=epoch, updates=updates, val=metrics)
+            checkpoint = dict(checkpoint_settings, state_dict=model.state_dict(), epoch=epoch, updates=updates, val=metrics)
             if improved:
                 best = value
-                pending_best = checkpoint
+                write_checkpoint(out / "best.pt", checkpoint)
             if save_epoch:
                 write_checkpoint(out / f"epoch_{epoch:04d}.pt", checkpoint)
-                if pending_best is not None:
-                    write_checkpoint(out / "best.pt", pending_best)
-                    pending_best = None
         with (out / "metrics.jsonl").open("a") as f:
             f.write(json.dumps(record) + "\n")
         print(f"epoch {epoch}: updates={updates} lr={lr_used:.3g} "
@@ -442,11 +518,13 @@ def main():
                            train=train_probe, val=val_probe))
             std_text = "n/a" if code_std_min is None else f"{code_std_min:.3g}"
             print(f"  debug: max GELU near-zero={zero_max:.1%}, min config-code std={std_text}", flush=True)
+        save_latest(batches_per_epoch, metrics)
     checkpoint = torch.load(out / "best.pt", map_location=device, weights_only=True)
     model.load_state_dict(checkpoint["state_dict"])
     report = dict(epoch=checkpoint["epoch"], updates=checkpoint["updates"],
                   scenes=compare_contexts(model, val, device, batch_args, args.loss, args.loss_beta_nm))
-    (out / "context_comparison.json").write_text(json.dumps(report, indent=2))
+    with atomic_output(report_path, "w") as stream:
+        json.dump(report, stream, indent=2)
     print(f"Best validation loss {best:.6f} at epoch {checkpoint['epoch']}. Context comparisons saved.", flush=True)
 
 

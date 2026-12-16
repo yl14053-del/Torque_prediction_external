@@ -3,12 +3,13 @@ import time
 import mujoco
 import numpy as np
 from . import config as C
-from .control import Servo, Suction, pad_contacts
+from .control import Suction, pad_contacts
 from .kinematics import IK, CollisionChecker
 from .labels import Labels
 from .model import nominal_model, build_scene
 from .task import Task
 from .pose_task import PoseTask
+from .dvt_pose_task import DvtPoseTask
 
 
 class UnloadedReplay:
@@ -62,9 +63,13 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
         nm, ni = nominal_model()
         checker = CollisionChecker(m, indices)
         from .context import ContextTask
-        tasks = [(ContextTask if context_only and context_kind == "three_speed" else PoseTask if ep.layout else Task)
-                 (ep, IK(nm, ni), checker, r, context_s, context_only)
-                 for ep, r in zip(episodes, indices)]
+        if context_only and context_kind in ("three_speed", "dvt_three_speed"):
+            tasks = [ContextTask(ep, IK(nm, ni), checker, r, context_s, context_only, kind=context_kind)
+                     for ep, r in zip(episodes, indices)]
+        else:
+            tasks = [(DvtPoseTask if ep.layout and ep.blend_transfer else PoseTask if ep.layout else Task)(
+                         ep, IK(nm, ni), checker, r, context_s, context_only)
+                     for ep, r in zip(episodes, indices)]
         for task, robot in zip(tasks, robots):
             task.command_latency = robot.delay_steps*C.DT
     else:
@@ -86,7 +91,8 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
     for task, r in zip(tasks, indices):
         d.qpos[r.qa] = task.q_start
     mujoco.mj_forward(m, d)
-    servos = [Servo(p, (t.q_start, np.zeros(6), np.zeros(3), np.zeros(3))) for p, t in zip(robots, tasks)]
+    servos = [p.create_servo((t.q_start, np.zeros(6), np.zeros(3), np.zeros(3)))
+              for p, t in zip(robots, tasks)]
     suction = [Suction(ep.suction_force, getattr(task, "face_normal_local", None))
                for ep, task in zip(episodes, tasks)]
     source_bodies = [{b for b in range(m.nbody) if (m.body(b).name or "").startswith(r.prefix+"source")}
@@ -132,9 +138,13 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
                     # carried-box offset, rather than shifting the box through the flange.
                     virtual_tcp = d.site_xpos[r.tcp]-Rt[:, 2]*q[r.pad_q]
                     task.actual_box = (virtual_tcp.copy(), Rt.copy(), d.xpos[r.box].copy(), Rbox.copy())
+                    task.pad_slide = q[r.pad_q]
                     task.actual_active = cup.force > 0 and contact
+                    task.actual_suction_force = d.actuator_force[r.suction]
+                    if isinstance(task, DvtPoseTask) and task.phase == 7:
+                        task.box_speed = np.linalg.norm(v[r.box_v:r.box_v+3])
                     if not task.finished:
-                        reference = task.update(contact, bottom, cup.force > 0 and contact)
+                        reference = task.update(contact, bottom, task.actual_active)
                     else:
                         reference = (task.q, np.zeros(6), getattr(task, "base_hold", np.zeros(3)), np.zeros(3), False)
                 issued, srv = servo.step(m, d, r, reference[:4])
@@ -145,6 +155,8 @@ def run_scene(episodes, robots, *, context_s=0., context_only=False, context_kin
             if all(t.finished for t in tasks):
                 break
             mujoco.mj_step2(m, d)
+            for servo, r in zip(servos, indices):
+                servo.integrate(m, d, r)
             steps_done += 1
             if (not np.isfinite(d.qpos).all() or not np.isfinite(d.qacc).all()
                     or np.max(np.abs(d.qacc)) > 1e7 or abs(d.time-steps_done*C.DT) > 1e-6):

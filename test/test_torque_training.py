@@ -5,7 +5,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -14,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from plot_torque_prediction import recorded_flange_jacobians
+import train_torque_shared_context as trainer
 from train_torque_shared_context import tool_delta_loss
 from torque_estimation.data import feature_names, model_features, read_episode
 from torque_estimation.debug import context_diagnostics
@@ -55,13 +58,13 @@ class SharedTrainingTests(unittest.TestCase):
         torch.testing.assert_close(nm, model.denormalize_output(pred, rated * 100))
         torch.testing.assert_close(model.normalize_output(nm), pred)
         losses = per_output_loss(nm, target, "smooth_l1")
-        torch.testing.assert_close(losses, torch.tensor([0.125, 0.125]).expand_as(pred))
+        torch.testing.assert_close(losses, torch.tensor([0.125, 0.375]).expand_as(pred))
         losses.sum(-1).mean().backward()
-        torch.testing.assert_close(pred.grad, torch.tensor([0.5, 2.5]).expand_as(pred))
+        torch.testing.assert_close(pred.grad, torch.tensor([0.5, 7.5]).expand_as(pred))
         motor, tool = model.torques_nm(pred, torch.full((1, 1, 2), 2.0), rated)
         torch.testing.assert_close(motor, torch.full((1, 1, 2), 5.5))
         torch.testing.assert_close(tool, torch.full((1, 1, 2), -1.5))
-        expected = torch.full_like(pred, 0.5) * np.log1p(1.0)
+        expected = torch.tensor([0.5, 1.5]).expand_as(pred) * np.log1p(1.0)
         torch.testing.assert_close(per_output_loss(nm, target, "log1p", beta_nm=0.5), expected)
 
     def test_high_torque_weight_only_increases_tool_loss_at_or_above_threshold(self):
@@ -70,11 +73,11 @@ class SharedTrainingTests(unittest.TestCase):
         baseline = per_output_loss(pred, target, "smooth_l1")
         weighted = per_output_loss(pred, target, "smooth_l1", tool_high_torque_weight=2.0)
         torch.testing.assert_close(weighted[:, 0], baseline[:, 0])
-        torch.testing.assert_close(weighted[:, 1], torch.tensor([0.125, 0.25, 0.25]))
+        torch.testing.assert_close(weighted[:, 1], torch.tensor([0.375, 0.75, 0.75]))
         previous = per_output_loss(pred, target, "smooth_l1", tool_high_torque_weight=2.0,
                                    output_weights=torch.tensor([1.0, 2.0]))
         torch.testing.assert_close(previous[:, 0], weighted[:, 0])
-        torch.testing.assert_close(previous[:, 1], 2 * weighted[:, 1])
+        torch.testing.assert_close(previous[:, 1], torch.tensor([0.25, 0.5, 0.5]))
 
     def test_tool_delta_loss_excludes_invalid_spans_and_padded_joints(self):
         error = torch.tensor([[[2., 100.], [6., 200.], [6., 300.], [100., 400.],
@@ -115,7 +118,8 @@ class SharedTrainingTests(unittest.TestCase):
         self.assertEqual(result["variation"][0]["configs"], 2)
         np.testing.assert_allclose(result["variation"][0]["code_std_across_configs_per_joint"], [0, 0], atol=1e-7)
 
-    def test_training_and_prediction_restore_train_only_normalization(self):
+    @contextmanager
+    def sample_data(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             run = root / "data"
@@ -166,6 +170,100 @@ class SharedTrainingTests(unittest.TestCase):
                         stem = folder / "episodes/episode_00000"
                     np.savez(stem.with_suffix(".npz"), **arrays)
                     stem.with_suffix(".json").write_text(json.dumps({"complete": True}))
+            yield root, run
+
+    def test_failed_checkpoint_keeps_previous_file(self):
+        def fail_save(checkpoint, stream):
+            stream.write(b"partial")
+            raise OSError("write failed")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "latest.pt"
+            trainer.write_checkpoint(path, {"updates": 10})
+            with patch.object(torch, "save", fail_save), self.assertRaises(OSError):
+                trainer.write_checkpoint(path, {"updates": 20})
+            self.assertEqual(torch.load(path, weights_only=True), {"updates": 10})
+            trainer.write_checkpoint(path, {"updates": 30})
+            self.assertEqual(torch.load(path, weights_only=True), {"updates": 30})
+
+    def test_resume_replays_batches_and_crops_after_interruption(self):
+        with self.sample_data() as (root, run):
+            control, restarted = root / "control", root / "restarted"
+            args = ["--data", str(run), "--epochs", "2", "--batch-size", "1", "--chunk", "12",
+                    "--fusion", "concat", "--history-encoder", "dual-rate-transformer", "--joint-layers", "2",
+                    "--reference-context-type", "multisine_3s", "--device", "cpu", "--threads", "1",
+                    "--debug-every", "1", "--checkpoint-steps", "2", "--checkpoint-every", "10",
+                    "--full-probability", "0", "--crop-seconds", "0.1", "0.6"]
+            write = trainer.write_checkpoint
+
+            def interrupt(path, checkpoint):
+                write(path, checkpoint)
+                if path.name == "latest.pt" and checkpoint["updates"] == stop:
+                    if checkpoint["training_state"]["complete"] == at_boundary:
+                        raise InterruptedError
+
+            def run_cli(*options):
+                with patch.object(sys, "argv", ["train", *options]):
+                    trainer.main()
+
+            self.addCleanup(torch.set_num_threads, torch.get_num_threads())
+            run_cli(*args, "--output", str(control))
+            with patch.object(trainer, "write_checkpoint", interrupt):
+                stop, at_boundary = 2, False
+                with self.assertRaises(InterruptedError):
+                    run_cli(*args, "--output", str(restarted))
+                with (restarted / "debug.jsonl").open("ab") as stream:
+                    stream.write(b'{"partial":')
+                stop, at_boundary = 4, True
+                with self.assertRaises(InterruptedError):
+                    run_cli("--resume", str(restarted))
+                self.assertTrue((restarted / "best.pt").exists())
+                self.assertFalse((restarted / "epoch_0001.pt").exists())
+            run_cli("--resume", str(restarted / "latest.pt"))
+            for name in ("metrics.jsonl", "debug.jsonl", "context_comparison.json"):
+                self.assertEqual((control / name).read_bytes(), (restarted / name).read_bytes())
+            for name in ("latest.pt", "best.pt"):
+                a, b = [torch.load(p / name, map_location="cpu", weights_only=True) for p in (control, restarted)]
+                torch.testing.assert_close(a["state_dict"], b["state_dict"], rtol=0, atol=0)
+                self.assertEqual(a["updates"], b["updates"])
+                if name == "latest.pt":
+                    for key in ("scheduler", "optimizer", "sampler_rng", "crop_rng", "torch_rng"):
+                        torch.testing.assert_close(a["training_state"][key], b["training_state"][key], rtol=0, atol=0)
+
+            report_path = restarted / "context_comparison.json"
+            report = report_path.read_bytes()
+            latest = (restarted / "latest.pt").read_bytes()
+            report_path.write_bytes(report[:30])
+            run_cli("--resume", str(restarted))
+            self.assertEqual(report_path.read_bytes(), report)
+            self.assertEqual((restarted / "latest.pt").read_bytes(), latest)
+
+    def test_resume_can_override_threads_and_persists_the_value(self):
+        with self.sample_data() as (root, run):
+            out = root / "thread_override"
+            args = ["--data", str(run), "--output", str(out), "--epochs", "1", "--steps-per-epoch", "2",
+                    "--batch-size", "1", "--threads", "1", "--device", "cpu", "--debug-every", "0",
+                    "--reference-context-type", "multisine_3s"]
+            self.addCleanup(torch.set_num_threads, torch.get_num_threads())
+            write = trainer.write_checkpoint
+
+            def interrupt(path, checkpoint):
+                write(path, checkpoint)
+                raise InterruptedError
+
+            with patch.object(sys, "argv", ["train", *args]), patch.object(trainer, "write_checkpoint", interrupt):
+                with self.assertRaises(InterruptedError):
+                    trainer.main()
+            self.assertEqual(torch.get_num_threads(), 1)
+            with patch.object(sys, "argv", ["train", "--resume", str(out), "--threads", "2"]):
+                trainer.main()
+            self.assertEqual(torch.get_num_threads(), 2)
+            latest = torch.load(out / "latest.pt", map_location="cpu", weights_only=True)
+            self.assertEqual(latest["updates"], 2)
+            self.assertEqual(latest["training_state"]["argv"][-2:], ["--threads", "2"])
+
+    def test_training_and_prediction_restore_train_only_normalization(self):
+        with self.sample_data() as (root, run):
             output = root / "model"
             command = [sys.executable, str(ROOT / "scripts/train_torque_shared_context.py"),
                        "--data", str(run), "--epochs", "2", "--steps-per-epoch", "2", "--batch-size", "1",
@@ -176,7 +274,7 @@ class SharedTrainingTests(unittest.TestCase):
             checkpoint = torch.load(output / "best.pt", map_location="cpu", weights_only=True)
             self.assertTrue(checkpoint["model_config"]["normalize_inputs"])
             self.assertEqual(checkpoint["model_config"]["history_frames"], 81)
-            self.assertEqual(checkpoint["loss_weights"], [1.0, 1.0])
+            self.assertEqual(checkpoint["loss_weights"], [1.0, 3.0])
             self.assertEqual(checkpoint["model_config"]["output_channels"], 2)
             self.assertEqual(checkpoint["state_dict"]["output.1.weight"].shape[0], 2)
             cfg = ModelConfig.from_checkpoint(checkpoint["model_config"])
@@ -277,6 +375,7 @@ class SharedTrainingTests(unittest.TestCase):
             with np.load(legacy_prediction) as data:
                 self.assertIn("tau_ext", data.files)
                 with np.load(run / "config_0000/episodes/episode_00000.npz") as raw:
+                    rated = raw["tau_max"]
                     np.testing.assert_allclose(data["tau_motor"], raw["tau_rigid_nominal"][100:] + 0.25 * rated)
                 np.testing.assert_allclose(data["tau_ext"], np.broadcast_to(0.5 * rated, (80, 2)))
                 np.testing.assert_allclose(data["tau_ext_tool"], np.broadcast_to(-0.2 * rated, (80, 2)))
@@ -292,7 +391,7 @@ class SharedTrainingTests(unittest.TestCase):
             baseline_ckpt = torch.load(baseline / "best.pt", map_location="cpu", weights_only=True)
             self.assertFalse(baseline_ckpt["model_config"]["include_q"])
             self.assertEqual(baseline_ckpt["model_config"]["history_frames"], 81)
-            self.assertEqual(baseline_ckpt["loss_weights"], [1.0, 1.0])
+            self.assertEqual(baseline_ckpt["loss_weights"], [1.0, 3.0])
             self.assertEqual(len(baseline_ckpt["input_feature_names"]), 9)
             torch.testing.assert_close(baseline_ckpt["state_dict"]["output_mean"], targets.mean(0))
             self.assertIn("loss_nm", baseline_ckpt["val"])
@@ -361,7 +460,7 @@ class SharedTrainingTests(unittest.TestCase):
                     self.assertEqual(concat_settings["architecture"], expected_architecture)
                     self.assertEqual(concat_settings["args"]["fusion"], "concat")
                     self.assertEqual(concat_settings["args"]["history_encoder"], history_encoder)
-                    self.assertEqual(concat_settings["loss_weights"], [1.0, 1.0])
+                    self.assertEqual(concat_settings["loss_weights"], [1.0, 3.0])
                     restored = model_from_checkpoint(concat_ckpt, require_shared=shared)
                     self.assertTrue(restored.config.include_q)
                     self.assertEqual(restored.config.q_command_field, "q_cmd_servo")

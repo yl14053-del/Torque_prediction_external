@@ -46,6 +46,45 @@ ki = kp * wn * r
 
 Context 与任务分开存储。仿真每步检查外部接触，记录帧检查限位、自碰撞和动力学闭合；context 失败时保留该配置，报告错误，不通过重抽机器人参数来掩盖问题。
 
+## DVT 速度伺服采集
+
+```bash
+python scripts/collect_dvt_suction_dataset.py --configs 3 --episodes-per-config 2 --workers 3
+```
+
+DVT 以位置、速度作为关节指令。原生 MuJoCo 速度执行器跟踪 `v_target = Kff * qd_cmd + Kpos * (q_cmd - q_sim)`，速度内环含积分、动力学偏置补偿和抗饱和，`tau_motor` 记录执行器实际施加的力矩。`q_cmd` / `qd_cmd` 保存 100 Hz 发出的参考，`q_cmd_servo` / `qd_cmd_servo` 保存逐轴延迟后以 1 kHz 匀加速外推的参考。底盘用独立的伺服。
+
+`config_0000` 使用 DVT-03 空载标定值。其余配置逐轴均匀随机化 `Kpos`、`Kv`（±5%）和黏性、库仑摩擦（±10%）。`Kff = 1`、积分速率、附加惯量和逐轴延迟固定，实际参数随配置保存。空载标定使用三档六轴周期轨迹，沿用 `contexts/three_speed_28s.npz`。每条任务独立采样 0.42–0.65 倍的手臂运动时长系数，用于接近、抬升、搬运和撤离的规划，实际时长由关节速度、加速度和 jerk 限制。实机伺服标定依据为空载记录。
+
+DVT 的吸盘先接近到距箱面 20 mm，再用标称 0.36 s 贴近、0.25 s 下压。下压开始时开启吸附，满足接触和贴合角度后才建立吸力。下压运动完成且仿真吸力连续 35 ms 达到该任务设定吸力的 95% 后才抬升。确认窗口从下压开始计时，限时 0.80 s。超时时结束抓取并记录原因。时序参数与任务一起保存，JSON 中 `suction_confirmed` / `suction_timeout` 事件给出从下压起的耗时和吸力。
+
+抓放节奏参考 DVT-03 `20261210_se-dvt-03_sf_container_unloading_poc_01` 的 30 Hz 实机数据。41 条记录里有 100 个完整的吸附开启到关闭区间，其中 58 个在 5–8 s 范围内，全部区间的中位数为 7.48 s。仿真缩短搬运和放置前的等待，并给释放保留 0.28 s。顶吸优先规划直达放置上方的轨迹，侧吸在载荷和整机扫掠无碰撞时让底盘与手臂同时搬运。`--layout flat --motion arm` 可生成平放箱子的顶吸场景。
+
+平放、底盘静止的正常抓放可用 `--blend-transfer --layout flat --motion arm` 试采连续轨迹。抬升、搬运和下降共用一条曲线，基准时长为 1.25 s，按任务速度系数和关节运动约束调整。规划检查整机和箱体的扫掠，并用带载吸盘的预计挠度修正释放高度。扫掠或逆运动学不通过时，该条任务回退到分段轨迹，原因随事件保存。
+
+### DVT 批量启动
+
+```bash
+bash scripts/collect_dvt_300.sh
+```
+
+启动文件默认采集 300 组机器人配置。每组保存 75 条顶吸、75 条侧吸的成功放置轨迹、10 条配对零负载回放和一条 28 s 空载标定。取放位置、姿态和高度分层使用下文的 EVT 随机布局。箱重从 1.5 kg 起抽，顶吸上限为 15 kg 和体积密度上限中的较小值，侧吸上限为 7.5 kg 和对应体积密度上限中的较小值。`config_0000` 为标定基准，其他配置的 `Kpos`、`Kv` 逐轴均匀扰动 ±25%，黏性和库仑摩擦扰动 ±10%。
+
+接近和贴近共用一条路径。吸附确认后连续抬升、搬运及下降，按关节和底盘运动约束逐段定时。侧吸先查找固定底盘的解，再按底盘平移距离从小到大尝试。规划检查机械臂、底盘和所持箱体的扫掠。记录的 `continuous_transfer` 事件包含规划时长、底盘平移距离以及是否采用等价的半转放置朝向。释放前按实际间隙、姿态和箱子速度检查，需要时修正一次。规划失败或未放稳的尝试进入日志，并在相同抓取方式和源箱高度层内重采。
+
+零负载任务从每组成功的加载轨迹中选取不同的指令，使用同一组伺服参数重新模拟。`source_episode` 指向同目录的配对文件，`robot.payload_mass_kg` 为 0。两类任务都保存在 `episodes/`，空载标定保存在 `contexts/`。
+
+```bash
+# 每组试采覆盖顶吸、侧吸的全部高度层
+bash scripts/collect_dvt_300.sh --configs 4 --episodes-per-config 20 --empty-episodes-per-config 2 --workers 8
+
+# 平放顶吸的连续路径
+bash scripts/collect_dvt_300.sh --layout flat --motion arm --configs 2 --episodes-per-config 2 --empty-episodes-per-config 1 --workers 2
+
+# 续采已有运行目录，可按机器调整 worker 数
+bash scripts/collect_dvt_300.sh --run sim_data/dvt_suction_dataset/run_YYYYMMDD_HHMMSS_ffffff --workers 8
+```
+
 ## 每条任务的随机条件
 
 箱子底面积均匀采自 0.0575–0.1725m²，长宽比 1–2，局部高度 0.05–0.30m，质心居中。先确定顶吸/正面吸附，再按箱体体积 `V = L W H` 条件均匀采样质量：

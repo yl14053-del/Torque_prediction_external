@@ -32,6 +32,15 @@ def rotmat(vector):
     return np.eye(3)+np.sin(theta)*K+(1-np.cos(theta))*(K@K)
 
 
+def motion_rate(q):
+    qd = np.gradient(q, C.DT, axis=0)
+    qdd = np.gradient(qd, C.DT, axis=0)
+    jerk = np.gradient(qdd, C.DT, axis=0)
+    factor = max(np.max(np.abs(qd)/C.QD_MAX), np.sqrt(np.max(np.abs(qdd)/C.QDD_MAX)),
+                 np.cbrt(np.max(np.abs(jerk)/C.JERK_MAX)), 1.)
+    return qd, factor
+
+
 class IK:
     def __init__(self, model, index):
         self.m, self.r = model, index
@@ -75,15 +84,28 @@ class IK:
             q = self.solve(p0+t*(target-p0), rotmat(t*angular)@R0, q)
             out[i] = q
         # Slow the same geometric path until command limits are satisfied.
-        qd = np.gradient(out, C.DT, axis=0)
-        qdd = np.gradient(qd, C.DT, axis=0)
-        jerk = np.gradient(qdd, C.DT, axis=0)
-        factor = max(np.max(np.abs(qd)/C.QD_MAX), np.sqrt(np.max(np.abs(qdd)/C.QDD_MAX)),
-                     np.cbrt(np.max(np.abs(jerk)/C.JERK_MAX)), 1.)
+        qd, factor = motion_rate(out)
         if factor > 1.001:
             return self.segment(q0, target, R, seconds*factor*1.03)
         qd[[0, -1]] = 0
         return out, qd
+
+    def fixed_orientation_path(self, q0, R, position_at, seconds):
+        """Sample a smooth Cartesian curve and stretch it to the joint limits."""
+        for _ in range(6):
+            n = max(2, round(seconds/C.DT))
+            targets = position_at(np.linspace(0., 1., n+1))
+            out = np.empty((n+1, 6))
+            q = q0.copy()
+            for i, p in enumerate(targets):
+                q = self.solve(p, R, q)
+                out[i] = q
+            qd, factor = motion_rate(out)
+            if factor <= 1.:
+                qd[[0, -1]] = 0.
+                return out, qd
+            seconds = n*C.DT*factor*1.03
+        raise ValueError("continuous transfer exceeds joint motion limits")
 
     def joint_segment(self, q0, goal, seconds):
         """Smooth free-space reorientation between two bounded joint poses.
@@ -167,7 +189,7 @@ class CollisionChecker:
             args["base"] = base
             if carried is not None:
                 # Relative box pose captured from the actual simulation at phase entry.
-                relp, relR, ik = carried
+                relp, relR, ik = carried(qs[k], k*C.DT) if callable(carried) else carried
                 p, R = ik.fk(qs[k])
                 Rb = rotation(base[2])
                 pivot = np.array([0., 0., .075])
@@ -181,5 +203,7 @@ class CollisionChecker:
                 raise ValueError(f"planned path collision at sample {k}: {errors[:3]}")
         if (len(qs)-1) % 5:
             # Endpoint by recursion on a repeated table with its final base pose.
-            self.path(r, qs[-1:], base_fn=lambda t: base_fn((len(qs)-1)*C.DT) if base_fn else np.zeros(3),
-                      carried=carried, allow_box_support=allow_box_support, **kwargs)
+            end = (len(qs)-1)*C.DT
+            final_box = carried(qs[-1], end) if callable(carried) else carried
+            self.path(r, qs[-1:], base_fn=lambda t: base_fn(end) if base_fn else np.zeros(3),
+                      carried=final_box, allow_box_support=allow_box_support, **kwargs)

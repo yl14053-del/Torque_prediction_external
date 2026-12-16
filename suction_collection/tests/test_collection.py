@@ -14,8 +14,9 @@ from suction_collection.control import Servo
 from suction_collection.model import build_scene, nominal_model
 from suction_collection.params import sample_robot
 from suction_collection.pose_scene import box_rotation, assembly_bottom_offset
-from suction_collection.storage import complete, read_json
+from suction_collection.storage import complete, read_json, save_record
 from suction_collection.task import Task
+from suction_collection.unloaded import collect_unloaded_config
 
 
 class CollectionTests(unittest.TestCase):
@@ -54,6 +55,7 @@ class CollectionTests(unittest.TestCase):
     def test_stationary_arm_table_covers_the_whole_base_move(self):
         task = Task.__new__(Task)
         task.phase, task.duration, task.command_latency = 6, 5., .35
+        task.ep = SimpleNamespace(pick_place_timing=None)
         task.table, task.velocity = np.zeros((1, 6)), np.zeros((1, 6))
         task.hold_for_latency()
         self.assertAlmostEqual(task.duration, 5.55)
@@ -117,6 +119,25 @@ class CollectionTests(unittest.TestCase):
             self.assertEqual(len(jobs), 5000)
             self.assertEqual(sum(len(j[4]) for j in jobs), 10000)
             self.assertTrue(all(len(j[4]) <= 2 for j in jobs))
+
+    def test_ten_unloaded_pairs_resume_with_distinct_sources(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = self.make_run(root, configs=1)/"config_0000"
+            manifest = {"episodes_per_config": 12, "empty_episodes_per_config": 10}
+            arrays = {"time_s": np.zeros(2)}
+            for i in range(12):
+                save_record(folder/"episodes"/f"episode_{i:05d}", arrays, {"complete": True})
+            result = {"stopped_by_user": False, "simulation_s": 1., "wall_s": 1., "robots": [{}]}
+            stopped = {"stopped_by_user": True}
+            with patch("suction_collection.unloaded.replay_unloaded",
+                       side_effect=[(arrays, result), (arrays, result), (arrays, stopped)]):
+                self.assertEqual(collect_unloaded_config(folder, manifest), (2, True))
+            responses = [ValueError("unexpected contact"), *[(arrays, result)]*8]
+            with patch("suction_collection.unloaded.replay_unloaded", side_effect=responses):
+                self.assertEqual(collect_unloaded_config(folder, manifest), (8, False))
+            paired = [read_json(folder/"episodes"/f"episode_{i:05d}.json") for i in range(12, 22)]
+            self.assertEqual(len({record["source_episode"] for record in paired}), 10)
+            self.assertTrue(all(record["robot"]["payload_mass_kg"] == 0. for record in paired))
 
     @staticmethod
     def fake_scene(episodes, robots, **kwargs):

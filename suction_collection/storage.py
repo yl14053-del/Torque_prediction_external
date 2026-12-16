@@ -89,35 +89,52 @@ def compare_record(path, actual):
 def summary(run):
     run = Path(run)
     manifest = read_json(run/"parameters.json")
-    configs, episodes, all_records = {}, [], []
+    empty_count = manifest.get("empty_episodes_per_config", 0)
+    configs = {}
+    counts = dict(lifted=0, dropped=0, slipped=0, grasp_failed=0, placed=0)
+    worst_closure, worst_projection = 0., 0.
     for folder in sorted(run.glob("config_*")):
-        contexts = [p.stem for p in (folder/"contexts").glob("*.json") if complete(p.with_suffix(""))]
-        records = [read_json(p) for p in sorted((folder/"episodes").glob("*.json")) if complete(p.with_suffix(""))]
-        episodes.extend(records)
-        all_records.extend(records)
-        all_records.extend(read_json(folder/"contexts"/(name+".json")) for name in contexts)
-        grasp_counts = {mode: sum((r["robot"]["episode"].get("layout") or {}).get("grasp") == mode for r in records)
-                        for mode in ("top", "front")}
-        height_counts = {mode: [sum((r["robot"]["episode"].get("layout") or {}).get("grasp") == mode and
-                                  (r["robot"]["episode"].get("layout") or {}).get("height_bin") == b
-                                  for r in records) for b in range(10)] for mode in grasp_counts}
-        configs[folder.name] = {"contexts": contexts, "episodes": len(records), "grasps": grasp_counts,
+        contexts = {p.stem: read_json(p) for p in (folder/"contexts").glob("*.json")
+                    if p.with_suffix(".npz").is_file()}
+        contexts = {name: record for name, record in contexts.items() if record.get("complete")}
+        records = [read_json(p) for p in sorted((folder/"episodes").glob("*.json")) if p.with_suffix(".npz").is_file()]
+        records = [record for record in records if record.get("complete")]
+        robots = [record["robot"] for record in records]
+        unloaded = sum(r["result"] == "unloaded" for r in robots) if empty_count else 0
+        loaded = [r for r in robots if not empty_count or r["result"] != "unloaded"]
+        for robot in loaded:
+            for field in ("lifted", "dropped", "slipped", "placed"):
+                counts[field] += bool(robot.get(field, False))
+            counts["grasp_failed"] += not robot["lifted"]
+        for record in (*records, *contexts.values()):
+            stats = record["robot"]["stats"]
+            worst_closure = max(worst_closure, stats["max_closure_err_Nm"])
+            worst_projection = max(worst_projection, stats["max_wrench_projection_err_Nm"])
+        flat_layout = {"grasp": "top"} if empty_count else {}
+        layouts = [r["episode"].get("layout") or flat_layout for r in loaded]
+        grasp_counts = {mode: sum(layout.get("grasp") == mode for layout in layouts) for mode in ("top", "front")}
+        height_counts = {mode: [sum(layout.get("grasp") == mode and layout.get("height_bin") == b
+                                    for layout in layouts) for b in range(10)] for mode in grasp_counts}
+        configs[folder.name] = {"contexts": list(contexts), "episodes": len(records), "grasps": grasp_counts,
                                 "source_height_bins": height_counts,
-                                "missing_episodes": manifest["episodes_per_config"]-len(records)}
+                                "missing_episodes": manifest["episodes_per_config"]+empty_count-len(records)}
+        if empty_count:
+            configs[folder.name].update(loaded_episodes=len(loaded), unloaded_episodes=unloaded)
     rejected = sum(len(read_json(p)["rejected"]) for p in run.glob("config_*/attempts/*.json"))
-    totals = {"configs": len(configs), "episodes": len(episodes),
-              "target_episodes": len(configs)*manifest["episodes_per_config"],
+    totals = {"configs": len(configs), "episodes": sum(c["episodes"] for c in configs.values()),
+              "target_episodes": len(configs)*(manifest["episodes_per_config"]+empty_count),
               "contexts": sum(len(c["contexts"]) for c in configs.values()), "rejected_attempts": rejected,
               "grasps": {mode: sum(c["grasps"][mode] for c in configs.values()) for mode in ("top", "front")},
-              "lifted": sum(r["robot"]["lifted"] for r in episodes),
-              "dropped": sum(r["robot"]["dropped"] for r in episodes),
-              "slipped": sum(r["robot"].get("slipped", False) for r in episodes),
-              "grasp_failed": sum(not r["robot"]["lifted"] for r in episodes),
-              "placed": sum(r["robot"]["placed"] for r in episodes),
-              "worst_closure_err_Nm": max((r["robot"]["stats"]["max_closure_err_Nm"] for r in all_records), default=0),
-              "worst_wrench_projection_err_Nm": max((r["robot"]["stats"]["max_wrench_projection_err_Nm"] for r in all_records), default=0)}
+              **counts, "worst_closure_err_Nm": worst_closure, "worst_wrench_projection_err_Nm": worst_projection}
     totals["complete"] = all(c["missing_episodes"] == 0 and len(c["contexts"]) == len(manifest["contexts"])
                               for c in configs.values())
+    if empty_count:
+        totals.update(loaded_episodes=sum(c["loaded_episodes"] for c in configs.values()),
+                      unloaded_episodes=sum(c["unloaded_episodes"] for c in configs.values()),
+                      target_loaded_episodes=len(configs)*manifest["episodes_per_config"],
+                      target_unloaded_episodes=len(configs)*empty_count)
+        totals["complete"] &= all(c["unloaded_episodes"] == empty_count and
+                                  c["loaded_episodes"] == manifest["episodes_per_config"] for c in configs.values())
     write_json(run/"summary.json", {"totals": totals, "configs": configs})
     return totals
 

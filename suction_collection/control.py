@@ -38,6 +38,12 @@ def design_inertia():
     return np.asarray(_design_inertia()).copy()
 
 
+def set_base_control(d, r, position, velocity):
+    force = (np.asarray(C.BASE_KP)*(position-d.qpos[r.qb])+
+             np.asarray(C.BASE_KD)*(velocity-d.qvel[r.vb])+d.qfrc_bias[r.vb])
+    d.ctrl[r.base_act] = np.clip(force, -np.asarray(C.BASE_FORCE_MAX), C.BASE_FORCE_MAX)
+
+
 class Servo:
     def __init__(self, params, initial):
         self.params = params
@@ -60,12 +66,14 @@ class Servo:
         bound = C.INTEGRAL_LIMIT_FRAC*np.asarray(C.TAU_MAX)/self.ki
         self.integral = np.clip(self.integral+error*C.DT, -bound, bound)
         arm = self.kp*error+self.kd*(qd-d.qvel[r.va])+self.ki*self.integral+d.qfrc_bias[r.va]
-        base = (np.asarray(C.BASE_KP)*(b-d.qpos[r.qb])+
-                np.asarray(C.BASE_KD)*(bd-d.qvel[r.vb])+d.qfrc_bias[r.vb])
         d.ctrl[r.arm_act] = np.clip(arm, -np.asarray(C.TAU_MAX), C.TAU_MAX)
-        d.ctrl[r.base_act] = np.clip(base, -np.asarray(C.BASE_FORCE_MAX), C.BASE_FORCE_MAX)
+        set_base_control(d, r, b, bd)
         self.k += 1
         return self.issued, delayed
+
+    def integrate(self, m, d, r):
+        # The position PID updates its integral before stepping the solver.
+        pass
 
 
 def pad_contacts(m, d, r):

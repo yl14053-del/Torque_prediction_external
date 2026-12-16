@@ -15,34 +15,8 @@ import mujoco
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from suction_collection.params import Episode, RobotConfig
-from suction_collection.runner import UnloadedReplay, run_scene
 from suction_collection.storage import compare_record, complete, fingerprint, read_json, save_record, write_json
-
-
-UNLOADED_FIELDS = ("tau_ext_tool", "tau_ext_link", "wrench_tool_flange", "contact_tool_box",
-                   "suction_cmd", "suction_active", "lifted", "dropped")
-MATCHED_FIELDS = (*UnloadedReplay.command_fields, "q_cmd_servo", "qd_cmd_servo", "base_cmd_servo",
-                  "task_phase", "task_start_frame", "time_s")
-
-
-def replay_unloaded(path):
-    meta = read_json(path.with_suffix(".json"))
-    robot = meta["robot"]
-    if not (meta["complete"] and robot["result"] == "placed" and meta["scene_config_ids"] == [meta["config_id"]]
-            and not meta["context_only"] and meta["context_s"] == 0):
-        raise ValueError(f"expected a complete single-robot placement: {path}")
-    with np.load(path, allow_pickle=False) as recording:
-        replay = UnloadedReplay(recording, robot["q_start"])
-        arrays, run = run_scene([Episode(**robot["episode"])], [RobotConfig(**robot["robot_config"])],
-                                context_kind=meta["context_kind"], unloaded_replay=replay)
-        data = arrays[0]
-        for name in MATCHED_FIELDS:
-            if not np.array_equal(data[name], recording[name]):
-                raise ValueError(f"replayed {name} differs from {path}")
-    if not data["valid"].all() or any(data[name].any() for name in UNLOADED_FIELDS):
-        raise ValueError(f"replay contains contact, payload or invalid frames: {path}")
-    return data, run
+from suction_collection.unloaded import replay_unloaded
 
 
 def collect_config(source, output, config, per_grasp, runtime_hash):

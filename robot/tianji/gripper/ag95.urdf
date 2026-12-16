@@ -1,0 +1,173 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="tianji_ag95_pair">
+  <link name="camera_L">
+    <inertial>
+      <origin xyz="0.0072095 -0.16546 -1.6482E-05" rpy="0 0 0" />
+      <mass value="0.59835" />
+      <inertia ixx="0.00068222" ixy="2.2691E-05" ixz="1.4649E-07" iyy="0.000325" iyz="2.1566E-07" izz="0.00060447" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_L_base.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_L_base.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_L" type="fixed">
+    <origin xyz="0 0 0" rpy="0 -1.5707963267949 0" />
+    <parent link="Joint7_L" />
+    <child link="camera_L" />
+  </joint>
+  <link name="left_gripper_finger_pos">
+    <inertial>
+      <origin xyz="-0.000002508 -0.217944757 0.046620925" rpy="0 0 0" />
+      <mass value="0.051147656" />
+      <inertia ixx="0.000061295645" ixy="0.000000004445" ixz="0.000000000489" iyy="0.000017647290" iyz="0.000010337933" izz="0.000055755104" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_L_finger_pos.STL" />
+      </geometry>
+      <material name="left_gripper_black">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.2671 0.0535" rpy="0 0 0" />
+      <geometry>
+        <box size="0.020 0.034 0.012" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_gripper_finger_pos_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="camera_L" />
+    <child link="left_gripper_finger_pos" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0" upper="0.0475" effort="1" velocity="0.2" />
+  </joint>
+  <link name="left_gripper_finger_neg">
+    <inertial>
+      <origin xyz="0.000216990 -0.214237728 -0.046175063" rpy="0 0 0" />
+      <mass value="0.052483739" />
+      <inertia ixx="0.000098058281" ixy="-0.000000910598" ixz="-0.000000192636" iyy="0.000018521491" iyz="-0.000014409601" izz="0.000091887157" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_L_finger_neg.STL" />
+      </geometry>
+      <material name="left_gripper_black">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.2671 -0.0535" rpy="0 0 0" />
+      <geometry>
+        <box size="0.020 0.034 0.012" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_gripper_finger_neg_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="camera_L" />
+    <child link="left_gripper_finger_neg" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0.0475" effort="1" velocity="0.2" />
+  </joint>
+  <link name="camera_R">
+    <inertial>
+      <origin xyz="-0.0072095 -0.16546 1.6482E-05" rpy="0 0 0" />
+      <mass value="0.59835" />
+      <inertia ixx="0.00068222" ixy="-2.2691E-05" ixz="1.4649E-07" iyy="0.000325" iyz="-2.1566E-07" izz="0.00060447" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_R_base.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_R_base.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_R" type="fixed">
+    <origin xyz="0 0 0" rpy="0 1.5707963267949 0" />
+    <parent link="Joint7_R" />
+    <child link="camera_R" />
+  </joint>
+  <link name="right_gripper_finger_pos">
+    <inertial>
+      <origin xyz="-0.000216990 -0.214237728 0.046175063" rpy="0 0 0" />
+      <mass value="0.052483739" />
+      <inertia ixx="0.000098058281" ixy="0.000000910598" ixz="-0.000000192636" iyy="0.000018521491" iyz="0.000014409601" izz="0.000091887157" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_R_finger_pos.STL" />
+      </geometry>
+      <material name="right_gripper_black">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.2671 0.0535" rpy="0 0 0" />
+      <geometry>
+        <box size="0.020 0.034 0.012" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_gripper_finger_pos_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="camera_R" />
+    <child link="right_gripper_finger_pos" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0" upper="0.0475" effort="1" velocity="0.2" />
+  </joint>
+  <link name="right_gripper_finger_neg">
+    <inertial>
+      <origin xyz="0.000002508 -0.217944757 -0.046620925" rpy="0 0 0" />
+      <mass value="0.051147656" />
+      <inertia ixx="0.000061295645" ixy="-0.000000004445" ixz="0.000000000489" iyy="0.000017647290" iyz="-0.000010337933" izz="0.000055755104" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/camera_R_finger_neg.STL" />
+      </geometry>
+      <material name="right_gripper_black">
+        <color rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.2671 -0.0535" rpy="0 0 0" />
+      <geometry>
+        <box size="0.020 0.034 0.012" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_gripper_finger_neg_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="camera_R" />
+    <child link="right_gripper_finger_neg" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0.0475" effort="1" velocity="0.2" />
+  </joint>
+</robot>

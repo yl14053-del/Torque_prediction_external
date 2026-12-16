@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Infer collector trajectories using their own clean calibration.
+"""Infer legacy v1, Tianji v2, or Sculptor EVT/DVT v4 trajectories.
 
 Writes per-trajectory NPZ/PNG/JSON, config/trajectory CSVs and a summary JSON.
 Output statistics stay fixed. EVT checkpoints can use DVT's unloaded
@@ -135,7 +135,7 @@ def render_and_evaluate(trajectory, output, values, robot, context_frames=None, 
         np.savez_compressed(stream, **values)
     temporary.replace(output)
     plot_prediction(trajectory, output, external_force=True)
-    config = trajectory.parent.parent.name if robot is None else trajectory.parent.name
+    config = trajectory.parent.parent.name if trajectory.parent.name == "episodes" else trajectory.parent.name
     record = dict(config=config, trajectory=trajectory.stem,
                   source=str(trajectory), output=str(output), predicted_frames=len(frame),
                   context_frames=int(frame[0]) if context_frames is None else context_frames,
@@ -156,6 +156,8 @@ def infer(model, checkpoint, trajectory, scene, device, chunk, code=None):
         if prefix is None:
             raise ValueError(f"{trajectory}: insufficient calibration or task frames")
         first = int(np.searchsorted(frames, prefix))
+        if code is not None:
+            first = max(first, cfg.history_warmup)
         if first < cfg.history_warmup or first >= len(frames):
             raise ValueError(f"{trajectory}: insufficient calibration or task frames")
         if code is None:
@@ -236,8 +238,10 @@ def main():
     run = roots[0].resolve()
     parameters = json.loads((run / "parameters.json").read_text())
     suction = is_suction_run(parameters)
-    if parameters.get("format_version") != 1 and not suction:
-        parser.error("this batch command expects legacy v1 or Sculptor EVT/DVT v4 trajectories")
+    tianji = parameters.get("format_version") == 2 and parameters.get("collector") == "tianji_collection"
+    standalone_context = suction or tianji
+    if parameters.get("format_version") != 1 and not standalone_context:
+        parser.error("this batch command expects legacy v1, Tianji v2 or Sculptor EVT/DVT v4 trajectories")
     if args.takeoff_labels and not is_evt_run(parameters):
         parser.error("platform takeoff evaluation requires an EVT run")
     # Training can replace best.pt while inference is running.
@@ -262,6 +266,8 @@ def main():
     allowed_rates = (rate,) if model.config.prediction_hz is None else (rate, 2 * rate)
     if any(s.sample_hz not in allowed_rates for s in scenes):
         parser.error("collector rate does not match checkpoint")
+    if standalone_context and any("three_speed_28s" not in (s.contexts or {}) for s in scenes):
+        parser.error("batch inference requires a three_speed_28s calibration for each selected configuration")
     tasks = [(scene, scene.directory / name) for scene in scenes for name in sorted(scene.files)]
     missing = [str(path) for _, path in tasks if not path.is_file()]
     if missing:
@@ -299,6 +305,13 @@ def main():
                         contact="box contact, link contact or nonzero tool torque",
                         force="flange-frame damped inverse of J.T from predicted tool torque; "
                               f"Jacobian from recorded {robot_name} geometry; damping=0.02")
+    if tianji:
+        manifest.update(context="each configuration's standalone three_speed_28s recording",
+                        plot="task frames after history warmup; MAE uses metric_mask",
+                        force="flange-frame damped inverse of J.T from predicted tool torque; "
+                              "Jacobian from Tianji arm geometry at recorded joint angles; damping=0.02")
+        for path in (ROOT / "tianji_collection/model.py", ROOT / parameters["config"]["robot"]["xml"]):
+            manifest["script_sha256"][path.name] = sha256(path)
     if dvt_reference is not None:
         manifest.update(normalization="DVT nominal-torque input statistics from standalone unloaded calibrations; "
                                       "checkpoint feature scaling and output statistics",
@@ -345,7 +358,7 @@ def main():
             if all(output.with_suffix(suffix).is_file() for suffix in (".npz", ".png", ".json")):
                 report(json.loads(output.with_suffix(".json").read_text()))
                 continue
-            if suction and context_path != scene.contexts["three_speed_28s"]:
+            if standalone_context and context_path != scene.contexts["three_speed_28s"]:
                 context_path = scene.contexts["three_speed_28s"]
                 stats = scene_torque_stats(scene, model.config, checkpoint.get("input_torque_stats"))
                 features, _ = read_calibration(context_path, scene.reach_m, model.config, stats,

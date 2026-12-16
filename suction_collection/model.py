@@ -86,12 +86,16 @@ def add_motor(spec, name, joint, limit):
 def robot_spec(params=None, episode=None):
     s = mujoco.MjSpec.from_string(robot_xml())
     add_collision_geometry(s)
+    armature = getattr(params, "armature", (.04,) * len(C.ARM_JOINTS))
+    velocity_gains = getattr(params, "kv", None)
     for i, name in enumerate(C.ARM_JOINTS):
         j = s.joint(name)
-        j.armature = .04
+        j.armature = armature[i]
         j.damping = [0 if params is None else params.viscous[i], 0, 0]
         j.frictionloss = 0 if params is None else params.coulomb[i]
-        add_motor(s, name + "_motor", name, C.TAU_MAX[i])
+        actuator = add_motor(s, name + "_motor", name, C.TAU_MAX[i])
+        if velocity_gains is not None:
+            actuator.set_to_velocity(velocity_gains[i])
     for i, name in enumerate(C.BASE_JOINTS):
         # URDF effort=100 also becomes a joint-level aggregate actuator cap.
         # Match it to the declared planar servo limit, or it silently clips
@@ -110,13 +114,14 @@ def robot_spec(params=None, episode=None):
     damping = C.FRONT_PAD_DAMPING if episode is not None and episode.layout and episode.layout["grasp"]=="front" else C.PAD_DAMPING
     j.stiffness, j.damping = [C.PAD_STIFFNESS, 0, 0], [damping, 0, 0]
     cup = s.body("suction_cup_Link")
-    # Fill the flange with copies of the native single-cup mesh. Every visible
-    # cup shares an XY centre and front plane with its hidden contact proxy.
+    # Use the native array when it already contains all cups. A single-cup
+    # mesh is replicated at the proxy positions. Both follow the pad slide.
+    visual_positions = ((0., 0.),) if C.CUP_VISUAL_IS_ARRAY else C.PAD_POINTS
     for i, visual in enumerate(list(cup.geoms)):
         offset, quat = np.empty(3), np.empty(4)
         mujoco.mju_rotVecQuat(offset, visual.pos, cup.quat)
         mujoco.mju_mulQuat(quat, cup.quat, visual.quat)
-        for k, (x, y) in enumerate(C.PAD_POINTS):
+        for k, (x, y) in enumerate(visual_positions):
             pad.add_geom(name=f"suction_cup_visual_{k}" if i == 0 else f"suction_cup_visual_{k}_{i}",
                          type=visual.type, meshname=visual.meshname,
                          pos=cup.pos+offset+[x, y, -C.PAD_OFFSET],

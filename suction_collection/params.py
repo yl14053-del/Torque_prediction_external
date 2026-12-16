@@ -33,6 +33,17 @@ class RobotConfig:
     def to_dict(self):
         return asdict(self)
 
+    def create_servo(self, initial):
+        from .control import Servo
+        return Servo(self, initial)
+
+
+def load_robot_config(values):
+    if values.get("controller") == "position_velocity_pi":
+        from .dvt_control import DvtRobotConfig
+        return DvtRobotConfig(**values)
+    return RobotConfig(**values)
+
 
 def sample_robot(seed):
     from .control import design_inertia
@@ -48,6 +59,37 @@ def sample_robot(seed):
     return RobotConfig(C.COMMAND_HZ, delay, coulomb.tolist(), viscous.tolist(),
                        wn.tolist(), zeta.tolist(), integral.tolist(), inertia.tolist(),
                        kp.tolist(), kd.tolist(), (kp*wn*integral).tolist())
+
+
+@dataclass
+class SuctionTiming:
+    descent_s: float
+    press_s: float
+    settle_s: float
+    ready_fraction: float
+    ready_hold_s: float
+    press_timeout_s: float
+    approach_clearance_m: float = .06
+
+    def __post_init__(self):
+        times = (self.descent_s, self.press_s, self.settle_s, self.ready_hold_s, self.press_timeout_s)
+        if (not all(0 < value < np.inf for value in times) or not 0 < self.ready_fraction <= 1.
+                or not 0 < self.approach_clearance_m < np.inf):
+            raise ValueError("invalid suction timing or approach clearance")
+
+
+@dataclass
+class PickPlaceTiming:
+    lower_time_scale: float
+    motion_settle_s: float
+    carry_hold_s: float
+    place_hold_s: float
+    release_s: float
+    gap_adjustment_s: float
+
+    def __post_init__(self):
+        if not all(0 < value < np.inf for value in asdict(self).values()):
+            raise ValueError("pick-and-place timings must be finite and positive")
 
 
 @dataclass
@@ -67,9 +109,31 @@ class Episode:
     outcome: str
     speed_scale: float
     layout: dict | None = None  # tilted single-box layout; None keeps the flat task
+    arm_travel_time_scale: float = 1.
+    suction_timing: SuctionTiming | None = None
+    pick_place_timing: PickPlaceTiming | None = None
+    blend_transfer: bool = False
+    blend_transfer_s: float | None = None
+
+    def __post_init__(self):
+        if isinstance(self.suction_timing, dict):
+            self.suction_timing = SuctionTiming(**self.suction_timing)
+        if isinstance(self.pick_place_timing, dict):
+            self.pick_place_timing = PickPlaceTiming(**self.pick_place_timing)
 
     def to_dict(self):
-        return asdict(self)
+        values = asdict(self)
+        if self.arm_travel_time_scale == 1.:
+            del values["arm_travel_time_scale"]
+        if self.suction_timing is None:
+            del values["suction_timing"]
+        if self.pick_place_timing is None:
+            del values["pick_place_timing"]
+        if not self.blend_transfer:
+            del values["blend_transfer"]
+        if self.blend_transfer_s is None:
+            del values["blend_transfer_s"]
+        return values
 
     def validate(self, *, grasp=None, sampling=False):
         """Check physical validity; optionally enforce current sampling limits.
@@ -88,8 +152,14 @@ class Episode:
             raise ValueError("unknown outcome")
         if self.motion not in ("arm", "base", "combined"):
             raise ValueError("unknown motion")
+        if self.blend_transfer and self.layout is None and self.motion != "arm":
+            raise ValueError("flat continuous transfer requires arm-only motion")
+        if self.blend_transfer_s is not None and not 0. < self.blend_transfer_s < np.inf:
+            raise ValueError("continuous transfer duration must be finite and positive")
         if self.suction_force <= 0 or not 0 < self.press_depth < .02:
             raise ValueError("invalid suction force or press depth")
+        if not 0 < self.arm_travel_time_scale < np.inf:
+            raise ValueError("arm travel time scale must be finite and positive")
         if self.layout is not None:
             if self.layout["grasp"] not in ("top", "front"):
                 raise ValueError("invalid grasp face")
@@ -99,20 +169,23 @@ class Episode:
                 raise ValueError("invalid placement orientation")
 
 
-def sample_episode(seed, outcome="mixed", motion="mixed", *, grasp="top"):
+def sample_episode(seed, outcome="mixed", motion="mixed", *, grasp="top", min_mass_kg=C.MASS_MIN):
     cap, density = mass_limits(grasp)
     if outcome not in ("mixed", *C.MIXED_OUTCOMES):
         raise ValueError("unknown outcome")
+    if not C.MASS_MIN <= min_mass_kg <= cap:
+        raise ValueError(f"minimum payload must be between {C.MASS_MIN} and {cap} kg")
     rng = np.random.default_rng(seed)
-    area = C.FLANGE_AREA * rng.uniform(*C.AREA_SCALE)
+    min_area_scale = max(C.AREA_SCALE[0], min_mass_kg/(density*C.FLANGE_AREA*C.HEIGHT[1]))
+    area = C.FLANGE_AREA * rng.uniform(min_area_scale, C.AREA_SCALE[1])
     aspect = rng.uniform(*C.ASPECT)
     length, width = np.sqrt(area * aspect), np.sqrt(area / aspect)
     height = rng.uniform(*C.HEIGHT)
     max_mass = min(cap, density * area * height)
-    if max_mass < C.MASS_MIN:
-        height, mass = C.MASS_MIN / (density * area), C.MASS_MIN
+    if max_mass < min_mass_kg:
+        height, mass = min_mass_kg / (density * area), min_mass_kg
     else:
-        mass = rng.uniform(C.MASS_MIN, max_mass)
+        mass = rng.uniform(min_mass_kg, max_mass)
     if outcome == "mixed":
         outcome = str(rng.choice(C.MIXED_OUTCOMES, p=C.MIXED_OUTCOME_PROBABILITIES))
     if motion == "mixed":
