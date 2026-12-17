@@ -68,6 +68,78 @@ bash scripts/collect_tianji_200.sh --run sim_data/tianji_torque_dataset/run_实�
 
 每组包含 1 条 `three_speed_28s` 校准、100 条有方块任务和 10 条配对无方块任务，合计 200 条校准和 22,000 条任务。默认沿用横抓布局、300–700 g 方块和原有障碍物质量档位。不同配置共用任务参考，扩大的是伺服参数覆盖。运行目录的 `summary.json` 中，`aborted` 统计物理中止，`failed` 记录采集异常。
 
+## 补采：丰富轨迹和连续持物
+
+从仓库根目录执行。默认源是 `sim_data/tianji/run_20261214_175748_512852`，也可用 `--source` 指定另一批同版本的 `low-heavy` 横抓数据。使用原采集数值环境，默认 8 个进程。**补采只写新目录，不修改源数据，也不重新采 context。**
+
+```bash
+# 检查原始采集指纹、依赖版本、配置和空载标定，不运行物理仿真，不落盘
+bash scripts/collect_tianji_supplement.sh --dry-run
+
+# 可选：单独建立一个小规模试采目录，仅包含这两组配置
+bash scripts/collect_tianji_supplement.sh --configs config_0078 config_0009 \
+  --kinds loaded_reverse press --workers 2 --output /tmp/tianji_pilot
+
+# 正式全量补采，记下打印的 Run 路径
+bash scripts/collect_tianji_supplement.sh
+
+# 将下列路径换成实际补采目录。不要把原数据目录传给 --run
+EXTRA=sim_data/tianji_supplement/run_实际时间戳
+bash scripts/collect_tianji_supplement.sh --run "$EXTRA" --dry-run
+bash scripts/collect_tianji_supplement.sh --run "$EXTRA"
+bash scripts/collect_tianji_supplement.sh --replay "$EXTRA/config_0009/episodes/episode_00100.npz"
+```
+
+- 每组复制原 `robot_config.json` 和 `three_speed_28s` 标定文件。保留原 ID、种子、增益、指令频率、延迟和摩擦。每个配置、任务编号、重试序号独立确定随机数，不依赖进程数。每组内持续有载 7/10、丰富任务 35/50 使用实机引导采样，其他使用更宽的空间或初始构型范围。引导使用实测关节起始构型和工作区统计，不是实机指令重放。
+- 全部 200 组的编号 100–109：3 条空间曲线、2 条斜向升降、2 条横移、2 条转腕平移、1 条往复。真实双指夹持 50 mm 自由方块，质量 300–700 g，其中一半概率集中在 340–400 g。先在仿真中抓取、提起并进入运动，再保存 0.6 秒有载历史和 8–16 秒连续运动。历史和任务全程在 1 kHz 检查双指接触及支撑物，200 Hz 记录。实测 TCP 速度至少 1 cm/s 的帧须占 90% 以上，连续低于阈值不得达到 0.2 秒。
+- 仅 `low` 和 `medium_low` 的编号 110–159：自由曲线 10、快速变速 6、抓取搬运 8、动态下压 8、推移 6、转腕 6、冗余构型 6。下压用指垫接触台面并移动，推移用空夹爪推动自由障碍物。要求实际接触累计至少 50 ms，推移还要求障碍沿 +X 位移超过 5 mm。`tool_support_contact` 记录支撑面接触。无方块不等同于无接触。
+- 全量预计新增 7,000 + 2,000 = 9,000 条。每个编号最多尝试 24 次，不可达、异常接触、掉块、超限、饱和或力矩校验失败不提交。NPZ 原子写入后再提交 JSON，记录 `slot`、`attempt`、重试原因和运动统计。检查 `summary.json` 的 `episodes` 是否达到 `expected`，并确认 `failed` 为空。`--configs` 限定新目录的永久配置范围；`--kinds` 只过滤本次执行，续采不传则补齐其余类型。补采和原始采集各自独立校验代码指纹。
+
+训练时给 `scripts/train_torque_shared_context.py` 的同一个 `--data` 参数传两个目录，例如 `--data sim_data/tianji/run_20261214_175748_512852 "$EXTRA" --val-configs config_0009`。完整两批合计 31,000 条任务，按原配置种子划分训练和验证。持续有载的 `loaded_history=true` 仅允许完整夹持的历史帧作为输入，不作为标定或监督目标；单条推理请显式传入该配置的 `--context-file`。
+
+### 给同一批任务增加空载标定
+
+在仓库根目录执行。已有标定目录可以直接用于训练。重新生成时请指定新目录，脚本不会覆盖旧目录或修改任务数据。
+
+```bash
+BANK=sim_data/tianji_contexts/real_guided_v1
+# 只在需要生成新目录时运行
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 conda run --no-capture-output -n mujoco \
+  python scripts/generate_tianji_contexts.py --output "$BANK" --workers 8
+
+# 原始批次与补采批次共用同一组标定
+bash scripts/train_ur10e_val9.sh --extra-context-dir "$BANK" --context-type all \
+  --output runs/torque/tianji_31k_mixed_context_val9
+```
+
+生成器默认从 `sim_data/tianji/run_20261214_175748_512852` 读取伺服参数，可用 `--source` 切换原始批次。`--commands` 默认读取 `real_data/compressed_records/tianji_noload/topic_csv` 下的右臂空载指令。仿真使用原配置的控制频率、延迟、增益、阻尼和摩擦，以 1 kHz 积分、200 Hz 记录。每组在 `config_*/contexts/` 下增加两条空载轨迹。
+
+- `guided` 对平滑后的实机指令随机改变姿态偏移、各轴幅度和时间进度。跟踪误差、速度和名义力矩都由仿真计算。
+- `multiaxis` 以实机空载平均姿态附近的构型起步，七个关节分别采样频率、相位和幅度，运动 10 秒。
+
+训练加载时检查机器人类型、采样率、配置编号、种子和伺服参数。`--context-type all` 为每个训练片段从原 `three_speed_28s` 和新增两类标定中等概率选一条，继续使用脚本中的全长或 4–8 秒裁剪。单独训练一种可指定 `--context-type guided` 或 `--context-type multiaxis`。默认仍用训练集的 `three_speed_28s` 拟合名义力矩归一化，使对照使用相同尺度。验证时按 episode 固定分配，训练结束的 `context_comparison.json` 另给出每种标定在相同任务帧上的结果。
+
+这里的实机空载记录参与了轨迹设计。验证实机泛化时，应使用另一段独立采集的空载记录和匹配的任务，并检查指令、反馈的时间对齐。
+
+### 补采过程中回放和检查
+
+在仓库根目录执行。默认读取最新补采目录，在启动时扫描已提交的 JSON 和 NPZ。可以用 `--run` 指定补采目录。回放直接使用记录的关节角、指爪开度和物体位姿，画面上显示仿真时间、伺服阶段、抓持或接触状态及记录的末端合力大小。负时间为历史段。
+
+```bash
+# 每种已采类型播放一条，按编号顺序切换
+bash scripts/replay_tianji_supplement.sh
+# 指定单条，暂停起播
+bash scripts/replay_tianji_supplement.sh --config config_0000 --episode 100 --paused
+# 慢放下压和推移，每种各一条。加 --all 可播放所有匹配记录
+bash scripts/replay_tianji_supplement.sh --kind press push --speed 0.5
+# 无窗口检查当前已提交的全部记录
+bash scripts/replay_tianji_supplement.sh --check
+# 在支持 EGL 的机器导出视频，使用新文件名
+MUJOCO_GL=egl bash scripts/replay_tianji_supplement.sh --speed 3 --video runs/tianji_replay/preview.mp4
+```
+
+空格暂停或继续，左右箭头逐帧，`-` 和 `=` 调速，R 回到开头，N 下一条，Q 退出。检查覆盖时间轴、主要输入输出、有效性、非末端接触和自碰撞、力矩闭合误差及各类任务约束。检查期间新写入的记录可在下一次扫描时检查。需要逐数组比对时用上文的 `collect_tianji_supplement.sh --replay` 重新仿真。
+
 ## Kp、Kd 分档试采和实机覆盖率
 
 新建采集时传入 `--gain-profile wide`。默认 `legacy` 保持原有标量采样。已有运行仍受采集代码指纹检查，更新采集代码前的目录可读、可训练，续采或重放要使用原版本代码。新版本续采直接从各配置的 JSON 恢复参数。

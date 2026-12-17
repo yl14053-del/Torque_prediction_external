@@ -12,10 +12,40 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from torque_estimation.data import Scene
 from torque_estimation.model import ModelConfig
-from torque_estimation.shared_context import SharedContextTransformer, SharedContextWindows, calibration_blocks
+from torque_estimation.shared_context import (
+    SharedContextTransformer, SharedContextWindows, add_calibrations, calibration_blocks,
+)
 
 
 class SharedContextTests(unittest.TestCase):
+    def test_extra_contexts_require_matching_parameters_and_preserve_originals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            key = "config_0009"
+            folder = root / "run" / key
+            bank = root / "bank"
+            folder.mkdir(parents=True)
+            (bank / key / "contexts").mkdir(parents=True)
+            params = {"gain_scale": [0.5] * 7}
+            (folder / "robot_config.json").write_text(json.dumps(dict(params=params)))
+            scene = Scene(folder, 9, [], .75, 200, {"original": folder / "old.npz"}, "tianji")
+            manifest = dict(format_version=1, robot_type="tianji", sample_hz=200,
+                            contexts=["guided"], config_ids=[key])
+            (bank / "parameters.json").write_text(json.dumps(manifest))
+            path = bank / key / "contexts" / "guided.npz"
+            path.touch()
+            meta = dict(complete=True, config_id=key, seed=9, configuration=params, context="guided")
+            path.with_suffix(".json").write_text(json.dumps(meta))
+            augmented, = add_calibrations([scene], bank)
+            self.assertEqual(augmented.contexts, {**scene.contexts, "guided": path})
+            self.assertEqual(list(scene.contexts), ["original"])
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                add_calibrations([augmented], bank)
+            for change in (dict(seed=10), dict(complete=False), dict(configuration={"gain_scale": 1.})):
+                path.with_suffix(".json").write_text(json.dumps({**meta, **change}))
+                with self.assertRaisesRegex(ValueError, "mismatched"):
+                    add_calibrations([scene], bank)
+
     def test_variable_length_matches_independent_windows_and_trains_last_frame(self):
         torch.manual_seed(5)
         model = SharedContextTransformer(ModelConfig(width=8, context_samples=64,

@@ -216,7 +216,7 @@ class SharedTrainingTests(unittest.TestCase):
                     stream.write(b'{"partial":')
                 stop, at_boundary = 4, True
                 with self.assertRaises(InterruptedError):
-                    run_cli("--resume", str(restarted))
+                    run_cli("--resume", str(restarted), "--load-workers", "2")
                 self.assertTrue((restarted / "best.pt").exists())
                 self.assertFalse((restarted / "epoch_0001.pt").exists())
             run_cli("--resume", str(restarted / "latest.pt"))
@@ -227,6 +227,7 @@ class SharedTrainingTests(unittest.TestCase):
                 torch.testing.assert_close(a["state_dict"], b["state_dict"], rtol=0, atol=0)
                 self.assertEqual(a["updates"], b["updates"])
                 if name == "latest.pt":
+                    self.assertIn("--load-workers", b["training_state"]["argv"])
                     for key in ("scheduler", "optimizer", "sampler_rng", "crop_rng", "torch_rng"):
                         torch.testing.assert_close(a["training_state"][key], b["training_state"][key], rtol=0, atol=0)
 

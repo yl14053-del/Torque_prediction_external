@@ -22,12 +22,14 @@ EVT_POSITION_SCALE_M = 1.926
 def feature_names(config: ModelConfig) -> tuple[str, ...]:
     """Ordered model inputs; FEATURE_NAMES retains the legacy nine-feature API."""
     angles = ("q",) if config.include_q else ()
-    return FEATURE_NAMES[:6] + angles + (config.q_error_feature_name,) + FEATURE_NAMES[-2:]
+    geometry = FEATURE_NAMES[:6] if config.include_joint_geometry else ()
+    return geometry + angles + (config.q_error_feature_name,) + FEATURE_NAMES[-2:]
 
 
 def joint_features(data, reach_m: float | None = None, *, torque_stats: dict | None = None,
-                   include_q: bool = False, q_command_field: str = ModelConfig.q_command_field) -> np.ndarray:
-    """Build [T,J,9 or 10] features; optional q is in radians, before tracking error."""
+                   include_q: bool = False, q_command_field: str = ModelConfig.q_command_field,
+                   include_joint_geometry: bool = True) -> np.ndarray:
+    """Build [T,J,F] features with optional axes, anchors and measured angles."""
     q = data["q"]
     try:
         command = data[q_command_field]
@@ -35,14 +37,14 @@ def joint_features(data, reach_m: float | None = None, *, torque_stats: dict | N
         raise ValueError(f"tracking error requires the recording field {q_command_field!r}") from exc
     if command.shape != q.shape:
         raise ValueError(f"{q_command_field} must have the same [time, joints] shape as q")
-    pos, vel, rigid = data["joint_pos_base"], data["qd"], data["tau_rigid_nominal"]
+    vel, rigid = data["qd"], data["tau_rigid_nominal"]
     if reach_m is not None:
         if not np.isfinite(reach_m) or reach_m <= 0:
             raise ValueError("reach_m must be positive and finite")
         speed = data["qd_max"]
         if not (np.isfinite(speed) & (speed > 0)).all():
             raise ValueError("joint speed ratings must be positive and finite")
-        pos, vel = pos / reach_m, vel / speed
+        vel = vel / speed
         if torque_stats is None:  # Only legacy checkpoints divide nominal torque by tau_max.
             torque = data["tau_max"]
             if not (np.isfinite(torque) & (torque > 0)).all():
@@ -51,9 +53,13 @@ def joint_features(data, reach_m: float | None = None, *, torque_stats: dict | N
     if torque_stats is not None:
         mean, scale = validate_torque_stats(torque_stats, rigid.shape[1])
         rigid = (rigid - mean) / scale
+    geometry = ()
+    if include_joint_geometry:
+        pos = data["joint_pos_base"]
+        geometry = (data["joint_axis_base"], pos if reach_m is None else pos / reach_m)
     angles = (q[..., None],) if include_q else ()
     return np.concatenate((
-        data["joint_axis_base"], pos, *angles, (command - q)[..., None],
+        *geometry, *angles, (command - q)[..., None],
         vel[..., None], rigid[..., None],
     ), axis=-1).astype(np.float32, copy=False)
 
@@ -68,7 +74,7 @@ def model_features(data, reach: float | None, cfg: ModelConfig, torque_stats: di
     elif torque_stats is None:
         raise ValueError("reference Z-score inputs require fixed per-robot torque statistics (--input-stats)")
     return joint_features(data, reach, torque_stats=torque_stats, include_q=cfg.include_q,
-                          q_command_field=cfg.q_command_field)
+                          q_command_field=cfg.q_command_field, include_joint_geometry=cfg.include_joint_geometry)
 
 
 def scene_torque_stats(scene, cfg, registry):
@@ -315,10 +321,16 @@ def read_episode(path: Path, reach: float | None, cfg: ModelConfig, *, sample_ow
         valid, contact = task_masks(d, phase, first, tool)
         if first < max(cfg.history_warmup, cfg.context_samples if sample_own_context and context_path is None else 0):
             raise ValueError(f"{path}: too few phase-0 calibration frames ({first})")
-        if contact[:first].any() or not valid[:first].all():
+        loaded_history = bool(d.get("loaded_history", False))
+        if loaded_history:
+            if (not separate or evt or not bool(d["cube_present"]) or not d["cube_in_hand"].all()
+                    or not d["ext_tool_active"].all() or d["ext_link_active"].any()
+                    or not valid.all() or not d["valid"].all()):
+                raise ValueError(f"{path}: invalid continuous cube grasp")
+        elif contact[:first].any() or not valid[:first].all():
             raise ValueError(f"{path}: calibration contains contacts or joint limits")
-        if evt:
-            valid[:first] = False  # Keep the unloaded settle for history only.
+        if evt or loaded_history:
+            valid[:first] = False
         rated = d["tau_max"].astype(np.float32)
         if not (np.isfinite(rated) & (rated > 0)).all():
             raise ValueError(f"{path}: output torque ratings must be positive and finite")

@@ -24,12 +24,15 @@ class ModelConfig:
     output_normalization: str = "zscore"
     include_q: bool = False  # Keep direct API calls compatible; training defaults to True.
     q_command_field: str = "q_cmd"
+    include_joint_geometry: bool = True  # Base-frame axes and anchors, independent of gravity.
 
     def __post_init__(self):
         if not isinstance(self.history_frames, int) or self.history_frames < 1:
             raise ValueError("history_frames must be a positive integer")
         if not isinstance(self.include_q, bool):
             raise ValueError("include_q must be a boolean")
+        if not isinstance(self.include_joint_geometry, bool):
+            raise ValueError("include_joint_geometry must be a boolean")
         if self.q_command_field not in ("q_cmd", "q_cmd_servo"):
             raise ValueError("q_command_field must be q_cmd or q_cmd_servo")
         if self.input_torque_normalization not in ("reference_zscore", "legacy"):
@@ -45,7 +48,7 @@ class ModelConfig:
 
     @property
     def input_dim(self) -> int:
-        return 10 if self.include_q else 9
+        return 3 + int(self.include_q) + (6 if self.include_joint_geometry else 0)
 
     @property
     def history_warmup(self) -> int:

@@ -5,13 +5,16 @@ import argparse
 import fcntl
 import json
 import math
+import multiprocessing
 import os
 import sys
-from contextlib import ExitStack
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack, nullcontext
 from dataclasses import asdict
 from datetime import datetime
 from itertools import islice
 from pathlib import Path
+from time import perf_counter
 
 import torch
 from torch import nn
@@ -37,13 +40,13 @@ from torque_estimation.model_transformer import (
     HistoryTransformerConfig, SharedContextTransformerHistory,
 )
 from torque_estimation.shared_context import (
-    ARCHITECTURE, SharedContextTransformer, SharedContextWindows, collate_shared,
+    ARCHITECTURE, SharedContextTransformer, SharedContextWindows, add_calibrations, collate_shared,
 )
 from torque_estimation.task_states import TASK_STATES, predict_window, task_state_counts, task_state_loss
 from torque_estimation.train import (
     LOSS_SCALE, OUTPUTS, OUTPUT_WEIGHTS, TOOL_HIGH_TORQUE_NM, add_normalization_arguments, evaluate,
     fit_training_normalization, per_output_loss, resolve_training_torque_stats, training_torque_stats,
-    add_history_encoder_arguments, add_input_feature_arguments, history_encoder_settings,
+    add_history_encoder_arguments, add_input_feature_arguments, history_encoder_settings, input_feature_settings,
 )
 
 
@@ -134,7 +137,7 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--data", type=Path, nargs="+", help="collector run directories")
     source.add_argument("--resume", type=Path,
-                        help="resume in place from RUN_DIR or RUN_DIR/latest.pt, optionally overriding --threads")
+                        help="resume in place from RUN_DIR or RUN_DIR/latest.pt, optionally overriding --threads and --load-workers")
     parser.add_argument("--fusion", choices=("add", "concat"), default="add",
                         help="original additive model, or 48+24+8+48 concat model")
     parser.add_argument("--joint-layers", type=int,
@@ -142,8 +145,9 @@ def main():
     add_history_encoder_arguments(parser, dual_rate=True)
     add_input_feature_arguments(parser)
     parser.add_argument("--context-type", default="all",
-                        choices=("all", "multisine_3s", "multisine_28s", "three_speed_28s"),
-                        help="standalone calibration type, or random training choice among all three")
+                        help="standalone calibration name, or all for random selection per training chunk")
+    parser.add_argument("--extra-context-dir", type=Path,
+                        help="additional standalone calibrations for matching v2 configurations")
     parser.add_argument("--context-encoder", choices=("cnn", "dilated_cnn"), default="dilated_cnn")
     parser.add_argument("--context-window", type=int, default=128, help="native-rate frames per calibration window")
     parser.add_argument("--context-stride", type=int, default=64,
@@ -182,6 +186,8 @@ def main():
     parser.add_argument("--crop-seconds", type=float, nargs=2, default=(2.0, 8.0), metavar=("MIN", "MAX"))
     parser.add_argument("--device", default="auto")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--load-workers", type=int, default=0,
+                        help="parallel processes for startup episode loading only (0 loads serially)")
     argv = sys.argv[1:]
     args = parser.parse_args(argv)
     with ExitStack() as stack:
@@ -190,6 +196,7 @@ def main():
             resume_parser = argparse.ArgumentParser(prog=parser.prog, add_help=False)
             resume_parser.add_argument("--resume", type=Path, required=True)
             resume_parser.add_argument("--threads", type=int)
+            resume_parser.add_argument("--load-workers", type=int)
             options = resume_parser.parse_args(argv)
             path = options.resume / "latest.pt" if options.resume.is_dir() else options.resume
             if path.name != "latest.pt" or not path.is_file():
@@ -199,6 +206,8 @@ def main():
             if "training_state" not in checkpoint:
                 parser.error("checkpoint has no optimizer state. Use --init-checkpoint with a new --output")
             argv = checkpoint["training_state"]["argv"]
+            if options.load_workers is not None:
+                argv = [*argv, "--load-workers", str(options.load_workers)]
             if options.threads is not None:
                 argv = [*argv, "--threads", str(options.threads)]
             args = parser.parse_args(argv)
@@ -220,6 +229,8 @@ def train_run(parser, args, argv, stack, resume):
     input_torque_stats = training_torque_stats(args, parser) if resume is None else resume["input_torque_stats"]
     if min(args.epochs, args.batch_size, args.chunk, args.threads) < 1 or args.steps_per_epoch < 0:
         parser.error("epochs, batch size, chunk and threads must be positive; steps must be nonnegative")
+    if args.load_workers < 0:
+        parser.error("--load-workers must be nonnegative")
     if min(args.checkpoint_every, args.checkpoint_steps) < 1:
         parser.error("--checkpoint-every and --checkpoint-steps must be positive")
     if args.joint_layers is not None and args.joint_layers < 1:
@@ -265,8 +276,7 @@ def train_run(parser, args, argv, stack, resume):
             cfg, architecture = model.config, initial["architecture"]
             if args.history_encoder == "dual-rate-transformer" and architecture != DUAL_RATE_ARCHITECTURE:
                 raise ValueError("dual-rate training requires a dual-rate initial checkpoint")
-            if args.q_command_field is not None and args.q_command_field != cfg.q_command_field:
-                raise ValueError("--q-command-field must match the initial checkpoint; omit --init-checkpoint to change it")
+            input_feature_settings(args, cfg)
             if args.joint_layers is not None and args.joint_layers != cfg.layers:
                 raise ValueError("--joint-layers must match the initial checkpoint; omit --init-checkpoint to change it")
             if "task_state_names" in initial and not args.task_labels:
@@ -275,11 +285,9 @@ def train_run(parser, args, argv, stack, resume):
             cfg = config_type(layers=args.joint_layers or ModelConfig.layers,
                               context_windows=0, normalize_inputs=args.normalize_inputs,
                               context_encoder=args.context_encoder, context_samples=args.context_window,
-                              context_stride=args.context_stride, include_q=args.include_q,
-                              q_command_field=args.q_command_field or ModelConfig.q_command_field, **history_settings)
+                              context_stride=args.context_stride, **input_feature_settings(args), **history_settings)
     except ValueError as exc:
         parser.error(str(exc))
-    args.q_command_field = cfg.q_command_field
     if cfg.output_channels != len(OUTPUTS):
         parser.error("shared-context training requires the two-output torque layout")
     if args.task_labels and architecture not in (CONCAT_ARCHITECTURE, DUAL_RATE_ARCHITECTURE):
@@ -293,6 +301,15 @@ def train_run(parser, args, argv, stack, resume):
     if args.tool_delta_loss_weight and args.chunk <= max(delta_lags):
         parser.error(f"--tool-delta-loss-weight requires --chunk greater than {max(delta_lags)}")
     scenes = [s for run in args.data for s in read_scenes(run, None, normalize_inputs=cfg.normalize_inputs)]
+    if args.extra_context_dir:
+        try:
+            scenes = add_calibrations(scenes, args.extra_context_dir)
+        except (OSError, KeyError, ValueError) as exc:
+            parser.error(str(exc))
+    if args.context_type != "all":
+        for scene in scenes:
+            if scene.contexts is not None and args.context_type not in scene.contexts:
+                parser.error(f"{scene.directory}: unknown context type {args.context_type!r}")
     if dual_rate and any(s.sample_hz not in (cfg.prediction_hz, 2 * cfg.prediction_hz) for s in scenes):
         parser.error("dual-rate training expects 100 Hz or 200 Hz source recordings")
     train_scenes, val_scenes = split_scenes(scenes, args.val_fraction, args.seed, args.val_robot_types,
@@ -305,12 +322,19 @@ def train_run(parser, args, argv, stack, resume):
         input_torque_stats = initial.get("input_torque_stats")
     print(f"Reading {len(train_scenes)} train and {len(val_scenes)} validation scenes; device={device}", flush=True)
     print(f"Validation configurations: {', '.join(str(s.directory) for s in val_scenes)}", flush=True)
-    train = SharedContextWindows(train_scenes, cfg, args.chunk, args.seed, training=True,
-                                 full_probability=args.full_probability, crop_seconds=args.crop_seconds,
-                                 context_type=args.context_type, input_torque_stats=input_torque_stats,
-                                 task_labels=args.task_labels)
-    val = SharedContextWindows(val_scenes, cfg, args.chunk, args.seed, context_type=args.context_type,
-                               input_torque_stats=input_torque_stats, task_labels=args.task_labels)
+    started = perf_counter()
+    # Spawn avoids inheriting CUDA state. Release workers before moving the model to the GPU.
+    workers = min(args.load_workers, max(len(s.files) for s in scenes))
+    pool = (ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
+                                initializer=torch.set_num_threads, initargs=(1,)) if workers else nullcontext())
+    with pool as load_pool:
+        options = dict(context_type=args.context_type, input_torque_stats=input_torque_stats,
+                       task_labels=args.task_labels, load_pool=load_pool)
+        train = SharedContextWindows(train_scenes, cfg, args.chunk, args.seed, training=True,
+                                     full_probability=args.full_probability, crop_seconds=args.crop_seconds, **options)
+        val = SharedContextWindows(val_scenes, cfg, args.chunk, args.seed, **options)
+    print(f"Loaded {len(train.episodes) + len(val.episodes)} episodes in {perf_counter() - started:.2f}s "
+          f"(load workers: {workers})", flush=True)
     batch_args = dict(batch_size=args.batch_size, collate_fn=collate_shared)
     sampler_rng = torch.Generator().manual_seed(args.seed)
     sampler = BatchSampler(RandomSampler(train, generator=sampler_rng), args.batch_size, drop_last=False)

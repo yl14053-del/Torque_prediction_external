@@ -67,7 +67,7 @@ bash scripts/train_ur10e_val9.sh --output runs/torque/my_run
 bash scripts/train_ur10e_val9.sh --resume runs/torque/my_run
 ```
 
-恢复时可以追加 `--threads 8` 调整 PyTorch 的 CPU 线程数。这一设置随下一份 `latest.pt` 保存，其余训练参数沿用断点。
+恢复时可以追加 `--threads 8` 调整 PyTorch 的 CPU 线程数，也可以用 `--load-workers 12` 调整读取进程数。覆盖值随下一份 `latest.pt` 保存，其余训练参数沿用断点。
 
 旧实验只有 `epoch_XXXX.pt` 或 `best.pt` 时，用 `--init-checkpoint` 加载权重和归一化统计，另选新目录。优化器和学习率调度器会重新初始化，`--epochs` 表示还要训练多少轮。例如已完成 1 轮，计划总共训练 30 轮，可以执行
 
@@ -78,11 +78,15 @@ bash scripts/train_ur10e_val9.sh --init-checkpoint runs/torque/my_run/epoch_0001
 
 ### 训练设置
 
-启动脚本使用 10 维输入，顺序为 `[axis(3), joint_pos(3), q, q_cmd_servo-q, qd, tau_rigid_nominal]`。history、当前帧和 context 使用相同的特征定义。两个 Python 训练入口均支持 `--q-command-field q_cmd_servo`，直接调用时默认用 `q_cmd`。添加 `--no-include-q` 可运行 9 维对照。
+启动脚本默认用 `--load-workers 12` 并行读取和解压任务 NPZ，按原顺序构建训练和验证窗口。加载结束后释放这些进程，训练阶段仍使用 `--threads 16` 和 `--device cuda`。内存紧张时可减少读取进程，用 `--load-workers 0` 恢复串行读取。直接调用 shared-context Python 入口默认串行。
+
+启动脚本默认使用 `--no-include-joint-geometry --no-include-q --q-command-field q_cmd_servo`。每关节只输入 `[q_cmd_servo - q, qd, tau_rigid_nominal]`，短历史、长历史、当前帧和空载标定都使用这三维。重力方向仍由独立分支编码。绝对角度仅用于计算跟踪误差，标称刚体力矩仍包含姿态相关的动力学信息。
+
+追加 `--include-joint-geometry` 可恢复 9 维，再加 `--include-q` 可恢复 10 维。两个 Python 训练入口直接调用时仍默认使用 10 维和 `q_cmd`。切换特征需要新开训练，`--resume` 沿用原模型。
 
 启动脚本默认选择 `--fusion concat --history-encoder dual-rate-transformer`。任务输入和标签对齐到 100 Hz，短历史读取 81 帧，长历史每 5 帧直接取 1 帧并编码最近 81 帧。两路分别使用 2 层时间 Transformer。工具力矩差分以 1 帧和 10 帧计算。架构、在线接口和旧模型选项见 [模型说明](src/torque_estimation/README.md)。
 
-新 checkpoint 保存 `model_config.include_q`、`model_config.q_command_field` 和实际 `input_feature_names`。推理自动恢复这些设置。旧 checkpoint 缺少 `include_q` 时使用 9 维，缺少 `q_command_field` 时使用 `q_cmd-q`。切换指令字段时用现有数据重新训练并拟合输入归一化。手动构建 10 维模型时传入 `include_q=True`。详细结构见 [模型说明](src/torque_estimation/README.md)。
+新 checkpoint 保存 `model_config.include_joint_geometry`、`model_config.include_q`、`model_config.q_command_field` 和实际 `input_feature_names`。推理自动恢复这些设置。旧 checkpoint 缺少 `include_joint_geometry` 时保留关节轴和位置。详细结构见 [模型说明](src/torque_estimation/README.md)。
 
 CNN-concat 基线位于 `src/torque_estimation/model_concat.py`。它按 `[history, 当前帧, 重力, context]` 拼接得到 128 维，再进关节间 Transformer（4 heads、2 层、FFN=256）和双通道输出头。
 
@@ -114,8 +118,8 @@ bash scripts/train_ur10e_val9.sh \
 
 归一化和 loss 的处理如下：
 
-- 输入 `tau_rigid_nominal`：`(tau_nom - mean_in[type,j]) / std_in[type,j]`，不再除以 `tau_max`。当前所有配置都属于 `ur10e`，共用一套 6 个关节的统计量；不会按 `config_XXXX` 或 episode 单独拟合。默认从训练配置的独立 `three_speed_28s` calibration 汇总，验证配置不参与；context/history 共用且训练开始后固定。
-- 其余 9 维（关闭 `q` 时为 8 维）：保留位置除以臂展、速度除以 `qd_max` 的物理缩放，`q` 使用弧度值，再使用训练 episode 有效帧的逐通道共享 mean/std；标准差下限为 `1e-4`。已做 Z-score 的力矩通道不会再参与这一步标准化。
+- 输入 `tau_rigid_nominal`：`(tau_nom - mean_in[type,j]) / std_in[type,j]`，不再除以 `tau_max`。同一型号共用一套逐关节统计量；不会按 `config_XXXX` 或 episode 单独拟合。默认从训练配置的独立 `three_speed_28s` calibration 汇总，验证配置不参与；context/history 共用且训练开始后固定。
+- 其余启用的特征：保留位置除以臂展、速度除以 `qd_max` 的物理缩放，`q` 使用弧度值，再使用训练 episode 有效帧的逐通道共享 mean/std；标准差下限为 `1e-4`。已做 Z-score 的力矩通道不会再参与这一步标准化。
 - 输出：residual/tool 各一组共享 mean/std，汇总全部训练型号和真实关节，仅使用有效任务帧，排除 calibration/history 前缀、限位、自碰撞、phase 99 尾部等待和批次 padding。网络输出为 Z-score，`pred_nm = output_mean + output_scale * pred_z`。
 - **训练、验证及最优 checkpoint 选择均使用 Nm 空间 loss**。先反归一化预测，再与原始 Nm 标签计算每个有效关节帧上的基础损失 `L_motor + 3 × L_tool`，最后对有效关节帧取平均。每路默认使用 Smooth L1，`--loss-beta-nm` 默认 `1.0` Nm。输入/输出标准差下限分别由 `--input-std-floor-nm`、`--output-std-floor-nm` 控制，均默认 `1.0` Nm。启动脚本还在训练时加入工具力矩差分损失，按验证指标 `val.loss_nm` 选择最佳权重。
 

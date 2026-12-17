@@ -2,7 +2,9 @@
 
 EVT 启动脚本采用双时间轴模型。本目录也保留三种单历史分支基线，供训练和加载已有 checkpoint。
 
-本文的结构和维度以当前训练入口默认的 10 维输入为准；加载已有模型时，以 checkpoint 中的 `architecture` 和 `model_config` 为准。下方命令均从项目根目录执行。
+本文的结构和维度以 Python 训练入口默认的 10 维输入为准；加载已有模型时，以 checkpoint 中的 `architecture` 和 `model_config` 为准。下方命令均从项目根目录执行。
+
+当前 [启动脚本](../../scripts/train_ur10e_val9.sh) 使用天机数据，每关节输入 `[q_cmd_servo - q, qd, tau_rigid_nominal]`，独立重力分支保留。双时间轴拼接后仍为 176 维，脚本配置了 4 层关节间 Transformer。
 
 ## EVT 双时间轴模型
 
@@ -28,7 +30,7 @@ with torch.inference_mode():
     context_code = model.encode_context(calibration_features[None])
 stream = model.stream(context_code, gravity[None])
 
-# 每收到一帧 100 Hz 特征就调用一次，输入形状 [6, 10]。
+# 每收到一帧 100 Hz 特征就调用一次，输入形状 [关节数, model.config.input_dim]。
 tool_nm = stream.step(frame_features)  # [6]，N·m
 ```
 
@@ -71,11 +73,11 @@ tool_nm = stream.step(frame_features)  # [6]，N·m
 
 重力方向 `gravity_dir_base` 是独立的 3 维输入，不包含在这 10 维特征中。真实电机力矩和工具端外力矩用于监督，不作为上述输入特征。
 
-EVT 启动脚本使用 `--q-command-field q_cmd_servo`，取延迟队列输出的实际伺服指令。任务轨迹和空载标定都从同一帧计算位置误差。两个 Python 训练入口直接调用时默认使用 `q_cmd`。checkpoint 记录所选字段，旧 checkpoint 默认恢复为 `q_cmd`。
+`scripts/train_ur10e_val9.sh` 使用 `--q-command-field q_cmd_servo`，取延迟队列输出的实际伺服指令。任务轨迹和空载标定都从同一帧计算位置误差。两个 Python 训练入口直接调用时默认使用 `q_cmd`。checkpoint 记录所选字段，旧 checkpoint 默认恢复为 `q_cmd`。
 
-两个训练入口默认 `--include-q`，使用 `--no-include-q` 可训练原有 9 维基线。`q` 插在空间位置之后，标称力矩仍在最后一维；history、当前帧和 context 使用相同的特征顺序。`q` 保留弧度值，再由训练集有效帧的逐通道 mean/std 标准化；验证和推理使用 checkpoint 保存的统计量。现有数据已有 `q`，无需重新采集；原有参考力矩统计文件仍可使用（前提是训练划分一致）。
+两个 Python 入口默认开启 `--include-joint-geometry` 和 `--include-q`。前者控制轴方向和关节位置共 6 维，后者控制绝对关节角 1 维。关闭两者后，当前帧、历史和标定只保留跟踪误差、速度和标称刚体力矩。重力分支始终保留。
 
-`model_config.include_q` 与 `input_feature_names` 随新 checkpoint 保存。旧 checkpoint 缺少 `include_q` 时按 9 维恢复；推理自动选择特征，不需要额外开关。直接实例化配置类和调用 `joint_features()` 为兼容原 Python API 仍默认 9 维；手动创建 10 维模型请显式传入 `include_q=True`，推荐通过 `model_features()` 按配置生成输入。`config.input_dim` 由 `include_q` 推导，不单独设置。10 维模型需要重新训练，不能直接完整加载 9 维权重。
+`config.input_dim` 由这两个开关推导，特征顺序随 `input_feature_names` 保存。推理按 checkpoint 自动选择特征，缺少 `include_joint_geometry` 的旧模型仍使用关节轴和位置。直接调用 `joint_features()` 默认 9 维，推荐使用 `model_features()` 按配置生成输入。更换输入维度需重新训练。
 
 令 `B` 为 batch size、`J` 为关节数、`H=81` 为默认历史窗口长度、`T` 为连续预测帧数：
 
@@ -364,7 +366,7 @@ conda run --no-capture-output -n neural_actuator \
 | [model_transformer.py](model_transformer.py) | 时间 history encoder、时间位置编码、窗口分批 |
 | [shared_context.py](shared_context.py) | 变长标定窗口加权汇总、同配置 context 配对 |
 | [model_loading.py](model_loading.py) | checkpoint 结构识别与兼容加载 |
-| [data.py](data.py) | 9/10 维特征、数据切片、有效帧和目标构造 |
+| [data.py](data.py) | 可选关节特征、数据切片、有效帧和目标构造 |
 | [normalization.py](normalization.py) | 参考力矩统计与校验 |
 | [train.py](train.py) | 普通训练入口实现、公共训练选项和 loss |
 | [train_torque_shared_context.py](../../scripts/train_torque_shared_context.py) | shared-context 训练与最优模型保存 |

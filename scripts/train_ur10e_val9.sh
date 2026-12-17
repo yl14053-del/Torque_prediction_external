@@ -5,17 +5,20 @@ project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_root"
 
 training_args=(
-  --data sim_data/tianji_torque_dataset/run_20261214_175748_512852
-  --output runs/torque/tianji2_dual_rate_100hz_20hz_val9
+  --data sim_data/tianji/run_20261214_175748_512852
+         sim_data/tianji_supplement/run_20261216_204257_760030
+  --output runs/torque/tianji_31k_dual_rate_100hz_20hz_val9
   --val-configs config_0009
   --fusion concat
-  --joint-layers 2
+  --joint-layers 4
   --history-encoder dual-rate-transformer
   --history-layers 2
   --history-heads 4
   --history-window-batch-size 128
   --history-frames 81
-#  --include-q
+  # Per joint: servo tracking error, velocity, nominal torque. Gravity stays separate.
+  --no-include-q
+  --no-include-joint-geometry
   --q-command-field q_cmd_servo
   --normalize-inputs
   --tool-delta-loss-weight 1.0
@@ -40,7 +43,8 @@ training_args=(
   --loss-beta-nm 1.0
   --debug-every 1000
   --seed 42
-  --threads 16
+  --load-workers 12
+  --threads 32
   --device cuda
 )
 
@@ -48,4 +52,5 @@ if [[ ${1:-} == --resume || ${1:-} == --resume=* ]]; then
   training_args=()
 fi
 
-exec conda run --no-capture-output -n neural_actuator python -u scripts/train_torque_shared_context.py "${training_args[@]}" "$@"
+exec conda run --no-capture-output -n "${TORQUE_CONDA_ENV:-mujoco}" \
+  python -u scripts/train_torque_shared_context.py "${training_args[@]}" "$@"

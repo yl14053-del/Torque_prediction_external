@@ -51,10 +51,27 @@ def per_output_loss(pred, target, name, beta_nm=LOSS_SCALE, *, tool_high_torque_
 
 
 def add_input_feature_arguments(parser):
-    parser.add_argument("--include-q", action=argparse.BooleanOptionalAction, default=True,
-                        help="include measured joint angle q (10 inputs); --no-include-q keeps 9 inputs")
+    parser.add_argument("--include-q", action=argparse.BooleanOptionalAction,
+                        help="include measured joint angle q (default for new runs: enabled)")
+    parser.add_argument("--include-joint-geometry", action=argparse.BooleanOptionalAction,
+                        help="include joint axes and positions (default: enabled). Gravity stays separate")
     parser.add_argument("--q-command-field", choices=("q_cmd", "q_cmd_servo"),
                         help="recorded command used for the position error (default for new runs: q_cmd)")
+
+
+def input_feature_settings(args, initial=None):
+    """New runs include angles and geometry. Initial weights fix the input layout."""
+    defaults = initial if initial is not None else ModelConfig(include_q=True)
+    settings = {}
+    for name in ("include_q", "include_joint_geometry", "q_command_field"):
+        value = getattr(args, name)
+        expected = getattr(defaults, name)
+        if initial is not None and value is not None and value != expected:
+            flag = "--" + name.replace("_", "-")
+            raise ValueError(f"{flag} must match the initial checkpoint; omit --init-checkpoint to change it")
+        settings[name] = expected if value is None else value
+    vars(args).update(settings)
+    return settings
 
 
 def add_history_encoder_arguments(parser, *, dual_rate=False):
@@ -246,11 +263,10 @@ def main():
     if args.history_encoder == "transformer":
         config_type, model_type = HistoryTransformerConfig, TorqueTransformerHistory
         architecture = HISTORY_TRANSFORMER_ARCHITECTURE
-    args.q_command_field = args.q_command_field or ModelConfig.q_command_field
     try:
         config = config_type(normalize_inputs=args.normalize_inputs, context_encoder=args.context_encoder,
                              context_samples=args.context_window, context_stride=0,
-                             include_q=args.include_q, q_command_field=args.q_command_field, **history_settings)
+                             **input_feature_settings(args), **history_settings)
     except ValueError as exc:
         parser.error(str(exc))
     scenes = []

@@ -20,6 +20,32 @@ from torque_estimation.train import evaluate, resolve_training_torque_stats
 
 
 class NormalizationTests(unittest.TestCase):
+    def test_only_explicit_continuous_grasps_allow_loaded_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "episode.npz"
+            flags = np.zeros(5, dtype=bool)
+            joint = np.ones((5, 1), dtype=np.float32)
+            fields = dict(q=joint, q_cmd=joint, qd=joint, joint_pos_base=np.zeros((5, 1, 3)),
+                          joint_axis_base=np.zeros((5, 1, 3)), tau_rigid_nominal=joint,
+                          tau_motor=joint, tau_ext_tool=joint, tau_max=[20], gravity_dir_base=[0, -1, 0],
+                          task_phase=[18] * 5, task_start_frame=2, limit_active=flags, self_collision=flags,
+                          ext_link_active=flags, ext_tool_active=~flags, cube_present=True,
+                          cube_in_hand=~flags, valid=~flags)
+            cfg = ModelConfig(history_frames=2)
+            np.savez(path, **fields)
+            with self.assertRaisesRegex(ValueError, "calibration contains contacts"):
+                read_episode(path, None, cfg, sample_own_context=False)
+            np.savez(path, **fields, loaded_history=True)
+            episode = read_episode(path, None, cfg, sample_own_context=False)
+            self.assertEqual(episode.valid.tolist(), [False, False, True, True, True])
+            self.assertTrue(episode.contact.all())
+            with self.assertRaisesRegex(ValueError, "standalone context"):
+                read_episode(path, None, cfg)
+            fields["cube_in_hand"][-1] = False
+            np.savez(path, **fields, loaded_history=True)
+            with self.assertRaisesRegex(ValueError, "continuous cube grasp"):
+                read_episode(path, None, cfg, sample_own_context=False)
+
     def test_sculptor_v4_uses_only_phase_zero_for_calibration_and_ignores_settle_targets(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)

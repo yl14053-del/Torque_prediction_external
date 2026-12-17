@@ -3,6 +3,8 @@
 import json
 import random
 from collections import defaultdict
+from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -10,11 +12,39 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .data import TorqueWindows, collate_windows, read_calibration, read_episode, scene_torque_stats
+from .data import Episode, TorqueWindows, collate_windows, read_calibration, read_episode, scene_torque_stats
 from .model import TorqueTransformer
 
 
 ARCHITECTURE = "scene_shared_context_v1"
+
+
+def add_calibrations(scenes, root: Path):
+    """Attach standalone recordings shared by v2 runs with identical robot parameters."""
+    manifest = json.loads((root / "parameters.json").read_text())
+    names = manifest["contexts"]
+    if (manifest.get("format_version") != 1 or not names or len(set(names)) != len(names)
+            or any(not name.isidentifier() or name == "all" for name in names)):
+        raise ValueError(f"{root}: invalid extra context manifest")
+    result = []
+    for scene in scenes:
+        key = scene.directory.name
+        if (scene.contexts is None or scene.robot_type != manifest["robot_type"]
+                or scene.sample_hz != manifest["sample_hz"] or key not in manifest["config_ids"]):
+            raise ValueError(f"{root}: incompatible extra contexts for {scene.directory}")
+        params = json.loads((scene.directory / "robot_config.json").read_text())["params"]
+        contexts = scene.contexts.copy()
+        for name in names:
+            path = root / key / "contexts" / f"{name}.npz"
+            if name in contexts:
+                raise ValueError(f"{path}: duplicate context name")
+            info = json.loads(path.with_suffix(".json").read_text())
+            if (not info.get("complete") or not path.is_file() or info["context"] != name
+                    or info["config_id"] != key or info["seed"] != scene.seed or info["configuration"] != params):
+                raise ValueError(f"{path}: incomplete recording or mismatched robot configuration")
+            contexts[name] = path
+        result.append(replace(scene, contexts=contexts))
+    return result
 
 
 def calibration_blocks(record, size, stride):
@@ -76,12 +106,41 @@ class SharedContextTransformer(TorqueTransformer):
         return torch.stack(result)
 
 
+def _read_shared_episode(path, *, reach, config, torque_stats, task_labels, align_hz):
+    ep = read_episode(path, reach, config, sample_own_context=False, torque_stats=torque_stats,
+                      task_labels=task_labels)
+    if align_hz is not None:
+        ep.align_for_prediction(config, align_hz)
+    return ep
+
+
+def _episode_arrays(path, *, read):
+    # Send CPU arrays by value. Keeping thousands of shared tensor file descriptors
+    # open for the entire training run would exhaust the process's descriptor limit.
+    ep = read(path)
+    return {k: v.numpy() if torch.is_tensor(v) else v for k, v in vars(ep).items()}
+
+
+def _scene_episodes(scene, config, torque_stats, task_labels, pool):
+    # Legacy donors need the native-rate prefix before prediction alignment.
+    read = partial(_read_shared_episode, reach=scene.reach_m, config=config, torque_stats=torque_stats,
+                   task_labels=task_labels, align_hz=scene.sample_hz if scene.contexts is not None else None)
+    paths = (scene.directory / filename for filename in scene.files)
+    if pool is None:
+        yield from map(read, paths)
+        return
+    # Ordered map keeps window indices and seeded sampling identical to serial loading.
+    for arrays in pool.map(partial(_episode_arrays, read=read), paths, chunksize=2):
+        yield Episode(**{k: torch.from_numpy(v) if isinstance(v, np.ndarray) and k != "time_s" else v
+                         for k, v in arrays.items()})
+
+
 class SharedContextWindows(TorqueWindows):
     """Index the same task chunks as the baseline and pair each with a different donor."""
 
     def __init__(self, scenes, config, chunk, seed, *, training=False,
                  full_probability=0.5, crop_seconds=(2.0, 8.0), context_type="all", input_torque_stats=None,
-                 task_labels=None):
+                 task_labels=None, load_pool=None):
         self.config = config
         self.history = config.history_frames
         self.chunk = chunk
@@ -132,18 +191,18 @@ class SharedContextWindows(TorqueWindows):
                                                    sample_hz=calibration_rate)
                     self.contexts[donor] = torch.from_numpy(features)
             begin = len(self.windows)
-            for file_index, filename in enumerate(scene.files):
-                path = folder / filename
-                ep = read_episode(path, scene.reach_m, config, sample_own_context=False, torque_stats=torque_stats,
-                                  task_labels=task_labels)
+            episodes = _scene_episodes(scene, config, torque_stats, task_labels, load_pool)
+            for file_index, ep in enumerate(episodes):
+                filename = scene.files[file_index]
                 choices = bank_ids
                 if scene.contexts is None and filename in donor_files:
                     slot = donor_files.index(filename)
                     self.contexts[bank_ids[slot]] = ep.x[:ep.first].clone()
                     if not training:
-                        self.approaches[bank_ids[slot]] = clean_approach(path, ep)
+                        self.approaches[bank_ids[slot]] = clean_approach(folder / filename, ep)
                     choices = [bank_ids[1 - slot]]
-                ep.align_for_prediction(config, scene.sample_hz)
+                if scene.contexts is None:
+                    ep.align_for_prediction(config, scene.sample_hz)
                 if config.prediction_hz is None:
                     # Keep only the history needed by the first supervised target.
                     offset = ep.first - self.history + 1

@@ -110,6 +110,25 @@ class JointAngleTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         model.encode_context(wrong_context)
 
+    def test_servo_features_without_joint_geometry(self):
+        q = np.array([[1., 2.], [3., 4.]])
+        data = dict(q=q, q_cmd_servo=q - 0.25, qd=q * 2, qd_max=np.array([2., 4.]),
+                    tau_rigid_nominal=q * 10)
+        stats = dict(mean_nm=[2., 4.], scale_nm=[2., 3.])
+        cfg = ModelConfig(include_joint_geometry=False, include_q=False, q_command_field="q_cmd_servo",
+                          normalize_inputs=True)
+        self.assertEqual(feature_names(cfg), ("q_cmd_servo_minus_q", "qd", "tau_rigid_nominal"))
+        x = model_features(data, 1.3, cfg, stats)
+        self.assertEqual(x.shape, (2, 2, 3))
+        np.testing.assert_array_equal(x[..., 0], -0.25)
+        np.testing.assert_array_equal(x[..., 1], data["qd"] / data["qd_max"])
+        np.testing.assert_allclose(x[..., 2], (data["tau_rigid_nominal"] - stats["mean_nm"]) / stats["scale_nm"])
+        shifted = dict(data, q=q + 1, q_cmd_servo=data["q_cmd_servo"] + 1)
+        np.testing.assert_array_equal(model_features(shifted, 1.3, cfg, stats), x)
+        with_q = replace(cfg, include_q=True)
+        self.assertEqual(with_q.input_dim, 4)
+        np.testing.assert_array_equal(model_features(data, 1.3, with_q, stats)[..., 1:], x)
+
     def test_servo_tracking_error_replaces_the_command_channel(self):
         q = np.array([[1., 2.], [3., 4.]], dtype=np.float32)
         data = dict(q=q, q_cmd=q + 0.25, q_cmd_servo=q - 0.5, qd=np.zeros_like(q),
@@ -136,6 +155,7 @@ class JointAngleTests(unittest.TestCase):
                     original.feature_mean.copy_(torch.arange(config.input_dim) / 10)
                     original.feature_scale.copy_(torch.arange(config.input_dim) + 1)
                     settings = asdict(config)
+                    del settings["include_joint_geometry"]
                     del settings["q_command_field"]
                     if not include_q:
                         del settings["include_q"]  # Exact schema of existing nine-feature checkpoints.

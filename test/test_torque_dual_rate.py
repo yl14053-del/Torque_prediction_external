@@ -2,7 +2,7 @@
 
 import sys
 import unittest
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -50,6 +50,22 @@ class DualRateTests(unittest.TestCase):
         restored = model_from_checkpoint(checkpoint, require_shared=True)
         self.assertEqual(model.config, restored.config)
         torch.testing.assert_close(restored.long_history.position, model.long_history.position)
+
+    def test_three_features_keep_the_separate_gravity_branch(self):
+        cfg = replace(self.config, include_q=False, include_joint_geometry=False, q_command_field="q_cmd_servo")
+        model = SharedContextDualRateTransformer(cfg)
+        self.assertEqual(cfg.d_model, self.config.d_model)
+        for layer in (model.current, model.history.input_projection, model.long_history.input_projection):
+            self.assertEqual(layer.in_features, 3)
+        self.assertEqual(model.context_encoder[0].in_channels, 3)
+        history = batched_history_window(torch.randn(12, 2, 3), 0, 12, cfg)
+        context, gravity = torch.randn(1, 10, 2, 3), torch.randn(1, 3)
+        prediction = model(history, context, gravity)
+        prediction.square().sum().backward()
+        self.assertGreater(model.gravity.weight.grad.abs().sum().item(), 0)
+        restored = model_from_checkpoint(dict(architecture=ARCHITECTURE, model_config=asdict(cfg),
+                                              state_dict=model.state_dict()))
+        torch.testing.assert_close(restored(history, context, gravity), prediction)
 
     def test_alignment_keeps_inputs_labels_and_task_start_on_the_same_grid(self):
         time = 1.0 + np.arange(12) / 200
